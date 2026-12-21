@@ -6,6 +6,8 @@ All notable changes are recorded here, in the format of
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
 ### Added
 
 - Project plan, architecture overview, decision records and workstream briefs.
