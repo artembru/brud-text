@@ -43,15 +43,21 @@ enum RichGlyphs {
         font: NSFont,
         glyphRange: NSRange
     ) -> Int {
-        guard let storage = layoutManager.textStorage, glyphRange.length > 0 else { return 0 }
+        guard let storage = layoutManager.textStorage, glyphRange.length > 0,
+              hasRichGlyphs(storage, characterIndexes: characterIndexes, count: glyphRange.length)
+        else { return 0 }
         var changedProperties: [NSLayoutManager.GlyphProperty]?
         var changedGlyphs: [CGGlyph]?
+        var run = NSRange(location: NSNotFound, length: 0)
+        var attributes: [NSAttributedString.Key: Any] = [:]
         for index in 0 ..< glyphRange.length {
             let character = characterIndexes[index]
             guard character < storage.length else { continue }
-            if storage.attribute(.markdownHidden, at: character, effectiveRange: nil) != nil
-                || storage.attribute(.markdownTableTab, at: character, effectiveRange: nil) != nil
-            {
+            // One attribute lookup per run of equal attributes, not three per character.
+            if !NSLocationInRange(character, run) {
+                attributes = storage.attributes(at: character, effectiveRange: &run)
+            }
+            if attributes[.markdownHidden] != nil || attributes[.markdownTableTab] != nil {
                 if changedProperties == nil {
                     changedProperties = Array(UnsafeBufferPointer(start: properties, count: glyphRange.length))
                 }
@@ -59,9 +65,7 @@ enum RichGlyphs {
                 // a new line fragment; a control character with zero
                 // advancement takes no space and keeps the line whole.
                 changedProperties?[index] = .controlCharacter
-            } else if storage.attribute(.markdownBullet, at: character, effectiveRange: nil) != nil,
-                      let bullet = bulletGlyph(in: font)
-            {
+            } else if attributes[.markdownBullet] != nil, let bullet = bulletGlyph(in: font) {
                 if changedGlyphs == nil { changedGlyphs = Array(UnsafeBufferPointer(
                     start: glyphs,
                     count: glyphRange.length
@@ -84,6 +88,31 @@ enum RichGlyphs {
             forGlyphRange: glyphRange
         )
         return glyphRange.length
+    }
+
+    /// Whether any character of the run is drawn differently. Source mode
+    /// never sets these attributes, so there this is the whole cost: a few
+    /// lookups per attribute run instead of three per character.
+    private static func hasRichGlyphs(
+        _ storage: NSTextStorage,
+        characterIndexes: UnsafePointer<Int>,
+        count: Int
+    ) -> Bool {
+        let first = characterIndexes[0]
+        let end = min(storage.length, characterIndexes[count - 1] + 1)
+        guard first < end else { return false }
+        let span = NSRange(location: first, length: end - first)
+        for key in [NSAttributedString.Key.markdownHidden, .markdownTableTab, .markdownBullet] {
+            var found = false
+            storage.enumerateAttribute(key, in: span, options: .longestEffectiveRangeNotRequired) { value, _, stop in
+                if value != nil {
+                    found = true
+                    stop.pointee = true
+                }
+            }
+            if found { return true }
+        }
+        return false
     }
 
     private static func bulletGlyph(in font: NSFont) -> CGGlyph? {

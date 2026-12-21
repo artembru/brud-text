@@ -27,11 +27,47 @@ final class MinimapView: NSView {
         return min(lineCount - capacity, Int(progress * CGFloat(lineCount - capacity)))
     }
 
-    /// Rendered 128-line chunks, reused while scrolling; cleared when the
-    /// text, the theme or the width changes.
-    private var chunks: [Int: NSImage] = [:]
+    /// Rendered chunks of lines, reused while scrolling.
+    let chunks = MinimapChunks()
     private var chunkWidth: CGFloat = 0
     private var pendingRefresh = false
+
+    var renderedChunks: Int { chunks.renderedCount }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        chunks.onChunkReady = { [weak self] in self?.needsDisplay = true }
+        chunks.setSource { [weak self] in self?.chunkSource() }
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        nil
+    }
+
+    private func chunkSource() -> MinimapSource? {
+        guard let textView else { return nil }
+        return MinimapSource(
+            text: textView.string as NSString,
+            lineIndex: lineIndex(),
+            colors: colors,
+            textColor: textColor,
+            width: bounds.width,
+            scale: window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2,
+            appearance: effectiveAppearance
+        )
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        invalidate()
+    }
+
+    /// Renders every chunk the last draw asked for, now (tests).
+    func renderMissingChunks() {
+        chunks.renderAllNow()
+        needsDisplay = true
+    }
 
     /// The text changed: redraw a moment later, so typing never waits on the minimap.
     func textChanged() {
@@ -44,7 +80,8 @@ final class MinimapView: NSView {
         }
     }
 
-    /// Drops every rendered chunk (theme change, resize, text change).
+    /// Drops every rendered chunk (theme or text change; a new width is
+    /// noticed in `draw`).
     func invalidate() {
         chunks.removeAll()
         needsDisplay = true
@@ -52,7 +89,10 @@ final class MinimapView: NSView {
 
     override func draw(_: NSRect) {
         guard textView != nil, let visible = visibleLines() else { return }
-        if chunkWidth != bounds.width { chunks.removeAll(); chunkWidth = bounds.width }
+        if chunkWidth != bounds.width {
+            chunks.removeAll()
+            chunkWidth = bounds.width
+        }
         let index = lineIndex()
         let first = firstDrawnLine(lineCount: index.lineCount, visibleLines: visible)
         let capacity = Int(bounds.height / MinimapMetrics.lineHeight) + 1
@@ -69,8 +109,10 @@ final class MinimapView: NSView {
         guard first < last else { return }
         let size = MinimapMetrics.chunkLines
         for chunk in (first / size) ... ((last - 1) / size) {
-            let image = chunks[chunk] ?? render(chunk: chunk, index: index)
-            chunks[chunk] = image
+            guard let image = chunks.image(for: chunk) else {
+                chunks.request(chunk)
+                continue
+            }
             let top = CGFloat(chunk * size - first) * MinimapMetrics.lineHeight
             image.draw(
                 in: NSRect(x: 0, y: top, width: image.size.width, height: image.size.height),
@@ -81,52 +123,6 @@ final class MinimapView: NSView {
                 hints: nil
             )
         }
-    }
-
-    /// Draws one chunk of lines: the text in a tiny font with its highlight colours.
-    private func render(chunk: Int, index: LineIndex) -> NSImage {
-        let size = MinimapMetrics.chunkLines
-        let image = NSImage(size: NSSize(
-            width: max(1, bounds.width),
-            height: CGFloat(size) * MinimapMetrics.lineHeight
-        ))
-        guard let textView else { return image }
-        let text = textView.string as NSString
-        let firstLine = chunk * size
-        let lastLine = min(index.lineCount, firstLine + size)
-        guard firstLine < lastLine else { return image }
-        let start = index.lineStarts[firstLine]
-        let end = lastLine < index.lineCount ? index.lineStarts[lastLine] : text.length
-        let highlights = colors(NSRange(location: start, length: end - start))
-        let font = NSFont.monospacedSystemFont(ofSize: MinimapMetrics.fontSize, weight: .semibold)
-        image.lockFocusFlipped(true)
-        for line in firstLine ..< lastLine {
-            let lineStart = index.lineStarts[line]
-            let lineEnd = line + 1 < index.lineCount ? index.lineStarts[line + 1] : text.length
-            let lineRange = NSRange(location: lineStart, length: min(lineEnd - lineStart, MinimapMetrics.maxColumns))
-            let rendered = NSMutableAttributedString(
-                string: text.substring(with: lineRange).replacingOccurrences(of: "\t", with: "    "),
-                attributes: [.font: font, .foregroundColor: textColor]
-            )
-            // Tabs widen the string, so colours apply only to tab-free lines.
-            if rendered.length == lineRange.length {
-                for highlight in highlights {
-                    let overlap = NSIntersectionRange(highlight.range, lineRange)
-                    guard overlap.length > 0 else { continue }
-                    rendered.addAttribute(
-                        .foregroundColor,
-                        value: highlight.color,
-                        range: NSRange(location: overlap.location - lineStart, length: overlap.length)
-                    )
-                }
-            }
-            rendered.draw(at: NSPoint(
-                x: MinimapMetrics.inset,
-                y: CGFloat(line - firstLine) * MinimapMetrics.lineHeight
-            ))
-        }
-        image.unlockFocus()
-        return image
     }
 
     // MARK: Navigation
@@ -176,6 +172,12 @@ enum MinimapMetrics {
     static let chunkLines = 128
     /// How long after typing the minimap catches up.
     static let refreshDelay: TimeInterval = 0.3
+    /// Lines whose colours are gathered in one run-loop turn.
+    static let sliceLines = 32
+    /// Rendered chunks kept; about 0.5 MB each on a Retina screen.
+    static let keptChunks = 12
+    /// The baseline's height above the bottom of a line.
+    static let descent: CGFloat = 0.6
     static let maxColumns = 120
     static let inset: CGFloat = 6
 }
@@ -223,7 +225,9 @@ final class EditorContainerView: NSView {
         scrollView.frame = NSRect(x: 0, y: 0, width: bounds.width - minimapWidth, height: bounds.height)
         minimap.frame = NSRect(x: bounds.width - minimapWidth, y: 0, width: minimapWidth, height: bounds.height)
         minimap.isHidden = !visible
-        minimap.invalidate()
+        // Layout runs on most scroll steps (the text view's estimated height
+        // changes); the rendered chunks stay valid, only the viewport moves.
+        minimap.needsDisplay = true
     }
 
     /// The scroll position changed: only the viewport mark moves.

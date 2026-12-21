@@ -57,3 +57,39 @@ struct MinimapTests {
         #expect(minimap(of: engine)?.isHidden == false)
     }
 }
+
+@MainActor
+struct MinimapCacheTests {
+    /// Draws into a bitmap: an off-screen window never draws on its own.
+    private func draw(_ view: NSView) throws {
+        let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+    }
+
+    @Test func scrollingAndLayoutReuseRenderedChunks() throws {
+        let engine = TextViewEngine(theme: .standard())
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 700, height: 400),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentView = engine.view
+        engine.text = String(repeating: "let value = 1 // a line\n", count: 2000)
+        try engine.textView.layoutManager?.ensureLayout(for: #require(engine.textView.textContainer))
+        engine.view.layoutSubtreeIfNeeded()
+        try draw(engine.minimap)
+        #expect(engine.minimap.renderedChunks == 0) // drawn just after, not during the frame
+        engine.minimap.renderMissingChunks()
+        try draw(engine.minimap)
+        let afterFirstDraw = engine.minimap.renderedChunks
+        #expect(afterFirstDraw > 0)
+        for step in 1 ... 5 {
+            engine.textView.scroll(NSPoint(x: 0, y: CGFloat(step) * 40))
+            engine.view.needsLayout = true
+            engine.view.layoutSubtreeIfNeeded()
+            try draw(engine.minimap)
+        }
+        #expect(engine.minimap.renderedChunks == afterFirstDraw)
+    }
+}

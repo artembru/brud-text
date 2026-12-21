@@ -49,35 +49,17 @@ final class CodeSyntaxTree: HighlightingTree {
     }
 
     /// Parses only `included` (a code fence's content) and returns its
-    /// captures; the result is not kept, since fences are small.
+    /// captures in document offsets; the result is not kept, since fences
+    /// are small. The snippet is parsed on its own: handing the parser the
+    /// whole document copied all of it for every fence drawn.
     func captures(ofSnippet included: NSRange, text: String) -> [SyntaxCapture] {
-        let nsText = text as NSString
-        let start = rowAndColumn(of: included.location, in: nsText)
-        let end = rowAndColumn(of: included.upperBound, in: nsText)
-        parser.includedRanges = [TSRange(
-            points: Point(row: start.row, column: start.column * 2) ..< Point(row: end.row, column: end.column * 2),
-            bytes: UInt32(included.location * 2) ..< UInt32(included.upperBound * 2)
-        )]
-        defer { parser.includedRanges = [] }
-        guard let snippet = parser.parse(tree: nil as Tree?, string: text) else { return [] }
-        let cursor = highlights.execute(in: snippet)
-        cursor.setRange(included)
-        return cursor.resolve(with: Predicate.Context(string: text)).highlights()
-            .map { SyntaxCapture(name: $0.name, location: $0.range.location, length: $0.range.length) }
-    }
-
-    private func rowAndColumn(of offset: Int, in text: NSString) -> (row: Int, column: Int) {
-        var row = 0, lineStart = 0
-        text.enumerateSubstrings(
-            in: NSRange(location: 0, length: offset),
-            options: [.byLines, .substringNotRequired]
-        ) { _, _, enclosing, _ in
-            if enclosing.upperBound <= offset {
-                row += 1
-                lineStart = enclosing.upperBound
+        let snippet = (text as NSString).substring(with: included)
+        guard let tree = parser.parse(tree: nil as Tree?, string: snippet) else { return [] }
+        let cursor = highlights.execute(in: tree)
+        return cursor.resolve(with: Predicate.Context(string: snippet)).highlights()
+            .map {
+                SyntaxCapture(name: $0.name, location: $0.range.location + included.location, length: $0.range.length)
             }
-        }
-        return (row, offset - lineStart)
     }
 
     func highlightCaptures(in range: NSRange, text: String) -> [SyntaxCapture] {
