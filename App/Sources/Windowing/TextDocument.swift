@@ -17,7 +17,7 @@ final class TextDocument: NSDocument {
     }
 
     override func makeWindowControllers() {
-        let engine = TextViewEngine(theme: .system())
+        let engine = TextViewEngine(theme: .standard())
         engine.text = loadedText
         self.engine = engine
         addWindowController(EditorWindowController(engine: engine))

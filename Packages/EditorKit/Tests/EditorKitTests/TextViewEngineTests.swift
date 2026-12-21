@@ -6,21 +6,21 @@ import ThemeKit
 @MainActor
 struct TextViewEngineTests {
     @Test func textRoundTripsUnchanged() {
-        let engine = TextViewEngine(theme: .system())
+        let engine = TextViewEngine(theme: .standard())
         let original = "# Title\r\n\n- item \"quoted\" -- dash\n"
         engine.text = original
         #expect(engine.text == original)
     }
 
     @Test func selectionIsKept() {
-        let engine = TextViewEngine(theme: .system())
+        let engine = TextViewEngine(theme: .standard())
         engine.text = "hello world"
         engine.selectedRange = NSRange(location: 6, length: 5)
         #expect(engine.selectedRange == NSRange(location: 6, length: 5))
     }
 
     @Test func lineIndexFollowsLoadingAndEditing() throws {
-        let engine = TextViewEngine(theme: .system())
+        let engine = TextViewEngine(theme: .standard())
         engine.text = "one\ntwo\r\nthree"
         let textView = try #require(engine.view as? NSScrollView).documentView as? NSTextView
         textView?.insertText("\n", replacementRange: NSRange(location: 0, length: 0))
@@ -33,7 +33,7 @@ struct TextViewEngineTests {
     }
 
     @Test func newLineKeepsTheIndentation() throws {
-        let engine = TextViewEngine(theme: .system())
+        let engine = TextViewEngine(theme: .standard())
         engine.text = "\t- item"
         let view = try textView(of: engine)
         view.setSelectedRange(NSRange(location: 7, length: 0))
@@ -42,7 +42,7 @@ struct TextViewEngineTests {
     }
 
     @Test func shiftRightAndLeftChangeOnlyTheSelectedLines() throws {
-        let engine = TextViewEngine(theme: .system())
+        let engine = TextViewEngine(theme: .standard())
         engine.text = "one\ntwo\nthree"
         let view = try textView(of: engine)
         view.setSelectedRange(NSRange(location: 5, length: 0)) // in "two"
@@ -53,7 +53,7 @@ struct TextViewEngineTests {
     }
 
     @Test func softWrapCanBeTurnedOff() throws {
-        let engine = TextViewEngine(theme: .system())
+        let engine = TextViewEngine(theme: .standard())
         let view = try textView(of: engine)
         view.toggleSoftWrap(nil)
         #expect(view.textContainer?.widthTracksTextView == false)
@@ -62,7 +62,7 @@ struct TextViewEngineTests {
     }
 
     @Test func lineNumbersCanBeHidden() throws {
-        let engine = TextViewEngine(theme: .system())
+        let engine = TextViewEngine(theme: .standard())
         let scrollView = try #require(engine.view as? NSScrollView)
         #expect(scrollView.rulersVisible)
         try textView(of: engine).toggleLineNumbers(nil)

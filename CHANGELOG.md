@@ -23,6 +23,8 @@ All notable changes are recorded here, in the format of
 - Line numbers in a gutter, a current-line highlight, Wrap Lines and Show
   Line Numbers in the View menu, auto-indent on Return, and Shift Right (⌘])
   and Shift Left (⌘[).
+- Light and dark themes from the brand colour tokens, switching with the
+  system appearance.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

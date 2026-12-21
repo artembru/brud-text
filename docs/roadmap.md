@@ -27,7 +27,7 @@ Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; 
 - [ ] C5. Find and replace
 - [ ] C6. Large-file behaviour and the benchmark suite
 - [ ] C7. Highlighting for JSON, YAML and the fixed language set
-- [ ] F1. ThemeKit tokens, light and dark themes for interface and source mode
+- [x] F1. ThemeKit tokens, light and dark themes for interface and source mode
 - [ ] A4. Benchmark job in CI against the performance budgets
 
 ## Phase 2: Workspace

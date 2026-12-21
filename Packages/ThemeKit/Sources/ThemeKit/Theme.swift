@@ -1,12 +1,13 @@
 import AppKit
 
-/// Colours and fonts for the editor. Uses system colours so light and dark
-/// appearance follow the system until F1 adds the real theme tokens.
+/// Colours and fonts for the editor. Every colour comes from a `ColorToken`,
+/// so one theme serves both light and dark appearance.
 public struct Theme {
     public var editorFont: NSFont
     public var textColor: NSColor
     public var backgroundColor: NSColor
     public var insertionPointColor: NSColor
+    public var selectionColor: NSColor
     public var lineNumberColor: NSColor
     public var currentLineNumberColor: NSColor
     public var currentLineBackground: NSColor
@@ -16,6 +17,7 @@ public struct Theme {
         textColor: NSColor,
         backgroundColor: NSColor,
         insertionPointColor: NSColor,
+        selectionColor: NSColor,
         lineNumberColor: NSColor,
         currentLineNumberColor: NSColor,
         currentLineBackground: NSColor
@@ -24,22 +26,24 @@ public struct Theme {
         self.textColor = textColor
         self.backgroundColor = backgroundColor
         self.insertionPointColor = insertionPointColor
+        self.selectionColor = selectionColor
         self.lineNumberColor = lineNumberColor
         self.currentLineNumberColor = currentLineNumberColor
         self.currentLineBackground = currentLineBackground
     }
 
-    /// The default theme: system monospaced font and system text colours.
+    /// The brand theme: system monospaced font and the brand colour tokens.
     @MainActor
-    public static func system() -> Theme {
+    public static func standard() -> Theme {
         Theme(
             editorFont: .monospacedSystemFont(ofSize: ThemeDefaults.editorFontSize, weight: .regular),
-            textColor: .textColor,
-            backgroundColor: .textBackgroundColor,
-            insertionPointColor: .textColor,
-            lineNumberColor: .tertiaryLabelColor,
-            currentLineNumberColor: .labelColor,
-            currentLineBackground: .labelColor.withAlphaComponent(ThemeDefaults.currentLineAlpha)
+            textColor: ColorToken.ink.color,
+            backgroundColor: ColorToken.background.color,
+            insertionPointColor: ColorToken.ink.color,
+            selectionColor: ColorToken.selection.color,
+            lineNumberColor: ColorToken.ink3.color,
+            currentLineNumberColor: ColorToken.ink.color,
+            currentLineBackground: ColorToken.ink.color.withAlphaComponent(ThemeDefaults.currentLineAlpha)
         )
     }
 }

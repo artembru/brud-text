@@ -26,6 +26,18 @@ own name and icon.
 | light | `#e8e8e8` | Light surfaces, rules |
 | background | `#ffffff` | Window background (light theme) |
 
+In the app these are `ColorToken` cases in ThemeKit, each with a light and a
+dark value. ThemeKit tests check the contrast: at least 7:1 for text, 3:1 for
+line numbers.
+
+| ColorToken | Light | Dark |
+| --- | --- | --- |
+| `ink` | `#1f1f1f` | `#e8e8e8` |
+| `ink2` | `#3d3d41` | `#b4b4b9` |
+| `ink3` | `#6b6b70` | `#8e8e93` |
+| `background` | `#ffffff` | `#1f1f1f` |
+| `selection` | `#e8e8e8` | `#38373c` |
+
 Rules: monochrome, no accent colour, no gradients, no shadows. Emphasis comes
 from darkness, weight and italics. The app interface uses the system font and
 bundles no fonts; Quicksand is used only in the icon and wordmark.
