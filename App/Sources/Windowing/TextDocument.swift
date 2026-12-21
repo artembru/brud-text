@@ -189,7 +189,8 @@ final class TextDocument: NSDocument {
     }
 
     override var fileURL: URL? {
-        didSet { updateLanguage() }
+        // AppKit sets this on the main thread; older SDKs don't mark the setter so.
+        didSet { MainActor.assumeIsolated { updateLanguage() } }
     }
 
     /// The language follows the file name; new notes are Markdown. Images in
