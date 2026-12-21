@@ -12,6 +12,13 @@ settings:
     MARKETING_VERSION: ${BRUD_VERSION}
     CURRENT_PROJECT_VERSION: ${BRUD_BUILD_NUMBER}
     SWIFT_EMIT_LOC_STRINGS: YES
+  configs:
+    # Release binaries ship without symbols (they stay in the dSYM).
+    Release:
+      DEPLOYMENT_POSTPROCESSING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_STYLE: all
+      DEAD_CODE_STRIPPING: YES
 packages:
   EditorKit:
     path: Packages/EditorKit
