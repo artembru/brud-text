@@ -13,6 +13,10 @@ public protocol EditorEngine: AnyObject {
     var selectedRange: NSRange { get set }
     /// Called after every edit the user makes.
     var onTextChange: (() -> Void)? { get set }
+    /// Called after the caret or selection moves.
+    var onSelectionChange: (() -> Void)? { get set }
+    /// Smart quotes, dashes, text replacement and spell checking.
+    var typingOptions: TypingOptions { get set }
     /// The language to highlight. Plain text has no highlighting.
     var language: EditorLanguage { get set }
     /// Source or rich drawing. Rich is available only for highlighted
@@ -38,6 +42,11 @@ public protocol EditorEngine: AnyObject {
     var lineEnding: String { get set }
 
     func apply(_ theme: Theme)
+    var lineCount: Int { get }
+    /// Puts the caret at the start of a 1-based line and shows it.
+    func goToLine(_ line: Int)
+    /// The 1-based line and column of a UTF-16 offset into `text`.
+    func lineAndColumn(at offset: Int) -> (line: Int, column: Int)
     /// Makes the editor the window's first responder.
     func focus()
     /// Shows the beginning of the document.

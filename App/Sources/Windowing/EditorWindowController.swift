@@ -8,8 +8,11 @@ final class EditorWindowController: NSWindowController {
     private var tabStrip: TabStripView?
     private let modeToggle = ModeToggleView()
 
-    init(engine: EditorEngine) {
+    let pane: EditorPaneView
+
+    init(engine: EditorEngine, statusBar: NSView) {
         self.engine = engine
+        pane = EditorPaneView(editor: engine.view, statusBar: statusBar)
         let window = NSWindow(
             contentRect: WindowLayout.defaultFrame,
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -31,7 +34,7 @@ final class EditorWindowController: NSWindowController {
         window.tabbingMode = .preferred
         window.tabbingIdentifier = WindowLayout.tabbingIdentifier
         let split = EditorSplitViewController(
-            editorView: engine.view,
+            editorView: pane,
             workspace: WorkspaceController.shared.workspace
         )
         split.view.frame = WindowLayout.defaultFrame

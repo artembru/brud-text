@@ -13,6 +13,10 @@ struct SettingsStoreTests {
     @Test func defaultsWhenNothingIsStored() throws {
         let (store, _) = try freshStore()
         #expect(store.load() == AppSettings())
+        // Nothing rewrites typed text unless the person asks for it.
+        let defaults = AppSettings()
+        #expect(!defaults.smartQuotes && !defaults.smartDashes && !defaults.textReplacement)
+        #expect(defaults.checksSpelling && defaults.zoom == 1)
     }
 
     @Test func savedSettingsComeBack() throws {
@@ -21,6 +25,10 @@ struct SettingsStoreTests {
         settings.sourceFontSize = 15
         settings.markdownOpensInRichMode = true
         settings.appearance = .dark
+        settings.smartQuotes = true
+        settings.checksSpelling = false
+        settings.zoom = 1.21
+        settings.showsStatusBar = false
         store.save(settings)
         #expect(store.load() == settings)
     }
@@ -38,6 +46,8 @@ struct SettingsStoreTests {
         defaults.set(Data(#"{"sourceFontSize": 400, "indentWidth": 0}"#.utf8), forKey: SettingsStore.key)
         #expect(store.load().sourceFontSize == AppSettings.fontSizes.upperBound)
         #expect(store.load().indentWidth == 1)
+        defaults.set(Data(#"{"zoom": 40}"#.utf8), forKey: SettingsStore.key)
+        #expect(store.load().zoom == AppSettings.zoomLevels.upperBound)
         defaults.set(Data("not json".utf8), forKey: SettingsStore.key)
         #expect(store.load() == AppSettings())
     }

@@ -21,6 +21,7 @@ struct SettingsView: View {
                 )
                 Toggle(String(localized: "Show line numbers"), isOn: $controller.settings.showsLineNumbers)
                 Toggle(String(localized: "Wrap lines"), isOn: $controller.settings.wrapsLines)
+                Toggle(String(localized: "Show status bar"), isOn: $controller.settings.showsStatusBar)
                 Toggle(
                     String(localized: "Show minimap (hidden when a document fits the window)"),
                     isOn: $controller.settings.showsMinimap
@@ -36,6 +37,21 @@ struct SettingsView: View {
                         in: AppSettings.indentWidths
                     )
                 }
+            }
+            Section(String(localized: "Typing")) {
+                Toggle(String(localized: "Smart quotes"), isOn: $controller.settings.smartQuotes)
+                Toggle(String(localized: "Smart dashes"), isOn: $controller.settings.smartDashes)
+                Toggle(String(localized: "Text replacement"), isOn: $controller.settings.textReplacement)
+                Toggle(
+                    String(localized: "Close brackets and quotes"),
+                    isOn: $controller.settings.closesBrackets
+                )
+                Toggle(
+                    String(localized: "Check spelling in Markdown and plain text"),
+                    isOn: $controller.settings.checksSpelling
+                )
+                Toggle(String(localized: "Check grammar too"), isOn: $controller.settings.checksGrammar)
+                    .disabled(!controller.settings.checksSpelling)
             }
             Section(String(localized: "Markdown")) {
                 Toggle(

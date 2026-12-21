@@ -116,6 +116,16 @@ All notable changes are recorded here, in the format of
 - The Finder preview is a light, look-only view: no minimap, no caret,
   selection, current-line band, drag handles or checkbox clicks; Markdown
   shows rich from the first line and opens at the top of the document.
+- Typing settings and Edit menu commands: smart quotes, smart dashes and
+  text replacement (all off by default), close brackets and quotes, and spell
+  and grammar checking (spelling on in Markdown and plain text, never in code).
+- View ▸ Zoom In, Zoom Out and Actual Size (⌘+, ⌘−, ⌘0).
+- A status bar under the editor: word and character counts (of the selection
+  too), line and column, language, encoding and line endings; it can be hidden.
+- Format menu: Bold, Italic, Inline Code, Link, Toggle Checkbox and Heading
+  1 to 6; Edit ▸ Lines: Toggle Comment, Duplicate Line, Move Line Up and Down,
+  Go to Line.
+- Brud Text ▸ Acknowledgements lists the open-source licenses.
 - File ▸ Export As: PDF, Word (.docx), Word 97 (.doc), Rich Text (.rtf) and
   Web Page (.html). Markdown exports as rich mode shows it, without markers,
   with checkboxes, bullets and real tables; code exports with its

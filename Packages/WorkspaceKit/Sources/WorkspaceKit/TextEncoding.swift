@@ -31,9 +31,19 @@ public enum TextEncoding: Equatable, Sendable {
         case .isoLatin1: .isoLatin1
         }
     }
+}
 
-    /// A name for messages, as the system names these encodings.
-    public var displayName: String {
-        String.localizedName(of: foundationEncoding)
+public extension TextEncoding {
+    /// The name shown in the status bar, menus and messages; the BOM is
+    /// named, since it is part of what Brud Text keeps.
+    var displayName: String {
+        switch self {
+        case .utf8: "UTF-8"
+        case .utf8WithBOM: String(localized: "UTF-8 with BOM")
+        case .utf16LittleEndian: "UTF-16 LE"
+        case .utf16BigEndian: "UTF-16 BE"
+        case .windowsLatin1: String(localized: "Western (Windows 1252)")
+        case .isoLatin1: String(localized: "Western (ISO Latin 1)")
+        }
     }
 }

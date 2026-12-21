@@ -19,6 +19,8 @@ public protocol EditorEngine: AnyObject {
     var text: String { get set }
     var selectedRange: NSRange { get set }
     var onTextChange: (() -> Void)? { get set }
+    var onSelectionChange: (() -> Void)? { get set }
+    var typingOptions: TypingOptions { get set }
     var language: EditorLanguage { get set }
     var documentFolder: URL? { get set }
     var showsLineNumbers: Bool { get set }
@@ -33,6 +35,9 @@ public protocol EditorEngine: AnyObject {
 
     func apply(_ theme: Theme)
     func focus()
+    var lineCount: Int { get }
+    func goToLine(_ line: Int)
+    func lineAndColumn(at offset: Int) -> (line: Int, column: Int)
     func scrollToTop()
     func exportDocument() throws -> NSAttributedString
 }
@@ -58,6 +63,9 @@ public protocol EditorEngine: AnyObject {
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |
 | `focus()` | Makes the editor its window's first responder. |
 | `scrollToTop()` | Shows the start of the document. |
+| `onSelectionChange` | Called after the caret or selection moves (the status bar). |
+| `typingOptions` | Smart quotes, dashes, text replacement, closing brackets and quotes, spelling and grammar. Everything that rewrites text is off by default; spelling is checked in Markdown and plain text only. |
+| `lineCount`, `goToLine(_:)`, `lineAndColumn(at:)` | Lines are 1-based. Go to Line clamps to the document and focuses the editor. |
 | `exportDocument()` | The document as it should look on paper, for File ▸ Export As: Markdown as rich mode shows it, with markers removed and pipe tables as text tables; other text in the source font with its highlighting. Light colours whatever the appearance. Never changes the text. |
 
 `DocumentExport.write(_:as:to:)` writes that document as PDF (laid out on

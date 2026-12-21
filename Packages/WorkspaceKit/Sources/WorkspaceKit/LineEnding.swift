@@ -34,3 +34,14 @@ public enum LineEnding: Equatable, Sendable {
         return crlf >= cr ? .crlf : .cr
     }
 }
+
+public extension LineEnding {
+    /// The name shown in the status bar and menus.
+    var displayName: String {
+        switch self {
+        case .lf: "LF"
+        case .crlf: "CRLF"
+        case .cr: "CR"
+        }
+    }
+}

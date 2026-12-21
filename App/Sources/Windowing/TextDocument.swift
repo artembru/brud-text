@@ -11,6 +11,9 @@ final class TextDocument: NSDocument {
     /// New documents are UTF-8 with LF line breaks.
     private var loaded = DecodedText(text: "", encoding: .utf8, lineEnding: .lf)
     private var engine: EditorEngine?
+    /// The editor, for commands in extensions (Go to Line, Export).
+    var editor: EditorEngine? { engine }
+    private var statusBar: StatusBarController?
     /// Names this tab in the session; kept across launches.
     private(set) var sessionID = UUID()
     /// Unsaved text from the session, applied once the engine exists.
@@ -35,7 +38,14 @@ final class TextDocument: NSDocument {
             pendingUnsavedText = nil
             updateChangeCount(.changeDone)
         }
-        addWindowController(EditorWindowController(engine: engine))
+        let statusBar = StatusBarController(engine: engine) { [weak self] in
+            (self?.loaded.encoding ?? .utf8, self?.loaded.lineEnding ?? .lf)
+        }
+        self.statusBar = statusBar
+        let windowController = EditorWindowController(engine: engine, statusBar: statusBar.view)
+        windowController.pane.showsStatusBar = settings.settings.showsStatusBar
+        addWindowController(windowController)
+        statusBar.update()
     }
 
     /// Applies the Settings window's choices to this document's editor.
@@ -46,6 +56,17 @@ final class TextDocument: NSDocument {
         engine.wrapsLines = settings.wrapsLines
         engine.showsMinimap = settings.showsMinimap
         engine.indentUnit = settings.indentUnit
+        engine.typingOptions = TypingOptions(
+            smartQuotes: settings.smartQuotes,
+            smartDashes: settings.smartDashes,
+            textReplacement: settings.textReplacement,
+            checksSpelling: settings.checksSpelling,
+            checksGrammar: settings.checksGrammar,
+            closesBrackets: settings.closesBrackets
+        )
+        for case let controller as EditorWindowController in windowControllers {
+            controller.pane.showsStatusBar = settings.showsStatusBar
+        }
     }
 
     /// Writes the rendered document; the file itself is not touched.
@@ -147,6 +168,7 @@ final class TextDocument: NSDocument {
     private func updateLanguage() {
         engine?.language = fileURL.map { EditorLanguage(fileName: $0.lastPathComponent) } ?? .markdown
         engine?.documentFolder = fileURL?.deletingLastPathComponent()
+        statusBar?.update()
     }
 
     override func data(ofType _: String) throws -> Data {

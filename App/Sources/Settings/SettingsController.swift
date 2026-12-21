@@ -29,11 +29,11 @@ final class SettingsController {
         settings = store.load()
     }
 
-    /// The theme at the chosen font sizes.
+    /// The theme at the chosen font sizes, times the zoom.
     var theme: Theme {
         Theme.standard(
-            editorFontSize: CGFloat(settings.sourceFontSize),
-            richFontSize: CGFloat(settings.richFontSize)
+            editorFontSize: CGFloat(settings.sourceFontSize * settings.zoom),
+            richFontSize: CGFloat(settings.richFontSize * settings.zoom)
         )
     }
 

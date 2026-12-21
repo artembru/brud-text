@@ -7,7 +7,7 @@ import EditorKit
 enum MainMenu {
     static func make() -> NSMenu {
         let menu = NSMenu()
-        for submenu in [appMenu(), fileMenu(), editMenu(), viewMenu(), windowMenu(), helpMenu()] {
+        for submenu in [appMenu(), fileMenu(), editMenu(), formatMenu(), viewMenu(), windowMenu(), helpMenu()] {
             let item = NSMenuItem()
             item.submenu = submenu
             menu.addItem(item)
@@ -22,6 +22,7 @@ enum MainMenu {
             String(localized: "About \(appName)"),
             #selector(NSApplication.orderFrontStandardAboutPanel(_:))
         ))
+        menu.addItem(item(String(localized: "Acknowledgements"), #selector(AppDelegate.showAcknowledgements(_:))))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Settings…"), #selector(AppDelegate.showSettings(_:)), ","))
         menu.addItem(item(
@@ -134,6 +135,9 @@ enum MainMenu {
         let find = NSMenuItem(title: String(localized: "Find"), action: nil, keyEquivalent: "")
         find.submenu = findMenu()
         menu.addItem(find)
+        menu.addItem(linesItem())
+        menu.addItem(substitutionsItem())
+        menu.addItem(spellingItem())
         return menu
     }
 
@@ -154,12 +158,12 @@ enum MainMenu {
             [.command, .option]
         ))
         menu.addItem(item(String(localized: "Wrap Lines"), EditorCommand.toggleSoftWrap, "w", [.command, .option]))
-        menu.addItem(item(
-            String(localized: "Show Minimap"),
-            #selector(AppDelegate.toggleMinimap(_:)),
-            "m",
-            [.command, .option]
-        ))
+        menu.addItem(SettingToggle.minimap.menuItem(key: "m", modifiers: [.command, .option]))
+        menu.addItem(SettingToggle.statusBar.menuItem())
+        menu.addItem(.separator())
+        for zoom in zoomItems() {
+            menu.addItem(zoom)
+        }
         menu.addItem(.separator())
         menu.addItem(item(
             String(localized: "Show All Tabs"),

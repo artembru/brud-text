@@ -21,12 +21,26 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var indentsWithTabs = true
     public var indentWidth = 4
     public var appearance: Appearance = .system
+    // Typing: nothing rewrites what is typed unless the person turns it on.
+    public var smartQuotes = false
+    public var smartDashes = false
+    public var textReplacement = false
+    /// Spelling is checked in Markdown and plain text only.
+    public var checksSpelling = true
+    public var checksGrammar = false
+    public var closesBrackets = true
+    /// View ▸ Zoom: a factor on both font sizes; Actual Size sets it to 1.
+    public var zoom: Double = 1
+    public var showsStatusBar = true
 
     public init() {}
 
     /// Values a person can choose, so a damaged stored value cannot break layout.
     public static let fontSizes: ClosedRange<Double> = 9 ... 32
     public static let indentWidths: ClosedRange<Int> = 1 ... 8
+    public static let zoomLevels: ClosedRange<Double> = 0.5 ... 3
+    /// One Zoom In or Zoom Out step.
+    public static let zoomStep = 1.1
 
     /// The text Tab and Shift Right insert.
     public var indentUnit: String {
@@ -39,6 +53,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         copy.sourceFontSize = min(max(sourceFontSize, Self.fontSizes.lowerBound), Self.fontSizes.upperBound)
         copy.richFontSize = min(max(richFontSize, Self.fontSizes.lowerBound), Self.fontSizes.upperBound)
         copy.indentWidth = min(max(indentWidth, Self.indentWidths.lowerBound), Self.indentWidths.upperBound)
+        copy.zoom = min(max(zoom, Self.zoomLevels.lowerBound), Self.zoomLevels.upperBound)
         return copy
     }
 
@@ -58,6 +73,17 @@ public struct AppSettings: Codable, Equatable, Sendable {
         indentsWithTabs = try container.decodeIfPresent(Bool.self, forKey: .indentsWithTabs) ?? defaults.indentsWithTabs
         indentWidth = try container.decodeIfPresent(Int.self, forKey: .indentWidth) ?? defaults.indentWidth
         appearance = try container.decodeIfPresent(Appearance.self, forKey: .appearance) ?? defaults.appearance
+        func flag(_ key: CodingKeys, _ fallback: Bool) throws -> Bool {
+            try container.decodeIfPresent(Bool.self, forKey: key) ?? fallback
+        }
+        smartQuotes = try flag(.smartQuotes, defaults.smartQuotes)
+        smartDashes = try flag(.smartDashes, defaults.smartDashes)
+        textReplacement = try flag(.textReplacement, defaults.textReplacement)
+        checksSpelling = try flag(.checksSpelling, defaults.checksSpelling)
+        checksGrammar = try flag(.checksGrammar, defaults.checksGrammar)
+        closesBrackets = try flag(.closesBrackets, defaults.closesBrackets)
+        showsStatusBar = try flag(.showsStatusBar, defaults.showsStatusBar)
+        zoom = try container.decodeIfPresent(Double.self, forKey: .zoom) ?? defaults.zoom
     }
 }
 

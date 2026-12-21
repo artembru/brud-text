@@ -17,6 +17,9 @@ final class EditorTextView: RichTextView {
     /// Moves the Markdown block at the caret; nil for other languages.
     var onMoveBlock: ((MoveDirection) -> Void)?
     var richModeState: () -> (available: Bool, isOn: Bool) = { (false, false) }
+    /// The document's language decides Markdown commands and comments.
+    var language: EditorLanguage = .plainText
+    var closesBrackets = true
 
     var wrapsLines = true {
         didSet { applyWrapping() }
@@ -166,6 +169,12 @@ final class EditorTextView: RichTextView {
             multiCursor.insert((string as? String) ?? (string as? NSAttributedString)?.string ?? "")
             return
         }
+        if closesBrackets, !hasMarkedText(), let typed = string as? String,
+           replacementRange.location == NSNotFound || replacementRange == selectedRange(),
+           let pair = AutoPair.insert(typed, in: self.string as NSString, selection: selectedRange())
+        {
+            return apply(pair)
+        }
         super.insertText(string, replacementRange: replacementRange)
         if (string as? String) == "/" || (string as? NSAttributedString)?.string == "/" {
             slashMenu?.slashTyped(at: selectedRange().location - 1)
@@ -276,6 +285,10 @@ final class EditorTextView: RichTextView {
             return !richModeState().isOn // rich mode has no gutter
         case EditorCommand.moveBlockUp, EditorCommand.moveBlockDown:
             return onMoveBlock != nil
+        case let action? where EditorCommand.markdownOnly.contains(action):
+            return isEditable && language == .markdown
+        case EditorCommand.toggleComment:
+            return isEditable && language.commentSyntax != nil
         case EditorCommand.toggleRichMode:
             let state = richModeState()
             menuItem.state = state.isOn ? .on : .off

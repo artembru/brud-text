@@ -27,6 +27,9 @@ public final class TextViewEngine: NSObject, EditorEngine {
     var rulersVisibleInSource = true
 
     public var onTextChange: (() -> Void)?
+    /// Called after the caret or selection moves (the status bar).
+    public var onSelectionChange: (() -> Void)?
+    private(set) lazy var typingAids = TypingAids(textView: textView)
     public var onModeChange: (() -> Void)?
 
     public init(theme: Theme) {
@@ -119,12 +122,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         textView.allowsUndo = true
         textView.usesFindBar = true
         textView.isIncrementalSearchingEnabled = true
-        // Plain files are the truth: never rewrite what the user typed.
-        textView.isAutomaticQuoteSubstitutionEnabled = false
-        textView.isAutomaticDashSubstitutionEnabled = false
-        textView.isAutomaticTextReplacementEnabled = false
-        textView.isAutomaticSpellingCorrectionEnabled = false
-        textView.isContinuousSpellCheckingEnabled = false
+        typingAids.options = TypingOptions() // nothing rewrites what is typed unless asked
         textView.textContainerInset = EditorLayout.textInset
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
@@ -138,6 +136,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         textView.onSelectionChange = { [weak self] in
             guard let self else { return }
             ruler.needsDisplay = true
+            onSelectionChange?()
             textView.slashMenu?.textOrSelectionChanged()
             if mode == .rich {
                 richMode.selectionDidChange(theme: theme)
@@ -211,6 +210,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         let wholeText = NSRange(location: 0, length: (textView.string as NSString).length)
         textView.layoutManager?.removeTemporaryAttribute(.foregroundColor, forCharacterRange: wholeText)
         highlighter = nil
+        typingAids.language = language
         textView.slashMenu?.close()
         textView.slashMenu = language == .markdown ? SlashMenu(textView: textView, theme: theme) : nil
         textView.onMoveBlock = language == .markdown ? { [weak self] direction in self?.moveBlock(direction) } : nil

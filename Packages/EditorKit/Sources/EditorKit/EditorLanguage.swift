@@ -60,3 +60,37 @@ public enum EditorLanguage: String, Sendable, Equatable, CaseIterable {
         ".bashrc": .shell, ".bash_profile": .shell, ".zshrc": .shell, ".zprofile": .shell, ".profile": .shell,
     ]
 }
+
+public extension EditorLanguage {
+    /// The name shown in the status bar and menus.
+    var displayName: String {
+        switch self {
+        case .plainText: String(localized: "Plain Text")
+        case .markdown: "Markdown"
+        case .json: "JSON"
+        case .html: "HTML"
+        case .toml: "TOML"
+        case .css: "CSS"
+        case .yaml: "YAML"
+        case .javascript: "JavaScript"
+        case .typescript: "TypeScript"
+        case .tsx: "TSX"
+        case .python: "Python"
+        case .shell: String(localized: "Shell")
+        case .swift: "Swift"
+        }
+    }
+}
+
+public extension EditorLanguage {
+    /// How a line is commented out; nil where the format has no comments.
+    var commentSyntax: CommentSyntax? {
+        switch self {
+        case .javascript, .typescript, .tsx, .swift: CommentSyntax(prefix: "//")
+        case .python, .shell, .yaml, .toml: CommentSyntax(prefix: "#")
+        case .css: CommentSyntax(prefix: "/*", suffix: "*/")
+        case .html, .markdown: CommentSyntax(prefix: "<!--", suffix: "-->")
+        case .json, .plainText: nil
+        }
+    }
+}

@@ -1,4 +1,5 @@
 import AppKit
+import WorkspaceKit
 
 @main
 @MainActor
@@ -36,9 +37,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         !restoreSessionOnce()
     }
 
-    /// View ▸ Show Minimap changes the setting, so it holds for every document.
-    @objc func toggleMinimap(_: Any?) {
-        SettingsController.shared.settings.showsMinimap.toggle()
+    /// Menu commands that flip a setting (see `SettingToggle`).
+    @objc func toggleSetting(_ sender: NSMenuItem) {
+        guard let toggle = SettingToggle(rawValue: sender.tag) else { return }
+        SettingsController.shared.settings[keyPath: toggle.keyPath].toggle()
+    }
+
+    @objc func zoomIn(_: Any?) {
+        SettingsController.shared.settings.zoom *= AppSettings.zoomStep
+    }
+
+    @objc func zoomOut(_: Any?) {
+        SettingsController.shared.settings.zoom /= AppSettings.zoomStep
+    }
+
+    @objc func actualSize(_: Any?) {
+        SettingsController.shared.settings.zoom = 1
+    }
+
+    @objc func showAcknowledgements(_: Any?) {
+        AcknowledgementsWindow.show()
     }
 
     @objc func showSettings(_: Any?) {
@@ -74,9 +92,16 @@ extension AppDelegate: NSMenuItemValidation {
         case #selector(makeDefaultForMarkdown(_:)):
             menuItem.state = DefaultAppCommand.isDefaultForMarkdown ? .on : .off
             return true
-        case #selector(toggleMinimap(_:)):
-            menuItem.state = SettingsController.shared.settings.showsMinimap ? .on : .off
+        case #selector(toggleSetting(_:)):
+            guard let toggle = SettingToggle(rawValue: menuItem.tag) else { return false }
+            menuItem.state = SettingsController.shared.settings[keyPath: toggle.keyPath] ? .on : .off
             return true
+        case #selector(zoomIn(_:)):
+            return SettingsController.shared.settings.zoom < AppSettings.zoomLevels.upperBound
+        case #selector(zoomOut(_:)):
+            return SettingsController.shared.settings.zoom > AppSettings.zoomLevels.lowerBound
+        case #selector(actualSize(_:)):
+            return SettingsController.shared.settings.zoom != 1
         case #selector(quickOpen(_:)):
             return WorkspaceController.shared.index != nil
         default:
