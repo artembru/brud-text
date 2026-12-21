@@ -63,6 +63,9 @@ All notable changes are recorded here, in the format of
   lines indented under the text, task markers drawn as checkboxes that
   toggle `[ ]` and `[x]` on click (undoable), done tasks struck through, and
   a bar beside quotes.
+- Rich mode images: `![alt](path)` shows the image below its line, scaled to
+  fit, for local files and paths relative to the document. Remote images are
+  never fetched. Tables are set in the monospaced font so columns align.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

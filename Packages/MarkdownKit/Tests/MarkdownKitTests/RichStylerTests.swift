@@ -94,6 +94,30 @@ struct RichStylerTests {
         #expect(storage.attribute(.markdownTask, at: 2, effectiveRange: nil) == nil)
     }
 
+    @Test func imagesReserveSpaceAndHideTheirMarkup() throws {
+        let text = "intro\n\n![a diagram](images/d.png)\n"
+        let storage = NSTextStorage(string: text)
+        let tree = try MarkdownSyntaxTree()
+        tree.load(text)
+        let all = NSRange(location: 0, length: storage.length)
+        RichStyler.style(
+            storage, range: all, captures: tree.captures(.richElements, in: all, text: text),
+            theme: .standard(), revealed: NSRange(location: 0, length: 0),
+            imageHeight: { $0 == "images/d.png" ? 120 : nil }
+        )
+        let offset = { (text as NSString).range(of: $0).location }
+        #expect(storage
+            .attribute(.markdownImage, at: offset("images"), effectiveRange: nil) as? String == "images/d.png")
+        #expect(isHidden(storage, offset("![")) && isHidden(storage, offset("images")))
+        #expect(!isHidden(storage, offset("a diagram")))
+        let paragraph = storage.attribute(
+            .paragraphStyle,
+            at: offset("a diagram"),
+            effectiveRange: nil
+        ) as? NSParagraphStyle
+        #expect((paragraph?.paragraphSpacing ?? 0) >= 120)
+    }
+
     @Test func stylingNeverChangesTheCharacters() throws {
         let text = "# A\n\n> q **b** [l](u)\n\n```\nx\n```\n"
         #expect(try styled(text).string == text)

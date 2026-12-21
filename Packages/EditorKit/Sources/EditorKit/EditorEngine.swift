@@ -19,6 +19,9 @@ public protocol EditorEngine: AnyObject {
     /// Markdown; asking for it otherwise keeps source mode.
     var mode: EditorMode { get set }
     var isRichModeAvailable: Bool { get }
+    /// The folder of the open file; rich mode resolves relative image paths
+    /// against it. nil for a document never saved.
+    var documentFolder: URL? { get set }
     /// The line break Return inserts: "\n", "\r\n" or "\r".
     var lineEnding: String { get set }
 

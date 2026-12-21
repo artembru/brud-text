@@ -100,10 +100,12 @@ final class TextDocument: NSDocument {
     }
 
     /// Markdown files and new notes are highlighted as Markdown; anything
-    /// else saved under another extension is plain text.
+    /// else saved under another extension is plain text. Images in rich mode
+    /// resolve against the file's folder.
     private func updateLanguage() {
         let isMarkdown = fileURL.map { MarkdownFile.isMarkdown(fileExtension: $0.pathExtension) } ?? true
         engine?.language = isMarkdown ? .markdown : .plainText
+        engine?.documentFolder = fileURL?.deletingLastPathComponent()
     }
 
     override func data(ofType _: String) throws -> Data {

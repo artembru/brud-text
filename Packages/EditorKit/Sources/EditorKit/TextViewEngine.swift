@@ -50,6 +50,11 @@ public final class TextViewEngine: NSObject, EditorEngine {
         }
     }
 
+    public var documentFolder: URL? {
+        get { richMode.images.documentFolder }
+        set { richMode.images.documentFolder = newValue }
+    }
+
     public var lineEnding: String {
         get { textView.lineEnding }
         set { textView.lineEnding = newValue }
@@ -122,6 +127,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         }
         textView.onToggleRichMode = { [unowned self] in mode = mode == .rich ? .source : .rich }
         textView.richModeState = { [unowned self] in (isRichModeAvailable, mode == .rich) }
+        textView.imageCache = richMode.images
         textView.layoutManager?.delegate = self
         textView.onToggleLineNumbers = { [unowned self] in scrollView.rulersVisible.toggle() }
         textView.lineNumbersVisible = { [unowned self] in scrollView.rulersVisible }

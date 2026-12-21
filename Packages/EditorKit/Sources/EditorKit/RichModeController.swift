@@ -7,6 +7,7 @@ import ThemeKit
 @MainActor
 final class RichModeController {
     private unowned let textView: EditorTextView
+    let images = ImageCache()
     /// Bumped on every character edit, so restyling can tell nothing changed.
     private(set) var textVersion = 0
     private struct StyledPass: Equatable {
@@ -39,7 +40,10 @@ final class RichModeController {
             return
         }
         let captures = tree.captures(.richElements, in: range, text: storage.string)
-        RichStyler.style(storage, range: range, captures: captures, theme: theme, revealed: caret)
+        let width = textView.textContainer?.size.width ?? textView.bounds.width
+        RichStyler.style(storage, range: range, captures: captures, theme: theme, revealed: caret) { [images] source in
+            images.image(for: source).map { images.displaySize(of: $0, fittingWidth: width - 10).height }
+        }
         lastStyled = StyledPass(range: range, version: textVersion, revealed: revealed)
     }
 

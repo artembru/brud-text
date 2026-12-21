@@ -13,6 +13,9 @@ public extension NSAttributedString.Key {
     static let markdownTask = NSAttributedString.Key("BrudMarkdownTask")
     /// Text inside a block quote, drawn with a bar beside it.
     static let markdownQuote = NSAttributedString.Key("BrudMarkdownQuote")
+    /// An image's source as written ("diagram.png", "../img/a.png"); the
+    /// editor draws the image below the line.
+    static let markdownImage = NSAttributedString.Key("BrudMarkdownImage")
 }
 
 /// Turns rich-mode captures into presentation attributes on a text storage:
@@ -24,12 +27,15 @@ public enum RichStyler {
     /// Restyles `range` of `storage`. Markers on the lines touched by
     /// `revealed` (the caret or selection) stay visible, so what is being
     /// edited is always shown as typed.
+    /// `imageHeight` gives the height to reserve below a line for an image
+    /// source, or nil when the image cannot be shown.
     public static func style(
         _ storage: NSTextStorage,
         range: NSRange,
         captures: [SyntaxCapture],
         theme: Theme,
-        revealed: NSRange
+        revealed: NSRange,
+        imageHeight: (String) -> CGFloat? = { _ in nil }
     ) {
         guard range.length > 0 else { return }
         let text = storage.string as NSString
@@ -49,6 +55,9 @@ public enum RichStyler {
         for (name, part) in ranged { applyInline(name, part, storage, theme) }
         for (name, part) in ranged where name.hasPrefix("list.") || name.hasPrefix("task.") {
             applyList(name, part, storage, theme, onRevealedLine: overlaps(part, revealedLines))
+        }
+        for (name, part) in ranged where name == "image.source" {
+            reserveImage(source: part, storage, imageHeight: imageHeight)
         }
         for (name, part) in ranged where name.hasSuffix(".marker") || name == "escape" {
             let marker = switch name {
@@ -147,6 +156,23 @@ public enum RichStyler {
         storage.addAttribute(.paragraphStyle, value: paragraph, range: NSIntersectionRange(item, firstLine))
     }
 
+    /// Marks the image and adds space below its line for the editor to draw in.
+    private static func reserveImage(
+        source: NSRange,
+        _ storage: NSTextStorage,
+        imageHeight: (String) -> CGFloat?
+    ) {
+        let text = storage.string as NSString
+        let path = text.substring(with: source)
+        guard let height = imageHeight(path) else { return }
+        let line = text.lineRange(for: source)
+        storage.addAttribute(.markdownImage, value: path, range: source)
+        let paragraph = (storage.attribute(.paragraphStyle, at: line.location, effectiveRange: nil)
+            as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
+        paragraph.paragraphSpacing = height + RichLayout.imageGap * 2
+        storage.addAttribute(.paragraphStyle, value: paragraph, range: line)
+    }
+
     private static func isTaskItem(bullet: NSRange, _ storage: NSTextStorage) -> Bool {
         let text = storage.string as NSString
         let rest = NSRange(location: bullet.upperBound, length: min(4, text.length - bullet.upperBound))
@@ -190,4 +216,5 @@ public enum RichStyler {
 
 private enum RichLayout {
     static let quoteIndent: CGFloat = 16
+    static let imageGap: CGFloat = 6
 }

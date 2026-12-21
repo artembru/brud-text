@@ -20,6 +20,7 @@ public protocol EditorEngine: AnyObject {
     var selectedRange: NSRange { get set }
     var onTextChange: (() -> Void)? { get set }
     var language: EditorLanguage { get set }
+    var documentFolder: URL? { get set }
     var lineEnding: String { get set }
     var mode: EditorMode { get set }
     var isRichModeAvailable: Bool { get }
@@ -37,6 +38,7 @@ public protocol EditorEngine: AnyObject {
 | `onTextChange` | Called after every edit the user makes. |
 | `mode` | `EditorMode.source` or `.rich`. Rich is available only for highlighted Markdown; setting it otherwise keeps source. Switching keeps the caret and the first visible line and never changes the text. |
 | `isRichModeAvailable` | True for Markdown under the highlighting size limit. |
+| `documentFolder` | The open file's folder; rich mode resolves relative image paths against it. |
 | `lineEnding` | The break Return inserts (`"\n"`, `"\r\n"` or `"\r"`), set from the file so new lines match it. |
 | `language` | `EditorLanguage.plainText` or `.markdown`. Markdown is highlighted with tree-sitter (decision 0005); files over 5,000,000 UTF-16 units are not. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |

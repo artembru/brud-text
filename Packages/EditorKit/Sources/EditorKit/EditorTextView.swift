@@ -82,12 +82,33 @@ final class EditorTextView: NSTextView {
         }
     }
 
+    /// Draws each image in the space its line reserved below itself.
+    private func drawImages(in dirtyRect: NSRect) {
+        guard let layoutManager, let textContainer, let storage = textStorage, let imageCache else { return }
+        let glyphs = layoutManager.glyphRange(forBoundingRect: visibleRect, in: textContainer)
+        let characters = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+        storage.enumerateAttribute(.markdownImage, in: characters) { value, range, _ in
+            guard let source = value as? String, let image = imageCache.image(for: source) else { return }
+            let lastGlyph = layoutManager.glyphIndexForCharacter(at: max(range.location, NSMaxRange(range) - 1))
+            let line = layoutManager.lineFragmentUsedRect(forGlyphAt: lastGlyph, effectiveRange: nil)
+            let size = imageCache.displaySize(of: image, fittingWidth: textContainer.size.width - 10)
+            let frame = NSRect(
+                x: textContainerOrigin.x + textContainer.lineFragmentPadding,
+                y: textContainerOrigin.y + line.maxY + EditorLayout.imageGap,
+                width: size.width,
+                height: size.height
+            )
+            if frame.intersects(dirtyRect) { image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1) }
+        }
+    }
+
     // MARK: Task checkboxes
 
     /// Draws a checkbox over each task marker on screen; the marker's own
     /// characters are clear, so the checkbox replaces them visually.
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
+        drawImages(in: dirtyRect)
         forEachVisibleTask { rect, isChecked in
             guard rect.intersects(dirtyRect) else { return }
             let symbol = isChecked ? "checkmark.square" : "square"
@@ -102,6 +123,7 @@ final class EditorTextView: NSTextView {
     }
 
     var taskCheckboxColor: NSColor = .secondaryLabelColor
+    weak var imageCache: ImageCache?
 
     /// A click on a checkbox toggles "[ ]" and "[x]" as an ordinary, undoable edit.
     override func mouseDown(with event: NSEvent) {

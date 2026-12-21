@@ -40,7 +40,10 @@ enum RichQueries {
     (inline_link ["[" "]" "(" ")"] @inline.marker)
     (inline_link (link_destination) @inline.marker)
     (inline_link (link_title) @inline.marker)
-    (image) @image
+    (image (link_destination) @image.source) @image
+    (image ["!" "[" "]" "(" ")"] @inline.marker)
+    (image (link_destination) @inline.marker)
+    (image (link_title) @inline.marker)
     (backslash_escape) @escape
     """
 }
