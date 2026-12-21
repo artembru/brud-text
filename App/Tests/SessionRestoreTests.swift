@@ -4,7 +4,7 @@ import Testing
 import WorkspaceKit
 
 /// Restoring the session can lose text, so the duplicate-file case is tested
-/// against real files (CLAUDE.md, "Destructive changes").
+/// against real files (AGENTS.md, "Destructive changes").
 @MainActor
 @Suite(.serialized)
 struct SessionRestoreTests {

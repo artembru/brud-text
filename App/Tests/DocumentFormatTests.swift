@@ -5,7 +5,7 @@ import Testing
 import WorkspaceKit
 
 /// Changing encodings and line endings rewrites the user's file, so each is
-/// tested on real files (CLAUDE.md, "Destructive changes").
+/// tested on real files (AGENTS.md, "Destructive changes").
 @MainActor
 @Suite(.serialized)
 struct DocumentFormatTests {

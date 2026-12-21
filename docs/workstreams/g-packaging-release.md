@@ -35,6 +35,6 @@ Make installing and updating effortless for non-technical users.
 
 ## How to start a session
 
-Read `CLAUDE.md`, `docs/architecture/overview.md` and this brief. Take the
+Read `AGENTS.md`, `docs/architecture/overview.md` and this brief. Take the
 next open task under this workstream in `docs/roadmap.md`. Post a short plan
 and wait for a yes before coding anything bigger than a small fix.

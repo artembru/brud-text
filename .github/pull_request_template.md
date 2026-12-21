@@ -12,7 +12,7 @@
 - [ ] Linter and formatter pass
 - [ ] Tests added or updated for logic that matters
 - [ ] Tried in the running app
-- [ ] Docs updated (README, CLAUDE.md, editor-api.md, roadmap) if behaviour or setup changed
+- [ ] Docs updated (README, AGENTS.md, editor-api.md, roadmap) if behaviour or setup changed
 
 ## Not checked
 

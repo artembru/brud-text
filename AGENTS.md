@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 Rules for every coding session in this repository. Part 1 is specific to Brud
 Text and wins where the two parts differ. Part 2 is the owner's general coding
@@ -93,10 +93,10 @@ a source mode and a rich mode over the same plain text. Read
 
 ## Part 2: Owner's coding standards
 
-How to build and change code in Artem's projects. A project's own CLAUDE.md wins where it differs.
+How to build and change code in Artem's projects. A project's own AGENTS.md wins where it differs.
 
 ### Before writing code
-- **Read first:** the project's README, CLAUDE.md and the code around the change. Follow the patterns already there (structure, naming, libraries) instead of adding a second way of doing the same thing.
+- **Read first:** the project's README, AGENTS.md and the code around the change. Follow the patterns already there (structure, naming, libraries) instead of adding a second way of doing the same thing.
 - **Plan anything bigger than a small fix:** say in a few lines what you'll change, which files, and any database change, then wait for a yes.
 - **No new dependency** without saying why and what it replaces. Prefer what the project or the platform already has.
 
@@ -122,7 +122,7 @@ How to build and change code in Artem's projects. A project's own CLAUDE.md wins
 
 ### Secrets and accounts
 - Secrets only in `.env` (gitignored), with every key listed in `.env.example` without values. Never in code, logs, commits or chat.
-- Use the account that belongs to the project folder (see the Accounts block in its CLAUDE.local.md).
+- Use the account that belongs to the project folder (see the Accounts block in its local, untracked notes).
 
 ### Errors and input
 - Validate input at the edges (forms, API routes, external data). Fail with a clear message; never swallow errors silently.
@@ -141,4 +141,4 @@ How to build and change code in Artem's projects. A project's own CLAUDE.md wins
 
 ### Keeping it tidy
 - Leave the code a bit cleaner than you found it, but keep clean-ups separate from feature changes (or clearly listed).
-- Update the README / CLAUDE.md when you change how the project is set up, run or deployed.
+- Update the README / AGENTS.md when you change how the project is set up, run or deployed.

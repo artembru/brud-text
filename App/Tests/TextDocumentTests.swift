@@ -3,7 +3,7 @@ import AppKit
 import Testing
 
 /// Saving, opening and reverting can lose a user's text, so each path is tested
-/// against real files (CLAUDE.md, "Destructive changes").
+/// against real files (AGENTS.md, "Destructive changes").
 @MainActor
 @Suite(.serialized)
 struct TextDocumentTests {
