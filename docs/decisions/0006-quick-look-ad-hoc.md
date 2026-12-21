@@ -1,0 +1,42 @@
+# 0006: Quick Look preview works with an ad-hoc signed build
+
+- Status: accepted (first Mac); a second Mac still to confirm
+- Date: 2026-12-21
+- Answers roadmap Q1.
+
+## Context
+
+The owner wants a rich preview when pressing Space on a Markdown file in
+Finder. That needs a Quick Look preview extension inside the app. The project
+ships without a paid Apple developer account, so builds are ad-hoc signed, and
+it was not known whether macOS loads an extension from such an app.
+
+## What was tried
+
+Branch `q/quicklook-spike` adds a minimal extension (`BrudTextQuickLook.appex`,
+extension point `com.apple.quicklook.preview`, `QLSupportedContentTypes`
+`net.daringfireball.markdown`) showing a fixed label. Built with the project's
+settings: ad-hoc signature, app sandbox entitlement on the extension only, the
+main app unsandboxed. Run on an Apple M2 with macOS 27.3, from the build folder
+(not `/Applications`).
+
+## Result
+
+- `pluginkit -m -p com.apple.quicklook.preview -A` listed
+  `com.brudastov.brudtext.quicklook` after one launch of the app.
+- `qlmanage -p` on a Markdown file started the extension's process.
+- Removing the extension and re-registering the app unregistered it again.
+
+## Decision
+
+Build the preview extension (Q2) on this basis, after rich mode exists to
+render it (D9-QL). Keep the extension sandboxed with no extra entitlements.
+
+## Still to check
+
+- A second Mac that installs the build the way friends will (the developer's
+  own Mac can be more permissive).
+- Finder's Space preview itself (only `qlmanage` was exercised), and whether
+  another installed Markdown previewer takes priority.
+- Signing order in the release script: extension first, then the app, never
+  `--deep`.
