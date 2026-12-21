@@ -11,6 +11,7 @@ The app icon is the white B mark on a dark (`#1f1f1f`) plate, moved slightly rig
 so it looks centred, with "TEXT" in light grey, wide-spaced capitals under it,
 spanning the width of the B.
 
+The B mark is Artem Brudastov's own artwork (confirmed by him, 2026-12-21).
 The Brud name and the B mark identify Artem Brudastov's projects. The Apache 2.0
 license covers the source code, not the name or the mark. Forks should use their
 own name and icon.

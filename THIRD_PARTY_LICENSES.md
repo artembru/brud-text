@@ -21,6 +21,9 @@ the packages' `Package.swift` files; see decisions 0005 and 0007.
 | Quicksand Regular (font, unmodified) | https://github.com/andrew-paglinawan/QuicksandFamily | SIL Open Font License 1.1, Copyright 2011 The Quicksand Project Authors, Reserved Font Name "Quicksand" | Drawing "TEXT" in the app icon; kept in `docs/brand/fonts/`, not shipped in the app |
 | tree-sitter-markdown 0.5.4 | https://github.com/tree-sitter-grammars/tree-sitter-markdown | MIT, Copyright (c) 2021 Matthias Deiml | Markdown grammars and highlight queries |
 
+The app icon's B mark is the owner's own artwork, not third-party (see
+`docs/brand/README.md`).
+
 The full license texts of the packages ship in the app, in Help ▸
 Acknowledgements (`App/Resources/Acknowledgements.txt`, written by
 `scripts/make-acknowledgements.sh`). The app uses only the system fonts at run
