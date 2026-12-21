@@ -29,4 +29,19 @@ struct ModeToggleTests {
         let (_, toggle) = try open("tool.py")
         #expect(toggle.isHidden)
     }
+
+    /// A click on each button must reach the button, not the window frame.
+    @Test func theButtonsReceiveClicks() throws {
+        let (document, toggle) = try open("click.md")
+        let window = try #require(document.windowControllers.first?.window)
+        window.setFrame(NSRect(x: 100, y: 100, width: 800, height: 600), display: true)
+        toggle.superview?.layoutSubtreeIfNeeded()
+        let root = try #require(window.contentView?.superview)
+        let buttons = toggle.subviews.flatMap(\.subviews).compactMap { $0 as? NSButton }
+        #expect(buttons.count == 2)
+        for button in buttons {
+            let center = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
+            #expect(root.hitTest(root.convert(center, from: nil)) === button)
+        }
+    }
 }
