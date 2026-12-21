@@ -90,6 +90,30 @@ final class EditorTextView: RichTextView {
     }
 
     weak var imageCache: ImageCache?
+    /// Set for Markdown documents; nil elsewhere.
+    var slashMenu: SlashMenu?
+
+    // MARK: Slash menu
+
+    override func insertText(_ string: Any, replacementRange: NSRange) {
+        super.insertText(string, replacementRange: replacementRange)
+        if (string as? String) == "/" || (string as? NSAttributedString)?.string == "/" {
+            slashMenu?.slashTyped(at: selectedRange().location - 1)
+        } else {
+            slashMenu?.textOrSelectionChanged()
+        }
+    }
+
+    override func doCommand(by selector: Selector) {
+        if slashMenu?.handle(selector) == true { return }
+        super.doCommand(by: selector)
+        slashMenu?.textOrSelectionChanged()
+    }
+
+    override func resignFirstResponder() -> Bool {
+        slashMenu?.close()
+        return super.resignFirstResponder()
+    }
 
     /// A click on a checkbox toggles "[ ]" and "[x]" as an ordinary, undoable edit.
     override func mouseDown(with event: NSEvent) {

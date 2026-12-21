@@ -9,7 +9,12 @@ public final class TextViewEngine: NSObject, EditorEngine {
     private let scrollView = NSScrollView()
     private let textView = EditorTextView(usingTextLayoutManager: false)
     private(set) var lineIndex = LineIndex(text: "")
-    private lazy var ruler = LineNumberRuler(scrollView: scrollView) { [unowned self] in lineIndex }
+    /// Views can outlive the engine (a window may still hold them), so the
+    /// callbacks below hold the engine weakly.
+    private lazy var ruler = LineNumberRuler(scrollView: scrollView) { [weak self] in
+        self?.lineIndex ?? LineIndex(text: "")
+    }
+
     private var theme: Theme
     private var highlighter: SyntaxHighlighter?
     private var highlightScheduled = false
@@ -77,6 +82,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
     public func apply(_ theme: Theme) {
         self.theme = theme
         highlighter?.apply(theme)
+        textView.slashMenu?.apply(theme)
         scheduleHighlight()
         textView.font = theme.editorFont
         textView.textColor = theme.textColor
@@ -124,19 +130,24 @@ public final class TextViewEngine: NSObject, EditorEngine {
         // Without this, an edit near the top of a 10 MB file re-lays out the
         // whole document (seconds per keystroke). See decision 0004.
         textView.layoutManager?.allowsNonContiguousLayout = true
-        textView.onSelectionChange = { [unowned self] in
+        textView.onSelectionChange = { [weak self] in
+            guard let self else { return }
             ruler.needsDisplay = true
+            textView.slashMenu?.textOrSelectionChanged()
             if mode == .rich {
                 richMode.selectionDidChange(theme: theme)
                 scheduleHighlight() // markers show on the caret's line
             }
         }
-        textView.onToggleRichMode = { [unowned self] in mode = mode == .rich ? .source : .rich }
-        textView.richModeState = { [unowned self] in (isRichModeAvailable, mode == .rich) }
+        textView.onToggleRichMode = { [weak self] in
+            guard let self else { return }
+            mode = mode == .rich ? .source : .rich
+        }
+        textView.richModeState = { [weak self] in (self?.isRichModeAvailable ?? false, self?.mode == .rich) }
         textView.imageCache = richMode.images
         textView.layoutManager?.delegate = richLayout
-        textView.onToggleLineNumbers = { [unowned self] in scrollView.rulersVisible.toggle() }
-        textView.lineNumbersVisible = { [unowned self] in scrollView.rulersVisible }
+        textView.onToggleLineNumbers = { [weak self] in self?.scrollView.rulersVisible.toggle() }
+        textView.lineNumbersVisible = { [weak self] in self?.scrollView.rulersVisible ?? false }
     }
 
     private func configureScrollView() {
@@ -192,6 +203,8 @@ public final class TextViewEngine: NSObject, EditorEngine {
         let wholeText = NSRange(location: 0, length: (textView.string as NSString).length)
         textView.layoutManager?.removeTemporaryAttribute(.foregroundColor, forCharacterRange: wholeText)
         highlighter = nil
+        textView.slashMenu?.close()
+        textView.slashMenu = language == .markdown ? SlashMenu(textView: textView, theme: theme) : nil
         if mode == .rich { mode = .source }
         guard language != .plainText, wholeText.length <= EditorLayout.highlightingLimit,
               let layoutManager = textView.layoutManager

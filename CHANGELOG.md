@@ -73,6 +73,10 @@ All notable changes are recorded here, in the format of
 - Highlighting for JSON, HTML, TOML, CSS, YAML, JavaScript, TypeScript and
   TSX, Python, Shell, Swift and SQL, chosen by file name (decision 0007),
   and inside Markdown code fences that name one of them, in both modes.
+- Slash menu in Markdown: typing `/` at the start of a line or after a space
+  lists blocks to insert (headings, lists, task, quote, code block, table,
+  divider, link, image, today's date); typing filters, arrows pick, Return
+  or Tab inserts plain Markdown as one undoable edit, Escape closes.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

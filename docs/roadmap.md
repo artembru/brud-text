@@ -60,7 +60,7 @@ Gate: switching modes keeps cursor and scroll position and never changes the fil
 
 Moved into v0.1 at the owner's request (2026-12-21).
 
-- [ ] D10. Slash menu for inserting blocks
+- [x] D10. Slash menu for inserting blocks
 - [ ] D11. Block drag handles
 - [ ] C8. Multi-cursor editing
 
