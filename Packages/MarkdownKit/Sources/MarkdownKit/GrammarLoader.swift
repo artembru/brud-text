@@ -45,7 +45,11 @@ public enum GrammarQueries {
             [bundle.resourceURL, bundle.bundleURL.deletingLastPathComponent()].compactMap(\.self)
         }
         for folder in searchFolders {
-            let queries = folder.appending(path: "\(bundleName).bundle/Contents/Resources/queries")
+            // Toolchains differ in where a resource bundle keeps its files
+            // (Contents/Resources, or the bundle's top level); Bundle knows.
+            let bundleURL = folder.appending(path: "\(bundleName).bundle")
+            let resources = Bundle(url: bundleURL)?.resourceURL ?? bundleURL
+            let queries = resources.appending(path: "queries")
             if FileManager.default.fileExists(atPath: queries.path) { return queries }
         }
         throw LookupError.notFound(bundleName: bundleName)

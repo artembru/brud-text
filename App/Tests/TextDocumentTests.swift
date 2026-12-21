@@ -176,7 +176,10 @@ struct NothingToSaveTests {
         try type("draft", into: document)
         #expect(document.isDocumentEdited)
         document.editor?.text = ""
+        document.updateChangeCount(.changeDone) // as the deleting keystroke would
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2)) // AppKit may update the window later
         #expect(!document.isDocumentEdited)
+        #expect(document.windowControllers.first?.window?.isDocumentEdited == false) // no dot on the close button
     }
 
     @Test func aFileBackToItsSavedTextHasNothingToSave() throws {

@@ -149,6 +149,12 @@ final class TextDocument: NSDocument {
         super.updateChangeCount(change)
         SessionController.shared.scheduleSave()
         if change == .changeDone || change == .changeUndone || change == .changeRedone { scheduleAutomaticSave() }
+        // The close button's dot follows this document's own answer, so an
+        // emptied new note or a file back to its saved text shows no dot.
+        let edited = isDocumentEdited
+        for controller in windowControllers {
+            controller.window?.isDocumentEdited = edited
+        }
         // The tab strip shows a dot for unsaved changes.
         NotificationCenter.default.post(name: .editorTabsChanged, object: self)
     }
