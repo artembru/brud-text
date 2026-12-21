@@ -40,6 +40,14 @@ final class EditorSplitViewController: NSSplitViewController {
         applyWidth()
     }
 
+    /// File ▸ Folder commands work from the editor too: the sidebar acts on
+    /// its selected item, which is the open file.
+    override func supplementalTarget(forAction action: Selector, sender: Any?) -> Any? {
+        let sidebar = sidebarItem.viewController
+        if !sidebarItem.isCollapsed, sidebar.responds(to: action) { return sidebar }
+        return super.supplementalTarget(forAction: action, sender: sender)
+    }
+
     private func apply(_ change: WorkspaceChange) {
         switch change {
         case .folder:

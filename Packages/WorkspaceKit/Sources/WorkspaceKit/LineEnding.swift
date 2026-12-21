@@ -1,6 +1,6 @@
 /// The line break a file uses. New lines typed in the editor use the file's
 /// own break, so a Windows file does not end up with mixed endings.
-public enum LineEnding: Equatable, Sendable {
+public enum LineEnding: Equatable, Sendable, CaseIterable {
     case lf
     case crlf
     case cr
@@ -43,5 +43,21 @@ public extension LineEnding {
         case .crlf: "CRLF"
         case .cr: "CR"
         }
+    }
+}
+
+public extension LineEnding {
+    /// `text` with every line break ("\r\n", "\n" or "\r") made this one.
+    func convert(_ text: String) -> String {
+        var result = ""
+        result.reserveCapacity(text.utf8.count)
+        for character in text {
+            if character == "\r\n" || character == "\n" || character == "\r" {
+                result += characters
+            } else {
+                result.append(character)
+            }
+        }
+        return result
     }
 }

@@ -20,6 +20,12 @@ final class EditorTextView: RichTextView {
     /// The document's language decides Markdown commands and comments.
     var language: EditorLanguage = .plainText
     var closesBrackets = true
+    /// Marks for spaces, tabs and line ends (source mode only).
+    var showsInvisibles = false {
+        didSet { needsDisplay = true }
+    }
+
+    var invisiblesColor: NSColor = .tertiaryLabelColor
 
     var wrapsLines = true {
         didSet { applyWrapping() }
@@ -108,6 +114,7 @@ final class EditorTextView: RichTextView {
             selectionColor: (selectedTextAttributes[.backgroundColor] as? NSColor) ?? .selectedTextBackgroundColor
         )
         drawImages(in: dirtyRect)
+        drawInvisibles(in: dirtyRect)
         dragHandle?.draw()
     }
 

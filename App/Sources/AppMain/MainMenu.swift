@@ -60,6 +60,9 @@ enum MainMenu {
             [.command, .shift]
         ))
         menu.addItem(item(String(localized: "Quick Open…"), #selector(AppDelegate.quickOpen(_:)), "p"))
+        let folderActions = NSMenuItem(title: String(localized: "Folder"), action: nil, keyEquivalent: "")
+        folderActions.submenu = SidebarViewController.fileActionsMenu()
+        menu.addItem(folderActions)
         menu.addItem(openRecentItem())
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"))
@@ -71,7 +74,19 @@ enum MainMenu {
             [.command, .shift]
         ))
         menu.addItem(exportItem())
+        menu.addItem(.separator())
+        for format in formatItems() {
+            menu.addItem(format)
+        }
         menu.addItem(item(String(localized: "Revert to Saved"), #selector(NSDocument.revertToSaved(_:))))
+        menu.addItem(SettingToggle.savesAutomatically.menuItem())
+        menu.addItem(.separator())
+        menu.addItem(item(
+            String(localized: "Print…"),
+            #selector(NSDocument.printDocument(_:)),
+            "p",
+            [.command, .shift]
+        ))
         return menu
     }
 
@@ -144,6 +159,7 @@ enum MainMenu {
     private static func viewMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "View"))
         menu.addItem(item(String(localized: "Rich Mode"), EditorCommand.toggleRichMode, "m", [.command, .shift]))
+        menu.addItem(languageItem())
         menu.addItem(.separator())
         menu.addItem(item(
             String(localized: "Show Sidebar"),
@@ -160,6 +176,7 @@ enum MainMenu {
         menu.addItem(item(String(localized: "Wrap Lines"), EditorCommand.toggleSoftWrap, "w", [.command, .option]))
         menu.addItem(SettingToggle.minimap.menuItem(key: "m", modifiers: [.command, .option]))
         menu.addItem(SettingToggle.statusBar.menuItem())
+        menu.addItem(SettingToggle.invisibles.menuItem(key: "i", modifiers: [.command, .shift]))
         menu.addItem(.separator())
         for zoom in zoomItems() {
             menu.addItem(zoom)

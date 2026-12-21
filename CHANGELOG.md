@@ -126,6 +126,14 @@ All notable changes are recorded here, in the format of
   1 to 6; Edit ▸ Lines: Toggle Comment, Duplicate Line, Move Line Up and Down,
   Go to Line.
 - Brud Text ▸ Acknowledgements lists the open-source licenses.
+- Sidebar file actions in a context menu and in File ▸ Folder: New File, New
+  Folder, Rename, Move to Trash, Reveal in Finder, Copy Path.
+- View ▸ Language, and File ▸ Line Endings, Save with Encoding and Reopen with
+  Encoding, per document.
+- File ▸ Print (⇧⌘P) prints the same pages as the PDF export.
+- View ▸ Show Invisible Characters (⇧⌘I) and File ▸ Save Automatically.
+- Settings: source and rich mode font families, rich mode line height and
+  page width, in a window with General, Editor, Fonts and Typing tabs.
 - File ▸ Export As: PDF, Word (.docx), Word 97 (.doc), Rich Text (.rtf) and
   Web Page (.html). Markdown exports as rich mode shows it, without markers,
   with checkboxes, bullets and real tables; code exports with its

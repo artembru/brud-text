@@ -37,14 +37,7 @@ enum AcknowledgementsWindow {
         window.isRestorable = false
         // Kept alive with the window; the engine has no other owner.
         objc_setAssociatedObject(window, &engineKey, engine, .OBJC_ASSOCIATION_RETAIN)
-        // center() can pick a point off screen while the app is in the
-        // background; place it on the main screen's visible area instead.
-        if let screen = NSScreen.main?.visibleFrame {
-            window.setFrameOrigin(NSPoint(
-                x: screen.midX - window.frame.width / 2,
-                y: screen.midY - window.frame.height / 2
-            ))
-        }
+        window.centerOnScreen()
         engine.scrollToTop()
         return window
     }

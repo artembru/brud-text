@@ -80,3 +80,18 @@ struct TextFileCodecTests {
         #expect(LineEnding.detect(in: text) == expected)
     }
 }
+
+struct ChosenFormatTests {
+    @Test func lineEndingsConvertEveryKindOfBreak() {
+        #expect(LineEnding.crlf.convert("a\nb\r\nc\rd") == "a\r\nb\r\nc\r\nd")
+        #expect(LineEnding.lf.convert("a\r\nb\r") == "a\nb\n")
+    }
+
+    @Test func decodingAsAChosenEncoding() throws {
+        let latin = Data([0x63, 0x61, 0x66, 0xE9]) // "café" in Latin 1
+        #expect(try TextFileCodec.decode(latin, as: .isoLatin1).text == "café")
+        #expect(throws: TextFileError.notRepresentable(.utf8)) { try TextFileCodec.decode(latin, as: .utf8) }
+        let withMark = Data([0xEF, 0xBB, 0xBF, 0x68, 0x69])
+        #expect(try TextFileCodec.decode(withMark, as: .utf8WithBOM).text == "hi")
+    }
+}

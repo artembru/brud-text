@@ -95,6 +95,16 @@ public enum DocumentExport {
         let printInfo = NSPrintInfo.shared.copy() as? NSPrintInfo ?? NSPrintInfo()
         printInfo.jobDisposition = .save
         printInfo.dictionary()[NSPrintInfo.AttributeKey.jobSavingURL] = url
+        let operation = printOperation(for: document, printInfo: printInfo)
+        operation.showsPrintPanel = false
+        operation.showsProgressPanel = false
+        guard operation.run(), FileManager.default.fileExists(atPath: url.path) else {
+            throw ExportError.writeFailed(.pdf)
+        }
+    }
+
+    /// File ▸ Print: the same pages as the PDF export, with the print panel.
+    public static func printOperation(for document: NSAttributedString, printInfo: NSPrintInfo) -> NSPrintOperation {
         for edge in [\NSPrintInfo.topMargin, \.bottomMargin, \.leftMargin, \.rightMargin] {
             printInfo[keyPath: edge] = PDFLayout.margin
         }
@@ -105,15 +115,9 @@ public enum DocumentExport {
         let textView = NSTextView(usingTextLayoutManager: false)
         textView.frame = NSRect(x: 0, y: 0, width: width, height: printInfo.paperSize.height)
         textView.textStorage?.setAttributedString(document)
-        textView.backgroundColor = .white
         textView.drawsBackground = false
         textView.sizeToFit()
-        let operation = NSPrintOperation(view: textView, printInfo: printInfo)
-        operation.showsPrintPanel = false
-        operation.showsProgressPanel = false
-        guard operation.run(), FileManager.default.fileExists(atPath: url.path) else {
-            throw ExportError.writeFailed(.pdf)
-        }
+        return NSPrintOperation(view: textView, printInfo: printInfo)
     }
 }
 

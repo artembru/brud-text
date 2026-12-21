@@ -35,6 +35,7 @@ public protocol EditorEngine: AnyObject {
 
     func apply(_ theme: Theme)
     func focus()
+    var showsInvisibles: Bool { get set }
     var lineCount: Int { get }
     func goToLine(_ line: Int)
     func lineAndColumn(at offset: Int) -> (line: Int, column: Int)
@@ -65,6 +66,7 @@ public protocol EditorEngine: AnyObject {
 | `scrollToTop()` | Shows the start of the document. |
 | `onSelectionChange` | Called after the caret or selection moves (the status bar). |
 | `typingOptions` | Smart quotes, dashes, text replacement, closing brackets and quotes, spelling and grammar. Everything that rewrites text is off by default; spelling is checked in Markdown and plain text only. |
+| `showsInvisibles` | Marks for spaces, tabs and line ends, drawn over the visible text in source mode; the text is unchanged. |
 | `lineCount`, `goToLine(_:)`, `lineAndColumn(at:)` | Lines are 1-based. Go to Line clamps to the document and focuses the editor. |
 | `exportDocument()` | The document as it should look on paper, for File ▸ Export As: Markdown as rich mode shows it, with markers removed and pipe tables as text tables; other text in the source font with its highlighting. Light colours whatever the appearance. Never changes the text. |
 

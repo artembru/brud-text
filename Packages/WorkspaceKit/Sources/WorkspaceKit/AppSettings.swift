@@ -32,6 +32,18 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// View ▸ Zoom: a factor on both font sizes; Actual Size sets it to 1.
     public var zoom: Double = 1
     public var showsStatusBar = true
+    /// Font families; empty means the system font.
+    public var sourceFontFamily = ""
+    public var richFontFamily = ""
+    /// Rich mode line height, as a multiple of the font size.
+    public var richLineHeight: Double = 1.5
+    /// Rich mode column width, in characters.
+    public var pageWidth = 70
+    /// Dots for spaces, arrows for tabs, marks at line ends (source mode).
+    public var showsInvisibles = false
+    /// Saves an edited file a moment after typing stops. New notes stay in
+    /// the session until they are saved with a name.
+    public var savesAutomatically = false
 
     public init() {}
 
@@ -39,6 +51,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public static let fontSizes: ClosedRange<Double> = 9 ... 32
     public static let indentWidths: ClosedRange<Int> = 1 ... 8
     public static let zoomLevels: ClosedRange<Double> = 0.5 ... 3
+    public static let lineHeights: ClosedRange<Double> = 1.2 ... 2.2
+    public static let pageWidths: ClosedRange<Int> = 40 ... 120
     /// One Zoom In or Zoom Out step.
     public static let zoomStep = 1.1
 
@@ -54,6 +68,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         copy.richFontSize = min(max(richFontSize, Self.fontSizes.lowerBound), Self.fontSizes.upperBound)
         copy.indentWidth = min(max(indentWidth, Self.indentWidths.lowerBound), Self.indentWidths.upperBound)
         copy.zoom = min(max(zoom, Self.zoomLevels.lowerBound), Self.zoomLevels.upperBound)
+        copy.richLineHeight = min(max(richLineHeight, Self.lineHeights.lowerBound), Self.lineHeights.upperBound)
+        copy.pageWidth = min(max(pageWidth, Self.pageWidths.lowerBound), Self.pageWidths.upperBound)
         return copy
     }
 
@@ -84,6 +100,12 @@ public struct AppSettings: Codable, Equatable, Sendable {
         closesBrackets = try flag(.closesBrackets, defaults.closesBrackets)
         showsStatusBar = try flag(.showsStatusBar, defaults.showsStatusBar)
         zoom = try container.decodeIfPresent(Double.self, forKey: .zoom) ?? defaults.zoom
+        showsInvisibles = try flag(.showsInvisibles, defaults.showsInvisibles)
+        savesAutomatically = try flag(.savesAutomatically, defaults.savesAutomatically)
+        sourceFontFamily = try container.decodeIfPresent(String.self, forKey: .sourceFontFamily) ?? ""
+        richFontFamily = try container.decodeIfPresent(String.self, forKey: .richFontFamily) ?? ""
+        richLineHeight = try container.decodeIfPresent(Double.self, forKey: .richLineHeight) ?? defaults.richLineHeight
+        pageWidth = try container.decodeIfPresent(Int.self, forKey: .pageWidth) ?? defaults.pageWidth
     }
 }
 

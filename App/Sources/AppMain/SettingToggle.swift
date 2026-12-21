@@ -14,6 +14,8 @@ enum SettingToggle: Int, CaseIterable {
     case closesBrackets
     case minimap
     case statusBar
+    case invisibles
+    case savesAutomatically
 
     var keyPath: WritableKeyPath<AppSettings, Bool> {
         switch self {
@@ -25,6 +27,8 @@ enum SettingToggle: Int, CaseIterable {
         case .closesBrackets: \.closesBrackets
         case .minimap: \.showsMinimap
         case .statusBar: \.showsStatusBar
+        case .invisibles: \.showsInvisibles
+        case .savesAutomatically: \.savesAutomatically
         }
     }
 
@@ -38,6 +42,8 @@ enum SettingToggle: Int, CaseIterable {
         case .closesBrackets: String(localized: "Close Brackets and Quotes")
         case .minimap: String(localized: "Show Minimap")
         case .statusBar: String(localized: "Show Status Bar")
+        case .invisibles: String(localized: "Show Invisible Characters")
+        case .savesAutomatically: String(localized: "Save Automatically")
         }
     }
 

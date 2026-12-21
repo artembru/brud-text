@@ -19,6 +19,10 @@ public struct Theme {
     public var richBodyFont: NSFont
     public var richCodeFont: NSFont
     public var richCodeBackground: NSColor
+    /// Extra space between rich mode lines as a share of the font size.
+    public var richLineSpacingRatio = ThemeDefaults.richLineSpacingRatio
+    /// The widest rich mode column, in ems of the body font.
+    public var richMaxLineWidthEms = ThemeDefaults.richMaxLineWidthEms
 
     public init(
         editorFont: NSFont,
@@ -52,19 +56,24 @@ public struct Theme {
 
     /// Extra space between rich mode lines, in points.
     public var richLineSpacing: CGFloat {
-        (richBodyFont.pointSize * ThemeDefaults.richLineSpacingRatio).rounded()
+        (richBodyFont.pointSize * richLineSpacingRatio).rounded()
     }
 
     /// The widest rich mode text column, in points.
     public var richMaxLineWidth: CGFloat {
-        richBodyFont.pointSize * ThemeDefaults.richMaxLineWidthEms
+        richBodyFont.pointSize * richMaxLineWidthEms
     }
 
     /// The heading font for `level` (1 to 6) in rich mode.
     public func headingFont(level: Int) -> NSFont {
         let scales = ThemeDefaults.headingScales
         let scale = scales[min(max(level, 1), scales.count) - 1]
-        return .systemFont(ofSize: richBodyFont.pointSize * scale, weight: level <= 2 ? .bold : .semibold)
+        let size = richBodyFont.pointSize * scale
+        // A chosen body font gets bold headings in its own family.
+        guard richBodyFont.familyName?.hasPrefix(".") == false else {
+            return .systemFont(ofSize: size, weight: level <= 2 ? .bold : .semibold)
+        }
+        return NSFontManager.shared.convert(richBodyFont.withSize(size), toHaveTrait: .boldFontMask)
     }
 
     /// The brand theme: system monospaced font and the brand colour tokens,
@@ -72,10 +81,14 @@ public struct Theme {
     @MainActor
     public static func standard(
         editorFontSize: CGFloat = ThemeDefaults.editorFontSize,
-        richFontSize: CGFloat = ThemeDefaults.richBodyFontSize
+        richFontSize: CGFloat = ThemeDefaults.richBodyFontSize,
+        fonts: FontChoice = FontChoice()
     ) -> Theme {
-        Theme(
-            editorFont: .monospacedSystemFont(ofSize: editorFontSize, weight: .regular),
+        let editorFont = fonts.font(family: fonts.sourceFamily, size: editorFontSize)
+            ?? .monospacedSystemFont(ofSize: editorFontSize, weight: .regular)
+        let codeSize = richFontSize * 0.88
+        var theme = Theme(
+            editorFont: editorFont,
             textColor: ColorToken.ink.color,
             backgroundColor: ColorToken.background.color,
             insertionPointColor: ColorToken.ink.color,
@@ -85,9 +98,13 @@ public struct Theme {
             currentLineBackground: ColorToken.ink.color.withAlphaComponent(ThemeDefaults.currentLineAlpha),
             syntaxMarkerColor: ColorToken.ink3.color,
             syntaxCodeColor: ColorToken.ink2.color,
-            richBodyFont: .systemFont(ofSize: richFontSize),
-            richCodeFont: .monospacedSystemFont(ofSize: richFontSize * 0.88, weight: .regular),
+            richBodyFont: fonts.font(family: fonts.richFamily, size: richFontSize) ?? .systemFont(ofSize: richFontSize),
+            richCodeFont: fonts.font(family: fonts.sourceFamily, size: codeSize)
+                ?? .monospacedSystemFont(ofSize: codeSize, weight: .regular),
             richCodeBackground: ColorToken.selection.color
         )
+        theme.richLineSpacingRatio = fonts.richLineSpacingRatio
+        theme.richMaxLineWidthEms = fonts.richMaxLineWidthEms
+        return theme
     }
 }

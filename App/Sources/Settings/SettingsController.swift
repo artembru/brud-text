@@ -29,11 +29,19 @@ final class SettingsController {
         settings = store.load()
     }
 
-    /// The theme at the chosen font sizes, times the zoom.
+    /// The theme at the chosen fonts and sizes, times the zoom.
     var theme: Theme {
         Theme.standard(
             editorFontSize: CGFloat(settings.sourceFontSize * settings.zoom),
-            richFontSize: CGFloat(settings.richFontSize * settings.zoom)
+            richFontSize: CGFloat(settings.richFontSize * settings.zoom),
+            fonts: FontChoice(
+                sourceFamily: settings.sourceFontFamily,
+                richFamily: settings.richFontFamily,
+                // The system font's own line is about 1.2 em; the rest is spacing.
+                richLineSpacingRatio: CGFloat(max(0, settings.richLineHeight - 1.2)),
+                // About two characters to the em.
+                richMaxLineWidthEms: CGFloat(settings.pageWidth) / 2
+            )
         )
     }
 
@@ -56,7 +64,7 @@ final class SettingsController {
             window.title = String(localized: "Settings")
             window.styleMask = [.titled, .closable]
             window.isRestorable = false
-            window.center()
+            window.centerOnScreen()
             self.window = window
         }
         window?.makeKeyAndOrderFront(nil)

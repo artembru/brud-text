@@ -65,3 +65,31 @@ struct TypingOptionsTests {
         #expect(engine.lineAndColumn(at: 7) == (3, 1))
     }
 }
+
+@MainActor
+struct InvisiblesTests {
+    @Test func marksAreDrawnOnlyWhenAskedFor() throws {
+        let engine = TextViewEngine(theme: .standard())
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentView = engine.view
+        engine.text = "a\tb  c\n"
+        engine.view.layoutSubtreeIfNeeded()
+        func render() throws -> Data {
+            let view = engine.textView
+            let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            return try #require(bitmap.tiffRepresentation)
+        }
+        let plain = try render()
+        engine.showsInvisibles = true
+        let marked = try render()
+        #expect(plain != marked)
+        engine.showsInvisibles = false
+        #expect(try render() == plain)
+    }
+}

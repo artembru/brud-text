@@ -9,8 +9,18 @@ import WorkspaceKit
 final class TextDocument: NSDocument {
     /// The file as read, kept until the window (and so the engine) exists.
     /// New documents are UTF-8 with LF line breaks.
-    private var loaded = DecodedText(text: "", encoding: .utf8, lineEnding: .lf)
+    /// The file's text as read, with its encoding and line endings; the
+    /// format extension changes the last two.
+    var loaded = DecodedText(text: "", encoding: .utf8, lineEnding: .lf)
     private var engine: EditorEngine?
+    /// Set while an automatic save is waiting, so typing schedules only one.
+    var automaticSaveScheduled = false
+
+    /// View ▸ Language: overrides the language the file name gives.
+    var chosenLanguage: EditorLanguage? {
+        didSet { updateLanguage() }
+    }
+
     /// The editor, for commands in extensions (Go to Line, Export).
     var editor: EditorEngine? { engine }
     private var statusBar: StatusBarController?
@@ -55,6 +65,7 @@ final class TextDocument: NSDocument {
         engine.showsLineNumbers = settings.showsLineNumbers
         engine.wrapsLines = settings.wrapsLines
         engine.showsMinimap = settings.showsMinimap
+        engine.showsInvisibles = settings.showsInvisibles
         engine.indentUnit = settings.indentUnit
         engine.typingOptions = TypingOptions(
             smartQuotes: settings.smartQuotes,
@@ -127,6 +138,7 @@ final class TextDocument: NSDocument {
     override func updateChangeCount(_ change: NSDocument.ChangeType) {
         super.updateChangeCount(change)
         SessionController.shared.scheduleSave()
+        if change == .changeDone || change == .changeUndone || change == .changeRedone { scheduleAutomaticSave() }
         // The tab strip shows a dot for unsaved changes.
         NotificationCenter.default.post(name: .editorTabsChanged, object: self)
     }
@@ -165,8 +177,9 @@ final class TextDocument: NSDocument {
 
     /// The language follows the file name; new notes are Markdown. Images in
     /// rich mode resolve against the file's folder.
-    private func updateLanguage() {
-        engine?.language = fileURL.map { EditorLanguage(fileName: $0.lastPathComponent) } ?? .markdown
+    func updateLanguage() {
+        engine?.language = chosenLanguage
+            ?? fileURL.map { EditorLanguage(fileName: $0.lastPathComponent) } ?? .markdown
         engine?.documentFolder = fileURL?.deletingLastPathComponent()
         statusBar?.update()
     }

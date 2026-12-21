@@ -35,6 +35,17 @@ public enum TextFileCodec {
         return DecodedText(text: text, encoding: encoding, lineEnding: .detect(in: text))
     }
 
+    /// Decodes with an encoding the person chose (Reopen with Encoding). A
+    /// byte-order mark of that encoding is dropped; text that isn't valid
+    /// in it is refused.
+    public static func decode(_ data: Data, as encoding: TextEncoding) throws(TextFileError) -> DecodedText {
+        let body = data.starts(with: encoding.byteOrderMark) ? data.dropFirst(encoding.byteOrderMark.count) : data[...]
+        guard let text = String(data: body, encoding: encoding.foundationEncoding) else {
+            throw .notRepresentable(encoding)
+        }
+        return DecodedText(text: text, encoding: encoding, lineEnding: .detect(in: text))
+    }
+
     public static func encode(_ text: String, as encoding: TextEncoding) throws(TextFileError) -> Data {
         guard let body = text.data(using: encoding.foundationEncoding, allowLossyConversion: false) else {
             throw .notRepresentable(encoding)

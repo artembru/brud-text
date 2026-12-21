@@ -7,6 +7,9 @@ import WorkspaceKit
 final class SidebarViewController: NSViewController {
     private let workspace: Workspace
     private let outlineView = NSOutlineView()
+    /// For the file actions extension.
+    var outline: NSOutlineView { outlineView }
+    var workspaceRoot: URL? { workspace.root?.url }
     /// Set while applying a change from the workspace, so the outline's own
     /// callbacks do not echo it back.
     private var isApplyingWorkspaceChange = false
@@ -35,6 +38,7 @@ final class SidebarViewController: NSViewController {
         outlineView.rowSizeStyle = .default
         outlineView.dataSource = self
         outlineView.delegate = self
+        outlineView.menu = Self.fileActionsMenu()
 
         let scrollView = NSScrollView()
         scrollView.documentView = outlineView
@@ -66,6 +70,11 @@ final class SidebarViewController: NSViewController {
         case .sidebarWidth:
             break // the window controller sizes the split view
         }
+    }
+
+    /// Shows a change made here at once, without waiting for the file watcher.
+    func refresh(_ folder: URL) {
+        workspace.refresh(folders: [folder])
     }
 
     /// Re-expands folders the workspace marks as open, parents before children.

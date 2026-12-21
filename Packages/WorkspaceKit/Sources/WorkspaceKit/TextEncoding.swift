@@ -2,7 +2,7 @@ import Foundation
 
 /// How a file's bytes map to text. Kept with the document so it saves back in
 /// the encoding it was opened in.
-public enum TextEncoding: Equatable, Sendable {
+public enum TextEncoding: Equatable, Sendable, CaseIterable {
     case utf8
     /// UTF-8 starting with the byte-order mark EF BB BF.
     case utf8WithBOM

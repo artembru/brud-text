@@ -42,6 +42,8 @@ public protocol EditorEngine: AnyObject {
     var lineEnding: String { get set }
 
     func apply(_ theme: Theme)
+    /// Marks for spaces, tabs and line ends in source mode.
+    var showsInvisibles: Bool { get set }
     var lineCount: Int { get }
     /// Puts the caret at the start of a 1-based line and shows it.
     func goToLine(_ line: Int)
