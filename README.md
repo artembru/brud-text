@@ -25,10 +25,24 @@ drawn in place, still editable). The file on disk is always plain Markdown.
 
 ## Install
 
-Not released yet. The first release will ship as:
+Needs macOS 15 or later. Paste this into Terminal:
 
-- a signed and notarized DMG on the GitHub Releases page
-- `brew install --cask artembru/brud/brud-text`
+```bash
+curl -fsSL https://raw.githubusercontent.com/artembru/brud-text/main/scripts/install.sh | bash
+```
+
+It downloads the latest release into Applications and opens it. Run it again
+to update.
+
+Or download the `.dmg` from the
+[Releases page](https://github.com/artembru/brud-text/releases) and drag Brud
+Text to Applications. The app isn't notarized yet, so the first time macOS
+says it can't check it: open System Settings ▸ Privacy & Security and click
+Open Anyway.
+
+To make it the app for Markdown files, choose Brud Text ▸ Make Default for
+Markdown Files. The Finder preview (Space on a Markdown or code file) works
+once the app has been opened.
 
 ## Build from source
 

@@ -107,11 +107,11 @@ Design checklist for the gate (from the gap analysis):
 - [x] P20. ~~Finder preview of SQL files~~: SQL highlighting was dropped (decision 0007, 2026-12-21), so macOS's own preview stays
 - [x] P21. One running copy at a time: a second copy (another build with the same bundle id) shares the session folder, so whichever saves last overwrites the other's tabs. Detect it at launch and hand over to the running copy (a second copy hands its files to the running one and quits without touching the session)
 
-- [ ] G1. Signing, notarization and DMG in `scripts/release.sh` (build the DMG with LZMA, `hdiutil -format ULMO`: 12.8 MB to 10.2 MB in the audit)
+- [x] G1. `scripts/release.sh`: universal build, LZMA DMG and the zip for the install script; ad-hoc signed for v0.1 (Developer ID signing and notarization wait for an Apple developer account)
 - [ ] G2. `release.yml` on version tags
 - [ ] G3. Sparkle updates
 - [ ] G4. Homebrew cask in the `homebrew-brud` tap
-- [ ] G5. README install section and first release notes
+- [x] G5. README install section (one-line install script) and first release notes
 
 ## Later
 
