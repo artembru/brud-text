@@ -46,13 +46,13 @@ Gate: quitting and relaunching restores every open tab and unsaved buffer.
 
 Gate: switching modes keeps cursor and scroll position and never changes the file.
 
-- [ ] D2. Syntax mapping and marker hiding
-- [ ] D3. Headings, emphasis, links
+- [x] D2. Syntax mapping and marker hiding
+- [x] D3. Headings, emphasis, links
 - [ ] D4. Lists, task lists with clickable checkboxes, quotes
-- [ ] D5. Code blocks and inline code
+- [x] D5. Code blocks and inline code
 - [ ] D6. Images
 - [ ] D7. Tables as aligned monospace text
-- [ ] D8. Mode switch command, state kept across the switch, round-trip tests
+- [x] D8. Mode switch command, state kept across the switch, round-trip tests
 - [ ] F2. Rich-mode typography in both themes
 - [ ] D9-QL. `MarkdownKit.renderPreview` entry point with no app dependencies, for the Quick Look preview
 

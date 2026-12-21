@@ -13,6 +13,9 @@ public final class TextViewEngine: NSObject, EditorEngine {
     private var theme: Theme
     private var highlighter: SyntaxHighlighter?
     private var highlightScheduled = false
+    private lazy var richMode = RichModeController(textView: textView)
+    /// Whether line numbers were showing before rich mode hid them.
+    private var rulersVisibleInSource = true
 
     public var onTextChange: (() -> Void)?
 
@@ -30,6 +33,15 @@ public final class TextViewEngine: NSObject, EditorEngine {
         get { textView.string }
         set { textView.string = newValue }
     }
+
+    public var mode: EditorMode = .source {
+        didSet {
+            if mode == .rich, !isRichModeAvailable { mode = .source }
+            if mode != oldValue { switchMode() }
+        }
+    }
+
+    public var isRichModeAvailable: Bool { highlighter != nil }
 
     public var language: EditorLanguage = .plainText {
         didSet {
@@ -99,7 +111,16 @@ public final class TextViewEngine: NSObject, EditorEngine {
         // Without this, an edit near the top of a 10 MB file re-lays out the
         // whole document (seconds per keystroke). See decision 0004.
         textView.layoutManager?.allowsNonContiguousLayout = true
-        textView.onSelectionChange = { [unowned self] in ruler.needsDisplay = true }
+        textView.onSelectionChange = { [unowned self] in
+            ruler.needsDisplay = true
+            if mode == .rich {
+                richMode.selectionDidChange(theme: theme)
+                scheduleHighlight() // markers show on the caret's line
+            }
+        }
+        textView.onToggleRichMode = { [unowned self] in mode = mode == .rich ? .source : .rich }
+        textView.richModeState = { [unowned self] in (isRichModeAvailable, mode == .rich) }
+        textView.layoutManager?.delegate = self
         textView.onToggleLineNumbers = { [unowned self] in scrollView.rulersVisible.toggle() }
         textView.lineNumbersVisible = { [unowned self] in scrollView.rulersVisible }
     }
@@ -127,11 +148,12 @@ public final class TextViewEngine: NSObject, EditorEngine {
 
     /// Keeps the line index and the syntax tree in step with every edit,
     /// including loading.
-    private func textStorageDidEdit(range: NSRange, changeInLength: Int) {
+    func textStorageDidEdit(range: NSRange, changeInLength: Int) {
         // Start and old-end points come from the index before it moves.
         let start = position(at: range.location)
         let oldEnd = position(at: range.upperBound - changeInLength)
         lineIndex.update(editedRange: range, changeInLength: changeInLength, in: textView.string as NSString)
+        richMode.textDidChange()
         ruler.updateThickness()
         ruler.needsDisplay = true
 
@@ -156,6 +178,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         let wholeText = NSRange(location: 0, length: (textView.string as NSString).length)
         textView.layoutManager?.removeTemporaryAttribute(.foregroundColor, forCharacterRange: wholeText)
         highlighter = nil
+        if mode == .rich { mode = .source }
         guard language != .plainText, wholeText.length <= EditorLayout.highlightingLimit,
               let layoutManager = textView.layoutManager
         else { return }
@@ -187,7 +210,11 @@ public final class TextViewEngine: NSObject, EditorEngine {
     /// Tests run without a visible window, so they can style everything.
     func highlightVisibleTextForTesting(wholeDocument: Bool) {
         let all = NSRange(location: 0, length: (textView.string as NSString).length)
-        if wholeDocument { highlighter?.highlight(all, in: textView.string) } else { highlightVisibleText() }
+        guard wholeDocument, let highlighter else { return highlightVisibleText() }
+        switch mode {
+        case .source: highlighter.highlight(all, in: textView.string)
+        case .rich: richMode.style(all, tree: highlighter.tree, theme: theme)
+        }
     }
 
     func styledCapturesForTesting() -> [String] {
@@ -198,32 +225,43 @@ public final class TextViewEngine: NSObject, EditorEngine {
     }
 
     func highlightVisibleText() {
-        guard let highlighter, let layoutManager = textView.layoutManager,
-              let textContainer = textView.textContainer
-        else { return }
+        guard let highlighter, let characters = visibleLines() else { return }
+        switch mode {
+        case .source: highlighter.highlight(characters, in: textView.string)
+        case .rich: richMode.style(characters, tree: highlighter.tree, theme: theme)
+        }
+    }
+
+    /// The visible text, widened to whole lines.
+    private func visibleLines() -> NSRange? {
+        guard let layoutManager = textView.layoutManager, let textContainer = textView.textContainer else {
+            return nil
+        }
         let glyphs = layoutManager.glyphRange(forBoundingRect: textView.visibleRect, in: textContainer)
         let characters = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
-        highlighter.highlight(characters, in: textView.string)
+        return (textView.string as NSString).lineRange(for: characters)
     }
-}
 
-extension TextViewEngine: NSTextViewDelegate {
-    public func textDidChange(_: Notification) {
-        onTextChange?()
-    }
-}
-
-extension TextViewEngine: NSTextStorageDelegate {
-    public nonisolated func textStorage(
-        _: NSTextStorage,
-        didProcessEditing editedMask: NSTextStorageEditActions,
-        range editedRange: NSRange,
-        changeInLength delta: Int
-    ) {
-        guard editedMask.contains(.editedCharacters) else { return }
-        // Text storage edits come from the text view, on the main thread.
-        MainActor.assumeIsolated {
-            textStorageDidEdit(range: editedRange, changeInLength: delta)
+    /// Switches drawing while keeping the caret and the first visible line in place.
+    private func switchMode() {
+        let anchor = visibleLines()?.location ?? 0
+        switch mode {
+        case .rich:
+            rulersVisibleInSource = scrollView.rulersVisible
+            scrollView.rulersVisible = false
+            richMode.enter(theme: theme)
+        case .source:
+            richMode.leave(theme: theme)
+            scrollView.rulersVisible = rulersVisibleInSource
         }
+        highlightVisibleText()
+        scrollToLine(at: anchor)
+    }
+
+    private func scrollToLine(at offset: Int) {
+        guard let layoutManager = textView.layoutManager, offset < (textView.string as NSString).length else { return }
+        let glyph = layoutManager.glyphIndexForCharacter(at: offset)
+        let line = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+        textView.scroll(NSPoint(x: 0, y: line.minY + textView.textContainerOrigin.y - EditorLayout.textInset.height))
     }
 }

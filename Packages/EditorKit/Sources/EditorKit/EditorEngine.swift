@@ -15,6 +15,10 @@ public protocol EditorEngine: AnyObject {
     var onTextChange: (() -> Void)? { get set }
     /// The language to highlight. Plain text has no highlighting.
     var language: EditorLanguage { get set }
+    /// Source or rich drawing. Rich is available only for highlighted
+    /// Markdown; asking for it otherwise keeps source mode.
+    var mode: EditorMode { get set }
+    var isRichModeAvailable: Bool { get }
     /// The line break Return inserts: "\n", "\r\n" or "\r".
     var lineEnding: String { get set }
 

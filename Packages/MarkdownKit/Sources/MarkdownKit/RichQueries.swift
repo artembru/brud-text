@@ -8,6 +8,8 @@ enum RichQueries {
     (atx_heading (atx_h4_marker) @heading.marker) @heading.4
     (atx_heading (atx_h5_marker) @heading.marker) @heading.5
     (atx_heading (atx_h6_marker) @heading.marker) @heading.6
+    (setext_heading (paragraph) @heading.1 (setext_h1_underline) @heading.underline)
+    (setext_heading (paragraph) @heading.2 (setext_h2_underline) @heading.underline)
     (block_quote) @quote
     (block_quote_marker) @quote.marker
     (fenced_code_block) @codeblock

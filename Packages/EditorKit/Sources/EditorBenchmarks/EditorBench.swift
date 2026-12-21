@@ -68,6 +68,10 @@ final class EditorBench {
         engine.language = .markdown
     }
 
+    func switchToRichMode() {
+        engine.mode = .rich
+    }
+
     /// Includes the deferred highlighting pass, which runs on the next turn of
     /// the main run loop after an edit or scroll.
     private func measure(_ work: () -> Void) -> Double {

@@ -15,6 +15,10 @@ public struct Theme {
     public var syntaxMarkerColor: NSColor
     /// Code spans and code blocks in source mode.
     public var syntaxCodeColor: NSColor
+    /// Rich mode: body text, code, and the background behind code.
+    public var richBodyFont: NSFont
+    public var richCodeFont: NSFont
+    public var richCodeBackground: NSColor
 
     public init(
         editorFont: NSFont,
@@ -26,7 +30,10 @@ public struct Theme {
         currentLineNumberColor: NSColor,
         currentLineBackground: NSColor,
         syntaxMarkerColor: NSColor,
-        syntaxCodeColor: NSColor
+        syntaxCodeColor: NSColor,
+        richBodyFont: NSFont,
+        richCodeFont: NSFont,
+        richCodeBackground: NSColor
     ) {
         self.editorFont = editorFont
         self.textColor = textColor
@@ -38,6 +45,16 @@ public struct Theme {
         self.currentLineBackground = currentLineBackground
         self.syntaxMarkerColor = syntaxMarkerColor
         self.syntaxCodeColor = syntaxCodeColor
+        self.richBodyFont = richBodyFont
+        self.richCodeFont = richCodeFont
+        self.richCodeBackground = richCodeBackground
+    }
+
+    /// The heading font for `level` (1 to 6) in rich mode.
+    public func headingFont(level: Int) -> NSFont {
+        let scales = ThemeDefaults.headingScales
+        let scale = scales[min(max(level, 1), scales.count) - 1]
+        return .systemFont(ofSize: richBodyFont.pointSize * scale, weight: level <= 2 ? .bold : .semibold)
     }
 
     /// The brand theme: system monospaced font and the brand colour tokens.
@@ -53,7 +70,10 @@ public struct Theme {
             currentLineNumberColor: ColorToken.ink.color,
             currentLineBackground: ColorToken.ink.color.withAlphaComponent(ThemeDefaults.currentLineAlpha),
             syntaxMarkerColor: ColorToken.ink3.color,
-            syntaxCodeColor: ColorToken.ink2.color
+            syntaxCodeColor: ColorToken.ink2.color,
+            richBodyFont: .systemFont(ofSize: ThemeDefaults.richBodyFontSize),
+            richCodeFont: .monospacedSystemFont(ofSize: ThemeDefaults.richBodyFontSize * 0.88, weight: .regular),
+            richCodeBackground: ColorToken.selection.color
         )
     }
 }

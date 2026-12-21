@@ -148,6 +148,8 @@ enum MainMenu {
 
     private static func viewMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "View"))
+        menu.addItem(item(String(localized: "Rich Mode"), EditorCommand.toggleRichMode, "m", [.command, .shift]))
+        menu.addItem(.separator())
         menu.addItem(item(
             String(localized: "Show Sidebar"),
             #selector(NSSplitViewController.toggleSidebar(_:)),

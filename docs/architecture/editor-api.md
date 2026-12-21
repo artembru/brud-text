@@ -21,6 +21,8 @@ public protocol EditorEngine: AnyObject {
     var onTextChange: (() -> Void)? { get set }
     var language: EditorLanguage { get set }
     var lineEnding: String { get set }
+    var mode: EditorMode { get set }
+    var isRichModeAvailable: Bool { get }
 
     func apply(_ theme: Theme)
     func focus()
@@ -33,6 +35,8 @@ public protocol EditorEngine: AnyObject {
 | `text` | The full raw text. Setting it replaces the text without an undo step (used when loading). |
 | `selectedRange` | The selection as a UTF-16 range into `text`. Setting it scrolls the range into view. |
 | `onTextChange` | Called after every edit the user makes. |
+| `mode` | `EditorMode.source` or `.rich`. Rich is available only for highlighted Markdown; setting it otherwise keeps source. Switching keeps the caret and the first visible line and never changes the text. |
+| `isRichModeAvailable` | True for Markdown under the highlighting size limit. |
 | `lineEnding` | The break Return inserts (`"\n"`, `"\r\n"` or `"\r"`), set from the file so new lines match it. |
 | `language` | `EditorLanguage.plainText` or `.markdown`. Markdown is highlighted with tree-sitter (decision 0005); files over 5,000,000 UTF-16 units are not. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |
@@ -57,6 +61,7 @@ chain, so menus can target them without knowing the text view's type:
 | `toggleLineNumbers` | Shows or hides the line-number gutter (checked when visible) |
 | `toggleSoftWrap` | Turns soft wrap on or off (checked when on) |
 | `shiftRight` | Indents every selected line by one tab |
+| `toggleRichMode` | Switches between source and rich mode (checked in rich mode) |
 | `shiftLeft` | Removes one tab or up to four spaces from every selected line |
 
 A new line copies the indentation of the line it breaks. Line numbers come
@@ -68,7 +73,6 @@ drawing the gutter never counts lines from the top of the file.
 | Capability | Task |
 | --- | --- |
 | Find and replace commands beyond the system find bar | C5 |
-| Mode: `source` and `rich` (Markdown only) | D8 |
 | Save and restore cursor and scroll state | E3 |
 
 ## Rules

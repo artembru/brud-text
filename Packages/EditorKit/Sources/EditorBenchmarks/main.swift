@@ -61,6 +61,20 @@ let results: [Result] = MainActor.assumeIsolated {
         milliseconds: percentile95(tenThousandLines.type(keystrokes: 100)),
         budget: Budget.frame
     ))
+    let rich = EditorBench()
+    _ = rich.open(loadFixture("large-10k-lines.md", in: fixtures))
+    rich.highlightAsMarkdown()
+    rich.switchToRichMode()
+    results.append(Result(
+        name: "Page down, rich mode 10k lines, p95",
+        milliseconds: percentile95(rich.pageDown(pages: 200)),
+        budget: Budget.frame
+    ))
+    results.append(Result(
+        name: "Keystroke, rich mode 10k lines, p95",
+        milliseconds: percentile95(rich.type(keystrokes: 100)),
+        budget: Budget.frame
+    ))
     return results
 }
 

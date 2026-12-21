@@ -53,6 +53,12 @@ All notable changes are recorded here, in the format of
   typing parts of its path; arrows pick, Return opens it as a tab. The index
   is built in the background (hidden files skipped, capped at 50,000 files)
   and follows changes on disk.
+- Rich mode (View ▸ Rich Mode, ⇧⌘M) for Markdown: headings at their sizes,
+  bold, italic, strikethrough, inline code and code blocks, links with the
+  URL hidden, quotes indented, in the proportional system font. Markers are
+  hidden except on the line being edited, so what you type always shows.
+  The file never changes: switching back gives byte-identical text, with
+  the cursor and first visible line kept.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

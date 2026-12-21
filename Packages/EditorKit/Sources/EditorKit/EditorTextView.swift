@@ -12,6 +12,8 @@ final class EditorTextView: NSTextView {
     var onSelectionChange: (() -> Void)?
     var onToggleLineNumbers: (() -> Void)?
     var lineNumbersVisible: () -> Bool = { false }
+    var onToggleRichMode: (() -> Void)?
+    var richModeState: () -> (available: Bool, isOn: Bool) = { (false, false) }
 
     var wrapsLines = true {
         didSet { applyWrapping() }
@@ -100,6 +102,10 @@ final class EditorTextView: NSTextView {
         onToggleLineNumbers?()
     }
 
+    @objc func toggleRichMode(_: Any?) {
+        onToggleRichMode?()
+    }
+
     override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
         case EditorCommand.toggleSoftWrap:
@@ -107,7 +113,11 @@ final class EditorTextView: NSTextView {
             return true
         case EditorCommand.toggleLineNumbers:
             menuItem.state = lineNumbersVisible() ? .on : .off
-            return true
+            return !richModeState().isOn // rich mode has no gutter
+        case EditorCommand.toggleRichMode:
+            let state = richModeState()
+            menuItem.state = state.isOn ? .on : .off
+            return state.available
         default:
             return super.validateMenuItem(menuItem)
         }
