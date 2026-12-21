@@ -16,3 +16,10 @@ All notable changes are recorded here, in the format of
   changing bytes the user did not edit, with native tabs and the find bar.
 - Test fixtures for every Markdown block type and for byte-exact edge cases,
   plus `scripts/make-fixtures.sh` for the 10,000-line and 10 MB benchmark files.
+- Versioning: `VERSION` is the single source, the build number is the commit
+  count, and `scripts/version.sh` bumps, records and tags a version.
+
+### Changed
+
+- The editor uses TextKit 1 with non-contiguous layout (decision 0004), which
+  keeps typing and jumping instant in a 10 MB file.

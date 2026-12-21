@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build number is the commit count
       - name: Install tools
         run: brew install xcodegen swiftlint swiftformat
       - name: Lint and format check
