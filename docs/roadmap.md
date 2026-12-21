@@ -26,7 +26,7 @@ Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; 
 - [x] C4. Line numbers, current-line highlight, soft wrap, indentation
 - [x] C5. Find and replace (system find bar; regular expressions are out of scope for v0.1)
 - [x] C6. Large-file behaviour and the benchmark suite
-- [ ] C7. Highlighting for JSON, YAML and the fixed language set
+- [ ] C7. Highlighting for JSON, YAML and the fixed language set: Swift, Python, JavaScript and TypeScript, HTML, CSS, Shell, TOML, SQL (in v0.1 at the owner's request, 2026-12-21)
 - [x] F1. ThemeKit tokens, light and dark themes for interface and source mode
 - [x] A4. Benchmark job in CI against the performance budgets
 
@@ -56,6 +56,14 @@ Gate: switching modes keeps cursor and scroll position and never changes the fil
 - [x] F2. Rich-mode typography in both themes
 - [x] D9-QL. `MarkdownKit.renderPreview` entry point with no app dependencies, for the Quick Look preview
 
+## Phase 3b: Editing features for v0.1
+
+Moved into v0.1 at the owner's request (2026-12-21).
+
+- [ ] D10. Slash menu for inserting blocks
+- [ ] D11. Block drag handles
+- [ ] C8. Multi-cursor editing
+
 ## Phase 4: Polish and release
 
 Gate: a notarized v0.1.0 DMG is published and installs on a fresh Mac without warnings.
@@ -74,6 +82,4 @@ Gate: a notarized v0.1.0 DMG is published and installs on a fresh Mac without wa
 One release each, in this order unless priorities change:
 
 - [ ] D9. Grid table editing
-- [ ] D10. Slash menu for inserting blocks
-- [ ] D11. Block drag handles
-- [ ] C8. Multi-cursor editing
+- [ ] Regular-expression search (C5 scope note; waiting for the owner's decision)
