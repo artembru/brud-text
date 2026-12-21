@@ -1,5 +1,6 @@
 import AppKit
 import EditorKit
+import ThemeKit
 
 /// A document window that hosts the editor view.
 final class EditorWindowController: NSWindowController {
@@ -14,6 +15,11 @@ final class EditorWindowController: NSWindowController {
             defer: false
         )
         window.minSize = WindowLayout.minimumSize
+        // One surface: the title bar takes the editor's background instead
+        // of a separate grey bar (the brand is monochrome, no chrome colour).
+        window.titlebarAppearsTransparent = true
+        window.backgroundColor = ColorToken.background.color
+        window.titlebarSeparatorStyle = .none
         // Always tab, whatever the system "prefer tabs" setting says.
         window.tabbingMode = .preferred
         window.tabbingIdentifier = WindowLayout.tabbingIdentifier
