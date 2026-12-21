@@ -6,12 +6,14 @@ let package = Package(
     platforms: [.macOS(.v15)],
     products: [
         .library(name: "EditorKit", targets: ["EditorKit"]),
+        .executable(name: "EditorBenchmarks", targets: ["EditorBenchmarks"]),
     ],
     dependencies: [
         .package(path: "../ThemeKit"),
     ],
     targets: [
         .target(name: "EditorKit", dependencies: ["ThemeKit"]),
+        .executableTarget(name: "EditorBenchmarks", dependencies: ["EditorKit", "ThemeKit"]),
         .testTarget(name: "EditorKitTests", dependencies: ["EditorKit"]),
     ]
 )

@@ -1,0 +1,77 @@
+import AppKit
+import Foundation
+
+// Usage: EditorBenchmarks [fixtures directory]   (default: Fixtures/generated)
+// Prints one line per measure and exits with 1 if any budget is exceeded.
+
+struct Result {
+    let name: String
+    let milliseconds: Double
+    let budget: Double
+    var passed: Bool { milliseconds <= budget }
+}
+
+func percentile95(_ values: [Double]) -> Double {
+    let sorted = values.sorted()
+    return sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.95))]
+}
+
+func loadFixture(_ name: String, in directory: String) -> String {
+    let path = "\(directory)/\(name)"
+    guard let text = try? String(contentsOfFile: path, encoding: .utf8) else {
+        FileHandle.standardError.write(Data("Missing \(path). Run scripts/make-fixtures.sh first.\n".utf8))
+        exit(2)
+    }
+    return text
+}
+
+let fixtures = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "Fixtures/generated"
+let results: [Result] = MainActor.assumeIsolated {
+    _ = NSApplication.shared
+    NSApp.setActivationPolicy(.prohibited)
+    var results: [Result] = []
+
+    let tenMegabytes = EditorBench()
+    results.append(Result(
+        name: "Open 10 MB file to first screen",
+        milliseconds: tenMegabytes.open(loadFixture("large-10mb.md", in: fixtures)),
+        budget: Budget.openLargeFile
+    ))
+    results.append(Result(
+        name: "Jump to end of 10 MB file",
+        milliseconds: tenMegabytes.jumpToEnd(),
+        budget: Budget.jumpToEnd
+    ))
+    results.append(Result(
+        name: "Keystroke in 10 MB file, p95",
+        milliseconds: percentile95(tenMegabytes.type(keystrokes: 60)),
+        budget: Budget.frame
+    ))
+
+    let tenThousandLines = EditorBench()
+    _ = tenThousandLines.open(loadFixture("large-10k-lines.md", in: fixtures))
+    results.append(Result(
+        name: "Page down in 10,000-line file, p95",
+        milliseconds: percentile95(tenThousandLines.pageDown(pages: 200)),
+        budget: Budget.frame
+    ))
+    results.append(Result(
+        name: "Keystroke in 10,000-line file, p95",
+        milliseconds: percentile95(tenThousandLines.type(keystrokes: 100)),
+        budget: Budget.frame
+    ))
+    return results
+}
+
+for result in results {
+    let status = result.passed ? "ok  " : "FAIL"
+    print(String(
+        format: "%@ %-38@ %8.1f ms  (budget %.0f ms)",
+        status,
+        result.name,
+        result.milliseconds,
+        result.budget
+    ))
+}
+
+exit(results.allSatisfy(\.passed) ? 0 : 1)

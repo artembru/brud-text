@@ -25,6 +25,8 @@ All notable changes are recorded here, in the format of
   and Shift Left (⌘[).
 - Light and dark themes from the brand colour tokens, switching with the
   system appearance.
+- `scripts/benchmark.sh` and a CI job that check opening, jumping, scrolling
+  and typing in the large fixtures against the performance budgets.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

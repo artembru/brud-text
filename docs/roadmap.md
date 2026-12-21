@@ -25,10 +25,10 @@ Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; 
 - [ ] C3. tree-sitter highlighting for Markdown and plain text
 - [x] C4. Line numbers, current-line highlight, soft wrap, indentation
 - [ ] C5. Find and replace
-- [ ] C6. Large-file behaviour and the benchmark suite
+- [x] C6. Large-file behaviour and the benchmark suite
 - [ ] C7. Highlighting for JSON, YAML and the fixed language set
 - [x] F1. ThemeKit tokens, light and dark themes for interface and source mode
-- [ ] A4. Benchmark job in CI against the performance budgets
+- [x] A4. Benchmark job in CI against the performance budgets
 
 ## Phase 2: Workspace
 

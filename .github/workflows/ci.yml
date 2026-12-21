@@ -21,3 +21,11 @@ jobs:
         run: scripts/test.sh
       - name: Debug build
         run: scripts/bootstrap.sh
+
+  benchmark:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Benchmark against the performance budgets
+        run: scripts/benchmark.sh
