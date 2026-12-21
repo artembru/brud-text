@@ -9,6 +9,8 @@ final class WorkspaceController {
 
     let workspace = Workspace()
     private var watcher: FolderWatcher?
+    private(set) var index: FileIndex?
+    private lazy var quickOpenPanel = QuickOpenPanel()
 
     var folder: URL? { workspace.root?.url }
 
@@ -17,8 +19,26 @@ final class WorkspaceController {
         workspace.open(folder: folder)
         watcher = FolderWatcher(folder: folder) { [weak self] changed in
             self?.workspace.refresh(folders: changed)
+            self?.rebuildIndex()
         }
+        rebuildIndex()
         SessionController.shared.scheduleSave()
+    }
+
+    /// Rebuilds the quick-open index in the background; the result is kept
+    /// only if the same folder is still open.
+    private func rebuildIndex() {
+        guard let folder else { return }
+        Task {
+            let fresh = await FileIndex.build(root: folder)
+            if fresh.root == self.folder?.standardizedFileURL { index = fresh }
+        }
+    }
+
+    /// File ▸ Quick Open…
+    func showQuickOpen() {
+        guard let index else { return }
+        quickOpenPanel.show(index: index, over: NSApp.keyWindow ?? NSApp.mainWindow)
     }
 
     /// File ▸ Open Folder…

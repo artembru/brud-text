@@ -57,6 +57,7 @@ enum MainMenu {
             "o",
             [.command, .shift]
         ))
+        menu.addItem(item(String(localized: "Quick Open…"), #selector(AppDelegate.quickOpen(_:)), "p"))
         menu.addItem(openRecentItem())
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"))

@@ -40,7 +40,7 @@ Gate: quitting and relaunching restores every open tab and unsaved buffer.
 - [x] B4. Markdown document type, imported type declaration, "Make Default for Markdown Files" command (first-launch question and Settings button arrive with F3)
 - [x] Q1. Spike: an ad-hoc signed Quick Look preview extension loads (decision 0006; second Mac still to check)
 - [x] E4. Folder sidebar with file watching and external-change handling (one folder shared by every window)
-- [ ] E5. Quick open
+- [x] E5. Quick open
 
 ## Phase 3: Rich mode
 

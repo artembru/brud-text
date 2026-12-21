@@ -39,6 +39,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         WorkspaceController.shared.chooseFolder()
     }
 
+    @objc func quickOpen(_: Any?) {
+        WorkspaceController.shared.showQuickOpen()
+    }
+
     @objc func makeDefaultForMarkdown(_: Any?) {
         DefaultAppCommand.makeDefaultForMarkdown()
     }
@@ -56,9 +60,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 extension AppDelegate: NSMenuItemValidation {
     /// Shows a check mark once Brud Text already opens Markdown files.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(makeDefaultForMarkdown(_:)) {
+        switch menuItem.action {
+        case #selector(makeDefaultForMarkdown(_:)):
             menuItem.state = DefaultAppCommand.isDefaultForMarkdown ? .on : .off
+            return true
+        case #selector(quickOpen(_:)):
+            return WorkspaceController.shared.index != nil
+        default:
+            return true
         }
-        return true
     }
 }

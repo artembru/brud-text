@@ -49,6 +49,10 @@ All notable changes are recorded here, in the format of
   a second; View ▸ Show Sidebar (⌃⌘S). An open tab without unsaved edits
   reloads when another app changes its file. The folder is part of the
   session.
+- Quick open: File ▸ Quick Open… (⌘P) finds any file in the open folder by
+  typing parts of its path; arrows pick, Return opens it as a tab. The index
+  is built in the background (hidden files skipped, capped at 50,000 files)
+  and follows changes on disk.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 
