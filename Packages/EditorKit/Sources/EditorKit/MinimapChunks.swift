@@ -102,11 +102,9 @@ final class MinimapChunks {
             return
         }
         let chunk = current.chunk, generation = current.generation, size = drawing.size
-        DispatchQueue.global(qos: .userInitiated).async {
+        Task.detached(priority: .userInitiated) { [weak self] in
             let image = drawing.render()
-            DispatchQueue.main.async { [weak self] in
-                self?.store(image, chunk: chunk, generation: generation, size: size)
-            }
+            await self?.store(image, chunk: chunk, generation: generation, size: size)
         }
     }
 

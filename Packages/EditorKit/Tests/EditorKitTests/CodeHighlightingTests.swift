@@ -76,7 +76,8 @@ struct CodeHighlightingTests {
         #expect(EditorLanguage(fileName: name) == expected)
     }
 
-    @Test func codeFencesAreHighlightedInTheirLanguage() {
+    @Test func codeFencesAreHighlightedInTheirLanguage() async {
+        await CodeGrammar.prepare(.python).value
         let text = "Intro\n\n```python\n# note\nx = 'hi'\n```\n\n```\n# plain fence\n```\n"
         let engine = TextViewEngine(theme: .standard())
         engine.text = text
@@ -97,6 +98,18 @@ struct CodeHighlightingTests {
 
 @MainActor
 struct CodeGrammarCacheTests {
+    @Test func aFenceLanguageCompilesInTheBackgroundAndRecolours() async {
+        let text = "```yaml\nkey: value # note\n```\n"
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = text
+        engine.language = .markdown
+        _ = engine.styledCapturesForTesting() // asks for YAML, which may not be compiled yet
+        await CodeGrammar.prepare(.yaml).value
+        #expect(CodeGrammar.isReady(.yaml))
+        let note = (text as NSString).range(of: "# note")
+        #expect(engine.styledCapturesForTesting().contains("\(note.location)+\(note.length):marker"))
+    }
+
     @Test func aLanguageCompilesOnce() throws {
         let first = try CodeGrammar.configuration(for: .python)
         let second = try CodeGrammar.configuration(for: .python)

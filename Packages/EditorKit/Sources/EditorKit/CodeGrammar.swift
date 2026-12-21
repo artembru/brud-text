@@ -25,12 +25,36 @@ enum CodeGrammar {
         case noHighlights(EditorLanguage)
     }
 
-    struct Configuration {
+    struct Configuration: Sendable {
         let language: Language
         let highlights: Query
     }
 
     private static var compiled: [EditorLanguage: Configuration] = [:]
+    private static var compiling: [EditorLanguage: Task<Void, Never>] = [:]
+    private static var failed: Set<EditorLanguage> = []
+
+    static func isReady(_ language: EditorLanguage) -> Bool {
+        compiled[language] != nil
+    }
+
+    static func hasFailed(_ language: EditorLanguage) -> Bool {
+        failed.contains(language)
+    }
+
+    /// Compiles a language in the background, for code fences: the first
+    /// fence in a large grammar's language no longer stalls the window.
+    @discardableResult
+    static func prepare(_ language: EditorLanguage) -> Task<Void, Never> {
+        if let running = compiling[language] { return running }
+        let task = Task { @MainActor in
+            let result = await Task.detached(priority: .userInitiated) { try? compile(language) }.value
+            if let result { compiled[language] = result } else { failed.insert(language) }
+            compiling[language] = nil
+        }
+        compiling[language] = task
+        return task
+    }
 
     static func configuration(for language: EditorLanguage) throws -> Configuration {
         if let cached = compiled[language] { return cached }
@@ -39,7 +63,7 @@ enum CodeGrammar {
         return fresh
     }
 
-    private static func compile(_ language: EditorLanguage) throws -> Configuration {
+    private nonisolated static func compile(_ language: EditorLanguage) throws -> Configuration {
         guard let (pointer, bundles) = source(for: language) else { throw LoadError.noGrammar(language) }
         let grammar = Language(pointer)
         // Some query files build on another grammar's (TypeScript extends
@@ -54,14 +78,17 @@ enum CodeGrammar {
         return try Configuration(language: grammar, highlights: Query(language: grammar, data: highlights))
     }
 
-    private static let javaScriptQueries = "TreeSitterJavaScript_TreeSitterJavaScript"
+    private nonisolated static let javaScriptQueries = "TreeSitterJavaScript_TreeSitterJavaScript"
 
     /// The grammar and the query bundles whose highlight files apply, in order.
-    private static func source(for language: EditorLanguage) -> (OpaquePointer, [String])? {
+    private nonisolated static func source(for language: EditorLanguage) -> (OpaquePointer, [String])? {
         sources[language].map { ($0.grammar(), $0.queryBundles) }
     }
 
-    private static let sources: [EditorLanguage: (grammar: @Sendable () -> OpaquePointer, queryBundles: [String])] = [
+    private nonisolated static let sources: [EditorLanguage: (
+        grammar: @Sendable () -> OpaquePointer,
+        queryBundles: [String]
+    )] = [
         .json: ({ tree_sitter_json() }, ["TreeSitterJSON_TreeSitterJSON"]),
         .html: ({ tree_sitter_html() }, ["TreeSitterHTML_TreeSitterHTML"]),
         .toml: ({ tree_sitter_toml() }, ["TreeSitterTOML_TreeSitterTOML"]),

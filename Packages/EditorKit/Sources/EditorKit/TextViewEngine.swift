@@ -172,16 +172,6 @@ public final class TextViewEngine: NSObject, EditorEngine {
         )
     }
 
-    private func configureMinimap() {
-        minimap.textView = textView
-        minimap.lineIndex = { [weak self] in self?.lineIndex ?? LineIndex(text: "") }
-        minimap.colors = { [weak self] range in
-            guard let self, let highlighter else { return [] }
-            return highlighter.styledCaptures(in: range, text: textView.string)
-                .map { (range: $0.range, color: $0.style.color(in: theme)) }
-        }
-    }
-
     @objc private func visibleTextChanged(_: Notification) {
         scheduleHighlight()
         container.scrolled()
@@ -230,6 +220,10 @@ public final class TextViewEngine: NSObject, EditorEngine {
         do {
             let highlighter = try SyntaxHighlighter(language: language, layoutManager: layoutManager, theme: theme)
             highlighter.load(textView.string)
+            highlighter.onGrammarReady = { [weak self] in
+                self?.scheduleHighlight()
+                self?.minimap.invalidate()
+            }
             self.highlighter = highlighter
             scheduleHighlight()
         } catch {

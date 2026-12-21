@@ -14,6 +14,10 @@ final class SyntaxHighlighter {
     private var theme: Theme
     /// One parser per language used in code fences, made on first use.
     private var fenceParsers: [EditorLanguage: CodeSyntaxTree] = [:]
+    private var awaitedGrammars: Set<EditorLanguage> = []
+    /// Called when a fence language finished compiling in the background,
+    /// so the visible text can be coloured again.
+    var onGrammarReady: (() -> Void)?
 
     init(language: EditorLanguage, layoutManager: NSLayoutManager, theme: Theme) throws {
         switch language {
@@ -74,6 +78,18 @@ final class SyntaxHighlighter {
 
     private func fenceParser(for language: EditorLanguage) -> CodeSyntaxTree? {
         if let parser = fenceParsers[language] { return parser }
+        guard !CodeGrammar.hasFailed(language) else { return nil }
+        guard CodeGrammar.isReady(language) else {
+            if awaitedGrammars.insert(language).inserted {
+                let compiling = CodeGrammar.prepare(language)
+                Task { [weak self] in
+                    await compiling.value
+                    self?.awaitedGrammars.remove(language)
+                    self?.onGrammarReady?()
+                }
+            }
+            return nil
+        }
         let parser = try? CodeSyntaxTree(language: language)
         fenceParsers[language] = parser
         return parser
