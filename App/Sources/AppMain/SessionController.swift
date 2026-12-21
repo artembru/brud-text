@@ -7,9 +7,13 @@ import WorkspaceKit
 final class SessionController {
     static let shared = SessionController()
 
-    private let store = SessionStore.standard()
+    private let store: SessionStore
     private var saveScheduled = false
     private var isTerminating = false
+
+    init(store: SessionStore = .standard()) {
+        self.store = store
+    }
 
     /// Saves a moment after the last change, so typing is not slowed by disk writes.
     func scheduleSave() {
@@ -66,7 +70,11 @@ final class SessionController {
         }
         var restoredAny = false
         for saved in session?.documents ?? [] {
-            if let document = reopen(saved) {
+            if let open = alreadyOpen(saved) {
+                let unsavedText = saved.hasUnsavedText ? store.unsavedText(for: saved.id) : nil
+                open.adoptSessionTab(sessionID: saved.id, unsavedText: unsavedText)
+                restoredAny = true
+            } else if let document = reopen(saved) {
                 NSDocumentController.shared.addDocument(document)
                 document.makeWindowControllers()
                 document.showWindows()
@@ -75,6 +83,16 @@ final class SessionController {
             }
         }
         return restoredAny
+    }
+
+    /// The document this launch already opened for the saved tab's file, if
+    /// any: restoring it again would give two editable copies of one file.
+    private func alreadyOpen(_ saved: SessionDocument) -> TextDocument? {
+        guard let path = saved.filePath else { return nil }
+        let savedURL = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
+        return NSDocumentController.shared.documents.lazy.compactMap { $0 as? TextDocument }.first { document in
+            document.fileURL?.standardizedFileURL.resolvingSymlinksInPath() == savedURL
+        }
     }
 
     /// The saved file with any unsaved text on top; a missing file with

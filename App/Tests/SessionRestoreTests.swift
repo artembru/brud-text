@@ -1,0 +1,60 @@
+import AppKit
+@testable import Brud_Text
+import Testing
+import WorkspaceKit
+
+/// Restoring the session can lose text, so the duplicate-file case is tested
+/// against real files (CLAUDE.md, "Destructive changes").
+@MainActor
+@Suite(.serialized)
+struct SessionRestoreTests {
+    private func folder() throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appending(path: "brud-restore-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    private func documents(for url: URL) -> [TextDocument] {
+        NSDocumentController.shared.documents.compactMap { $0 as? TextDocument }.filter {
+            $0.fileURL?.standardizedFileURL == url.standardizedFileURL
+        }
+    }
+
+    @Test func aFileOpenedAtLaunchIsNotRestoredASecondTime() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "note.md")
+        try Data("on disk\n".utf8).write(to: file)
+        let store = SessionStore(folder: folder.appending(path: "Session"))
+        let tabID = UUID()
+        try store.save(
+            Session(documents: [SessionDocument(
+                id: tabID,
+                filePath: file.path,
+                hasUnsavedText: true,
+                selectionLocation: 0,
+                selectionLength: 0
+            )]),
+            unsavedTexts: [tabID: "edited, not saved\n"]
+        )
+
+        // The launch opened the file first, as Finder does.
+        let opened = try TextDocument(contentsOf: file, ofType: DocumentType.plainText)
+        NSDocumentController.shared.addDocument(opened)
+        opened.makeWindowControllers()
+        defer {
+            for document in documents(for: file) {
+                document.updateChangeCount(.changeCleared)
+                document.close()
+            }
+        }
+
+        #expect(SessionController(store: store).restore())
+
+        #expect(documents(for: file).count == 1)
+        #expect(opened.sessionID == tabID)
+        #expect(opened.currentText == "edited, not saved\n")
+        #expect(opened.isDocumentEdited)
+        #expect(try String(contentsOf: file, encoding: .utf8) == "on disk\n")
+    }
+}

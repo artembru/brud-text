@@ -81,6 +81,20 @@ final class TextDocument: NSDocument {
         pendingUnsavedText = unsavedText
     }
 
+    /// A saved tab for a file that this launch already opened (from Finder,
+    /// say): the open document takes the tab's identity and, if the user
+    /// hasn't touched it yet, its unsaved text, so there is one tab per file.
+    func adoptSessionTab(sessionID: UUID, unsavedText: String?) {
+        self.sessionID = sessionID
+        guard let unsavedText, !isDocumentEdited else { return }
+        guard let engine else {
+            pendingUnsavedText = unsavedText
+            return
+        }
+        engine.text = unsavedText
+        updateChangeCount(.changeDone)
+    }
+
     func restoreSelection(location: Int, length: Int) {
         let textLength = (currentText as NSString).length
         let start = min(location, textLength)
