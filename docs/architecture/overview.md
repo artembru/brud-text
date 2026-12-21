@@ -73,10 +73,10 @@ that changed and were already loaded.
 ## Finder preview
 
 `QuickLook/` is a sandboxed Quick Look preview extension embedded in the app.
-It renders with `MarkdownKit.MarkdownPreview` into a read-only TextKit 1 text
-view whose layout delegate is `MarkdownKit.RichLayoutDelegate`, the same
-marker hiding rich mode uses. It links MarkdownKit, ThemeKit and WorkspaceKit
-(for decoding), never EditorKit.
+It shows the file in a read-only `EditorKit.TextViewEngine`: Markdown in rich
+mode (code blocks highlighted by language), code files with highlighting and
+line numbers. HTML is left to the system's own page preview. Files over
+200,000 characters are cut with a note.
 
 ## Engine boundary
 

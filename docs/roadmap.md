@@ -103,6 +103,8 @@ Design checklist for the gate (from the gap analysis):
 - [ ] P16. Help menu: keyboard shortcuts list, link to the README, Report an Issue
 - [ ] P17. Print and Export as PDF
 - [ ] P18. Show invisible characters toggle
+- [ ] P19. Share one copy of the grammars between the app and the Finder preview (a shared framework); the preview's own copy takes the download from 8 MB to 14 MB of the 15 MB budget
+- [ ] P20. Finder preview of SQL files: macOS keeps its own SQL preview although the type is listed
 
 - [ ] G1. Signing, notarization and DMG in `scripts/release.sh`
 - [ ] G2. `release.yml` on version tags

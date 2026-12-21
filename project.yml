@@ -102,7 +102,7 @@ targets:
     sources:
       - QuickLook
     dependencies:
-      - package: MarkdownKit
+      - package: EditorKit
       - package: ThemeKit
       - package: WorkspaceKit
     info:
@@ -115,8 +115,23 @@ targets:
           NSExtensionPointIdentifier: com.apple.quicklook.preview
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PreviewViewController
           NSExtensionAttributes:
+            # Markdown in rich mode; code with highlighting. Quick Look matches
+            # exact types, not types they conform to, so each is listed. HTML
+            # is left to the system, which previews it as a page.
             QLSupportedContentTypes:
               - net.daringfireball.markdown
+              - public.swift-source
+              - public.python-script
+              - public.shell-script
+              - public.zsh-script
+              - public.bash-script
+              - com.netscape.javascript-source
+              - public.json
+              - public.yaml
+              - public.css
+              - public.toml
+              - org.iso.sql
+              - com.microsoft.typescript
             QLSupportsSearchableItems: false
     settings:
       base:

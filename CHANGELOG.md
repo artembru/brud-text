@@ -103,6 +103,10 @@ All notable changes are recorded here, in the format of
   on macOS), `.env`, `.conf`, Go, Rust and other files without a text type
   were greyed out in the Open panel. Brud Text is never suggested as their
   default; binary files are still refused with a clear message.
+- The Finder preview highlights code: code blocks in Markdown by their
+  language, and Swift, Python, Shell, JavaScript, TypeScript, CSS, JSON,
+  YAML and TOML files with line numbers. The preview is the editor itself,
+  read-only.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

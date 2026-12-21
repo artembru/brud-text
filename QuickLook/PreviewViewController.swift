@@ -1,52 +1,41 @@
 import AppKit
-import MarkdownKit
+import EditorKit
 import QuickLookUI
 import ThemeKit
 import WorkspaceKit
 
-/// The Finder preview (Space on a Markdown file): the file drawn the way rich
-/// mode draws it, read-only, in a TextKit 1 text view. No web view.
+/// The Finder preview (Space on a file): the editor itself, read-only.
+/// Markdown shows in rich mode, so code blocks are highlighted by language;
+/// code files show with highlighting and line numbers. No web view.
 final class PreviewViewController: NSViewController, QLPreviewingController {
-    private let textView = RichTextView(usingTextLayoutManager: false)
-    private let layoutDelegate = RichLayoutDelegate()
+    private let engine = TextViewEngine(theme: .standard())
 
     override func loadView() {
-        textView.isEditable = false
-        textView.isSelectable = true
-        textView.drawsBackground = true
-        textView.backgroundColor = ColorToken.background.color
-        textView.textContainerInset = PreviewLayout.inset
-        textView.isVerticallyResizable = true
-        textView.autoresizingMask = [.width]
-        textView.textContainer?.widthTracksTextView = true
-        textView.layoutManager?.delegate = layoutDelegate
-        let theme = Theme.standard()
-        textView.taskCheckboxColor = theme.syntaxCodeColor
-        textView.quoteBarColor = theme.syntaxMarkerColor
-
-        let scrollView = NSScrollView()
-        scrollView.hasVerticalScroller = true
-        scrollView.documentView = textView
-        view = scrollView
+        view = engine.view
         preferredContentSize = PreviewLayout.size
     }
 
     func preparePreviewOfFile(at url: URL) async throws {
         let decoded = try TextFileCodec.decode(Data(contentsOf: url))
-        let rendering = try MarkdownPreview.render(decoded.text, theme: .standard())
-        let text = NSMutableAttributedString(attributedString: rendering.text)
-        if rendering.isTruncated {
-            text.append(NSAttributedString(
-                string: "\n\n" + String(localized: "Preview shows the start of this file. Open it to see all of it."),
-                attributes: RichStyler.baseAttributes(.standard())
-                    .merging([.foregroundColor: ColorToken.ink3.color]) { _, new in new }
-            ))
+        let text = decoded.text as NSString
+        let isTruncated = text.length > PreviewLayout.characterLimit
+        engine.text = isTruncated
+            ? text.substring(with: text.rangeOfComposedCharacterSequences(
+                for: NSRange(location: 0, length: PreviewLayout.characterLimit)
+            )) + "\n\n" + String(localized: "Preview shows the start of this file. Open it to see all of it.")
+            : decoded.text
+        engine.language = EditorLanguage(fileName: url.lastPathComponent)
+        if engine.isRichModeAvailable {
+            engine.showsLineNumbers = false
+            engine.mode = .rich
         }
-        textView.textStorage?.setAttributedString(text)
+        // Read-only: the preview never edits the file.
+        ((engine.view as? NSScrollView)?.documentView as? NSTextView)?.isEditable = false
     }
 }
 
 private enum PreviewLayout {
-    static let inset = NSSize(width: 24, height: 20)
     static let size = NSSize(width: 760, height: 900)
+    /// Longer files are cut so previews stay fast and small.
+    static let characterLimit = 200_000
 }

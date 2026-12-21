@@ -132,26 +132,6 @@ struct RichStylerTests {
 }
 
 @MainActor
-struct MarkdownPreviewTests {
-    @Test func rendersRichTextWithTaskCheckboxes() throws {
-        let rendering = try MarkdownPreview.render("# Title\n\n- [ ] task\n", theme: .standard())
-        let text = rendering.text
-        #expect(text.string == "# Title\n\n- [ ] task\n")
-        #expect(text.attribute(.markdownHidden, at: 0, effectiveRange: nil) != nil)
-        let marker = (text.string as NSString).range(of: "[ ]").location
-        #expect(text.attribute(.markdownTask, at: marker, effectiveRange: nil) as? Bool == false)
-        #expect(!rendering.isTruncated)
-    }
-
-    @Test func longTextsAreCut() throws {
-        let long = String(repeating: "word ", count: MarkdownPreview.characterLimit / 4)
-        let rendering = try MarkdownPreview.render(long, theme: .standard())
-        #expect(rendering.isTruncated)
-        #expect(rendering.text.length <= MarkdownPreview.characterLimit + 1)
-    }
-}
-
-@MainActor
 struct TableLayoutTests {
     private let table = "| Name | Value |\n| :--- | ----: |\n| a | 1 |\n"
 
