@@ -74,6 +74,26 @@ struct RichStylerTests {
         #expect(!isHidden(storage, backslash + 1)) // the star itself shows
     }
 
+    @Test func listsGetBulletsCheckboxesAndHangingIndents() throws {
+        let text = "intro\n\n- item\n- [ ] open\n- [x] done\n"
+        let storage = try styled(text)
+        let offset = { (text as NSString).range(of: $0).location }
+        #expect(storage.attribute(.markdownBullet, at: offset("- item"), effectiveRange: nil) != nil)
+        #expect(storage.attribute(.markdownTask, at: offset("[ ]"), effectiveRange: nil) as? Bool == false)
+        #expect(isHidden(storage, offset("- [ ]"))) // tasks show the checkbox, not a bullet
+        #expect(storage.attribute(.markdownTask, at: offset("[x]"), effectiveRange: nil) as? Bool == true)
+        #expect(storage.attribute(.strikethroughStyle, at: offset("done"), effectiveRange: nil) != nil)
+        let paragraph = storage.attribute(.paragraphStyle, at: offset("item"), effectiveRange: nil) as? NSParagraphStyle
+        #expect((paragraph?.headIndent ?? 0) > 0)
+    }
+
+    @Test func listMarkersShowAsTypedOnTheRevealedLine() throws {
+        let text = "- [ ] open\n"
+        let storage = try styled(text, revealed: NSRange(location: 3, length: 0))
+        #expect(storage.attribute(.markdownBullet, at: 0, effectiveRange: nil) == nil)
+        #expect(storage.attribute(.markdownTask, at: 2, effectiveRange: nil) == nil)
+    }
+
     @Test func stylingNeverChangesTheCharacters() throws {
         let text = "# A\n\n> q **b** [l](u)\n\n```\nx\n```\n"
         #expect(try styled(text).string == text)

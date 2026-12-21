@@ -16,8 +16,15 @@ enum RichQueries {
     (indented_code_block) @codeblock
     (fenced_code_block_delimiter) @codeblock.fence
     (info_string) @codeblock.fence
+    (list_marker_minus) @list.bullet
+    (list_marker_star) @list.bullet
+    (list_marker_plus) @list.bullet
+    (list_marker_dot) @list.number
+    (list_marker_parenthesis) @list.number
+    (list_item) @list.item
     (task_list_marker_unchecked) @task.unchecked
     (task_list_marker_checked) @task.checked
+    (list_item (task_list_marker_checked) (paragraph) @task.done)
     (thematic_break) @rule
     (pipe_table) @table
     """

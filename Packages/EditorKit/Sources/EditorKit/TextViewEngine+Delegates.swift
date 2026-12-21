@@ -41,4 +41,12 @@ extension TextViewEngine: NSLayoutManagerDelegate {
             glyphRange: glyphRange
         )
     }
+
+    public nonisolated func layoutManager(
+        _ layoutManager: NSLayoutManager,
+        shouldUse action: NSLayoutManager.ControlCharacterAction,
+        forControlCharacterAt charIndex: Int
+    ) -> NSLayoutManager.ControlCharacterAction {
+        HiddenGlyphs.controlCharacterAction(layoutManager, proposed: action, at: charIndex)
+    }
 }

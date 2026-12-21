@@ -1,9 +1,10 @@
 import AppKit
 import MarkdownKit
 
-/// Draws characters marked `.markdownHidden` as nothing by giving their glyphs
-/// the null property (decision 0004 chose TextKit 1 for this). The text and
-/// its offsets are untouched.
+/// Draws characters marked `.markdownHidden` as nothing (decision 0004 chose
+/// TextKit 1 for this), and list
+/// markers marked `.markdownBullet` as a bullet. The text and its offsets are
+/// untouched.
 enum HiddenGlyphs {
     /// Returns the number of glyphs set, or 0 to let the layout manager use
     /// its default glyphs when nothing in the run is hidden.
@@ -16,24 +17,62 @@ enum HiddenGlyphs {
         glyphRange: NSRange
     ) -> Int {
         guard let storage = layoutManager.textStorage, glyphRange.length > 0 else { return 0 }
-        var changed: [NSLayoutManager.GlyphProperty]?
+        var changedProperties: [NSLayoutManager.GlyphProperty]?
+        var changedGlyphs: [CGGlyph]?
         for index in 0 ..< glyphRange.length {
             let character = characterIndexes[index]
-            guard character < storage.length,
-                  storage.attribute(.markdownHidden, at: character, effectiveRange: nil) != nil
-            else { continue }
-            if changed == nil { changed = Array(UnsafeBufferPointer(start: properties, count: glyphRange.length)) }
-            changed?[index] = .null
+            guard character < storage.length else { continue }
+            if storage.attribute(.markdownHidden, at: character, effectiveRange: nil) != nil {
+                if changedProperties == nil {
+                    changedProperties = Array(UnsafeBufferPointer(start: properties, count: glyphRange.length))
+                }
+                // Null glyphs at the start of a line push the visible text onto
+                // a new line fragment; a control character with zero
+                // advancement takes no space and keeps the line whole.
+                changedProperties?[index] = .controlCharacter
+            } else if storage.attribute(.markdownBullet, at: character, effectiveRange: nil) != nil,
+                      let bullet = bulletGlyph(in: font)
+            {
+                if changedGlyphs == nil { changedGlyphs = Array(UnsafeBufferPointer(
+                    start: glyphs,
+                    count: glyphRange.length
+                )) }
+                changedGlyphs?[index] = bullet
+            }
         }
-        guard let changed else { return 0 }
-        // Never write through the properties pointer; hand over a copy.
+        guard changedProperties != nil || changedGlyphs != nil else { return 0 }
+        // Never write through the pointers we were given; hand over copies.
+        let finalProperties = changedProperties ?? Array(UnsafeBufferPointer(
+            start: properties,
+            count: glyphRange.length
+        ))
+        let finalGlyphs = changedGlyphs ?? Array(UnsafeBufferPointer(start: glyphs, count: glyphRange.length))
         layoutManager.setGlyphs(
-            glyphs,
-            properties: changed,
+            finalGlyphs,
+            properties: finalProperties,
             characterIndexes: characterIndexes,
             font: font,
             forGlyphRange: glyphRange
         )
         return glyphRange.length
+    }
+
+    private static func bulletGlyph(in font: NSFont) -> CGGlyph? {
+        var character: UniChar = 0x2022 // •
+        var glyph: CGGlyph = 0
+        return CTFontGetGlyphsForCharacters(font, &character, &glyph, 1) ? glyph : nil
+    }
+
+    /// Hidden characters take no space; other control characters (tabs,
+    /// line breaks) keep their normal behaviour.
+    static func controlCharacterAction(
+        _ layoutManager: NSLayoutManager,
+        proposed action: NSLayoutManager.ControlCharacterAction,
+        at characterIndex: Int
+    ) -> NSLayoutManager.ControlCharacterAction {
+        guard let storage = layoutManager.textStorage, characterIndex < storage.length,
+              storage.attribute(.markdownHidden, at: characterIndex, effectiveRange: nil) != nil
+        else { return action }
+        return .zeroAdvancement
     }
 }

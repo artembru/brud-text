@@ -47,7 +47,7 @@ struct RichModeTests {
         #expect(engine.mode == .source)
     }
 
-    @Test func hiddenMarkersBecomeNullGlyphs() throws {
+    @Test func hiddenMarkersTakeNoSpaceAndKeepTheLineWhole() throws {
         let harness = try markdownEngine("text\n\n## Title\n")
         let engine = harness.engine, view = harness.view
         view.setSelectedRange(NSRange(location: 0, length: 0)) // caret away from the heading
@@ -57,8 +57,13 @@ struct RichModeTests {
         let markerGlyph = layoutManager.glyphIndexForCharacter(at: 6)
         let titleGlyph = layoutManager.glyphIndexForCharacter(at: 9)
 
-        #expect(layoutManager.propertyForGlyph(at: markerGlyph) == .null)
-        #expect(layoutManager.propertyForGlyph(at: titleGlyph) != .null)
+        #expect(layoutManager.propertyForGlyph(at: markerGlyph) == .controlCharacter)
+        #expect(layoutManager.propertyForGlyph(at: titleGlyph) == [])
+        // The title starts the line at the margin, on the marker's own line.
+        let markerLine = layoutManager.lineFragmentRect(forGlyphAt: markerGlyph, effectiveRange: nil)
+        let titleLine = layoutManager.lineFragmentRect(forGlyphAt: titleGlyph, effectiveRange: nil)
+        #expect(markerLine == titleLine)
+        #expect(layoutManager.location(forGlyphAt: titleGlyph).x <= EditorLayout.textInset.width + 1)
     }
 
     /// Switching modes and moving through every line must never change a
@@ -109,7 +114,49 @@ struct RichModeTests {
         layoutManager.ensureLayout(for: container)
 
         let lastMarker = (text as NSString).range(of: "##", options: .backwards).location
-        #expect(layoutManager.propertyForGlyph(at: layoutManager.glyphIndexForCharacter(at: lastMarker)) == .null)
+        #expect(
+            layoutManager
+                .propertyForGlyph(at: layoutManager.glyphIndexForCharacter(at: lastMarker)) == .controlCharacter
+        )
         #expect(layoutManager.numberOfGlyphs > 8192)
     }
+
+    @Test func bulletsAreDrawnAsBulletGlyphs() throws {
+        let harness = try markdownEngine("text\n\n- item\n")
+        let engine = harness.engine, view = harness.view
+        view.setSelectedRange(NSRange(location: 0, length: 0))
+        engine.mode = .rich
+        engine.highlightVisibleTextForTesting(wholeDocument: true)
+        let layoutManager = try #require(view.layoutManager)
+        let glyph = layoutManager.cgGlyph(at: layoutManager.glyphIndexForCharacter(at: 6))
+        let font = try #require(view.textStorage?.attribute(.font, at: 6, effectiveRange: nil) as? NSFont)
+        var bullet: UniChar = 0x2022
+        var expected: CGGlyph = 0
+        _ = CTFontGetGlyphsForCharacters(font, &bullet, &expected, 1)
+
+        #expect(glyph == expected)
+        #expect(engine.text == "text\n\n- item\n")
+    }
+
+    @Test func togglingATaskEditsTheTextAndCanBeUndone() throws {
+        let harness = try markdownEngine("- [ ] buy milk\n")
+        let view = try #require(harness.view as? EditorTextView)
+        let undo = UndoManager()
+        let host = UndoHost(undo)
+        view.delegate = host
+        view.allowsUndo = true
+
+        view.toggleTask(range: NSRange(location: 2, length: 3), isChecked: false)
+        #expect(harness.engine.text == "- [x] buy milk\n")
+        undo.undo()
+        #expect(harness.engine.text == "- [ ] buy milk\n")
+        withExtendedLifetime(host) {}
+    }
+}
+
+/// Supplies an undo manager to a text view outside a document window.
+private final class UndoHost: NSObject, NSTextViewDelegate {
+    let manager: UndoManager
+    init(_ manager: UndoManager) { self.manager = manager }
+    func undoManager(for _: NSTextView) -> UndoManager? { manager }
 }

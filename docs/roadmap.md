@@ -48,7 +48,7 @@ Gate: switching modes keeps cursor and scroll position and never changes the fil
 
 - [x] D2. Syntax mapping and marker hiding
 - [x] D3. Headings, emphasis, links
-- [ ] D4. Lists, task lists with clickable checkboxes, quotes
+- [x] D4. Lists, task lists with clickable checkboxes, quotes
 - [x] D5. Code blocks and inline code
 - [ ] D6. Images
 - [ ] D7. Tables as aligned monospace text

@@ -6,6 +6,13 @@ public extension NSAttributedString.Key {
     /// manager delegate turns these characters into null glyphs; the text
     /// itself never changes.
     static let markdownHidden = NSAttributedString.Key("BrudMarkdownHidden")
+    /// A list marker ("-", "*", "+") drawn as a bullet.
+    static let markdownBullet = NSAttributedString.Key("BrudMarkdownBullet")
+    /// A task marker ("[ ]" or "[x]") drawn as a checkbox; the value is
+    /// true when checked.
+    static let markdownTask = NSAttributedString.Key("BrudMarkdownTask")
+    /// Text inside a block quote, drawn with a bar beside it.
+    static let markdownQuote = NSAttributedString.Key("BrudMarkdownQuote")
 }
 
 /// Turns rich-mode captures into presentation attributes on a text storage:
@@ -40,6 +47,9 @@ public enum RichStyler {
         // heading stays a heading size.
         for (name, part) in ranged { applyBlock(name, part, storage, theme) }
         for (name, part) in ranged { applyInline(name, part, storage, theme) }
+        for (name, part) in ranged where name.hasPrefix("list.") || name.hasPrefix("task.") {
+            applyList(name, part, storage, theme, onRevealedLine: overlaps(part, revealedLines))
+        }
         for (name, part) in ranged where name.hasSuffix(".marker") || name == "escape" {
             let marker = switch name {
             case "heading.marker": includingFollowingSpace(part, in: storage)
@@ -82,9 +92,69 @@ public enum RichStyler {
             paragraph.headIndent = RichLayout.quoteIndent
             storage.addAttribute(.paragraphStyle, value: paragraph, range: part)
             storage.addAttribute(.foregroundColor, value: theme.syntaxCodeColor, range: part)
+            storage.addAttribute(.markdownQuote, value: true, range: part)
         default:
             break
         }
+    }
+
+    private static func applyList(
+        _ name: String,
+        _ part: NSRange,
+        _ storage: NSTextStorage,
+        _ theme: Theme,
+        onRevealedLine: Bool
+    ) {
+        switch name {
+        case "list.item":
+            hangIndent(item: part, storage, theme)
+        case "list.bullet" where !onRevealedLine:
+            if isTaskItem(bullet: part, storage) {
+                // A task shows only its checkbox, as in note apps.
+                storage.addAttribute(.markdownHidden, value: true, range: part)
+            } else {
+                // The marker is one character, possibly followed by spaces the grammar includes.
+                storage.addAttribute(.markdownBullet, value: true, range: NSRange(location: part.location, length: 1))
+            }
+        case "list.number":
+            storage.addAttribute(.foregroundColor, value: theme.syntaxMarkerColor, range: part)
+        case "task.unchecked" where !onRevealedLine, "task.checked" where !onRevealedLine:
+            storage.addAttribute(.markdownTask, value: name == "task.checked", range: part)
+            storage.addAttribute(.foregroundColor, value: NSColor.clear, range: part)
+        case "task.done":
+            storage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: part)
+            storage.addAttribute(.foregroundColor, value: theme.syntaxMarkerColor, range: part)
+        default:
+            break
+        }
+    }
+
+    /// Wrapped lines of a list item line up under its text, not its marker:
+    /// the indent is the width of the line's prefix up to the text.
+    private static func hangIndent(item: NSRange, _ storage: NSTextStorage, _ theme: Theme) {
+        let text = storage.string as NSString
+        let firstLine = text.lineRange(for: NSRange(location: item.location, length: 0))
+        let line = text.substring(with: firstLine) as NSString
+        let contentStart = line.range(
+            of: #"^\s*([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?"#,
+            options: .regularExpression
+        )
+        guard contentStart.location != NSNotFound else { return }
+        let prefix = line.substring(with: contentStart)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = ThemeDefaults.richLineSpacing
+        paragraph.headIndent = (prefix as NSString).size(withAttributes: [.font: theme.richBodyFont]).width
+        storage.addAttribute(.paragraphStyle, value: paragraph, range: NSIntersectionRange(item, firstLine))
+    }
+
+    private static func isTaskItem(bullet: NSRange, _ storage: NSTextStorage) -> Bool {
+        let text = storage.string as NSString
+        let rest = NSRange(location: bullet.upperBound, length: min(4, text.length - bullet.upperBound))
+        return text.substring(with: rest).trimmingCharacters(in: .whitespaces).hasPrefix("[")
+    }
+
+    private static func overlaps(_ part: NSRange, _ lines: NSRange) -> Bool {
+        lines.location != NSNotFound && NSIntersectionRange(part, lines).length > 0
     }
 
     private static func applyInline(_ name: String, _ part: NSRange, _ storage: NSTextStorage, _ theme: Theme) {

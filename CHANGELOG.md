@@ -59,6 +59,10 @@ All notable changes are recorded here, in the format of
   hidden except on the line being edited, so what you type always shows.
   The file never changes: switching back gives byte-identical text, with
   the cursor and first visible line kept.
+- Rich mode lists and quotes: bullets drawn as •, numbers dimmed, wrapped
+  lines indented under the text, task markers drawn as checkboxes that
+  toggle `[ ]` and `[x]` on click (undoable), done tasks struck through, and
+  a bar beside quotes.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

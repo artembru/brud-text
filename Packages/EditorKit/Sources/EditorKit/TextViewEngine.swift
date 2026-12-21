@@ -73,6 +73,8 @@ public final class TextViewEngine: NSObject, EditorEngine {
         textView.insertionPointColor = theme.insertionPointColor
         textView.typingAttributes = [.font: theme.editorFont, .foregroundColor: theme.textColor]
         textView.currentLineBackground = theme.currentLineBackground
+        textView.taskCheckboxColor = theme.syntaxCodeColor
+        textView.quoteBarColor = theme.syntaxMarkerColor
         ruler.numberColor = theme.lineNumberColor
         ruler.currentNumberColor = theme.currentLineNumberColor
         ruler.font = .monospacedDigitSystemFont(
