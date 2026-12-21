@@ -99,6 +99,10 @@ All notable changes are recorded here, in the format of
   (left, centre or right as the delimiter row says), a bold header with a
   rule, and emphasis or code inside cells drawn as such. While the cursor
   is in a table it shows as plain Markdown for editing.
+- Any file can be opened as text: TypeScript (`.ts` is registered as video
+  on macOS), `.env`, `.conf`, Go, Rust and other files without a text type
+  were greyed out in the Open panel. Brud Text is never suggested as their
+  default; binary files are still refused with a clear message.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

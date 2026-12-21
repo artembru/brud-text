@@ -130,6 +130,17 @@ struct TextDocumentTests {
         #expect(view.string == "one\r\ntwo\r\n")
     }
 
+    /// ".ts" is registered as video and ".env" has no type, but both are text.
+    @Test(arguments: ["api.ts", "settings.env"])
+    func filesWithoutATextTypeOpen(name: String) throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString)-\(name)")
+        try Data("const a = 1;\n".utf8).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let document = try TextDocument(contentsOf: url, ofType: "public.data")
+        document.makeWindowControllers()
+        #expect(try textView(of: document).string == "const a = 1;\n")
+    }
+
     @Test func binaryFileFailsWithAClearMessage() throws {
         let url = try temporaryFile(Data([0x89, 0x50, 0x4E, 0x47, 0x00, 0x01]))
         defer { try? FileManager.default.removeItem(at: url) }

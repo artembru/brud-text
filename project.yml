@@ -62,6 +62,15 @@ targets:
               - public.plain-text
               - public.text
             NSDocumentClass: BrudTextDocument
+          # Any file can be opened (".ts" is registered as video, ".env" and
+          # ".go" have no text type), but Brud Text is never suggested for
+          # them; binary files are refused with a clear message.
+          - CFBundleTypeName: Any File
+            CFBundleTypeRole: Editor
+            LSHandlerRank: None
+            LSItemContentTypes:
+              - public.data
+            NSDocumentClass: BrudTextDocument
         # So the Markdown type resolves on Macs where no other app declares it.
         UTImportedTypeDeclarations:
           - UTTypeIdentifier: net.daringfireball.markdown
