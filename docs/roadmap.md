@@ -70,7 +70,7 @@ Gate: a notarized v0.1.0 DMG is published and installs on a fresh Mac without wa
 
 - [x] F3. Settings window
 - [x] Q2. Quick Look preview extension (Space in Finder); signing order goes into the release script with G1, the Settings button with F3
-- [ ] F4. App icon and final window chrome (icon done; window chrome open)
+- [ ] F4. App icon and final window chrome (icon, title bar and tab strip done)
 - [ ] G1. Signing, notarization and DMG in `scripts/release.sh`
 - [ ] G2. `release.yml` on version tags
 - [ ] G3. Sparkle updates

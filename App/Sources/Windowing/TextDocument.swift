@@ -79,6 +79,8 @@ final class TextDocument: NSDocument {
     override func updateChangeCount(_ change: NSDocument.ChangeType) {
         super.updateChangeCount(change)
         SessionController.shared.scheduleSave()
+        // The tab strip shows a dot for unsaved changes.
+        NotificationCenter.default.post(name: .editorTabsChanged, object: self)
     }
 
     /// Another app changed the file. A tab without unsaved edits reloads it;

@@ -51,6 +51,17 @@ and when quitting (from `DocumentController.reviewUnsavedDocuments`, before
 any window closes), and restores it at launch. System window restoration is
 off for document windows so tabs never open twice.
 
+## Tabs
+
+Tabs are the system's window tabs, one document window per tab, so ordering,
+the Window menu, closing and session restore use the standard machinery. Only
+the look is ours: `TabStripView` sits in the title bar row (an empty compact
+toolbar makes that row 40 pt tall) and draws text tabs with an underline, a
+small close button and a dot for unsaved changes. The system tab bar is a title
+bar accessory; the strip hides it, because the system refuses to hide it once a
+window has two tabs. New documents join the front window's tabs explicitly,
+since the system only does that while the app is active.
+
 ## Sidebar
 
 One `Workspace` (WorkspaceKit) holds the open folder's lazily loaded tree,

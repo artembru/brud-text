@@ -12,7 +12,7 @@ Build the thin AppKit layer: the app lifecycle, windows, tabs, menus and command
 ## Scope
 
 - Document-based app lifecycle: new, open, save, save as, close, reopen.
-- Native window tabs, one document per tab.
+- Native window tabs, one document per tab, shown in our own tab strip.
 - Full main menu with standard shortcuts; the mode switch command for Markdown documents.
 - Hosting the `EditorEngine` view and the workspace sidebar provided by other workstreams.
 - Standard macOS behaviour: window restoration, full screen, drag a file onto the Dock icon.

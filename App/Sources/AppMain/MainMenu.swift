@@ -142,12 +142,6 @@ enum MainMenu {
         menu.addItem(item(String(localized: "Wrap Lines"), EditorCommand.toggleSoftWrap, "w", [.command, .option]))
         menu.addItem(.separator())
         menu.addItem(item(
-            String(localized: "Show Tab Bar"),
-            #selector(NSWindow.toggleTabBar(_:)),
-            "t",
-            [.command, .shift]
-        ))
-        menu.addItem(item(
             String(localized: "Show All Tabs"),
             #selector(NSWindow.toggleTabOverview(_:)),
             "\\",

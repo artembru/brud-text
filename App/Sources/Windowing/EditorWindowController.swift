@@ -5,6 +5,7 @@ import ThemeKit
 /// A document window that hosts the editor view.
 final class EditorWindowController: NSWindowController {
     private let engine: EditorEngine
+    private var tabStrip: TabStripView?
 
     init(engine: EditorEngine) {
         self.engine = engine
@@ -20,6 +21,11 @@ final class EditorWindowController: NSWindowController {
         window.titlebarAppearsTransparent = true
         window.backgroundColor = ColorToken.background.color
         window.titlebarSeparatorStyle = .none
+        // An empty compact toolbar makes the title bar row a little taller,
+        // with the window buttons centred in it; the tabs live in that row.
+        window.toolbar = NSToolbar(identifier: WindowLayout.toolbarIdentifier)
+        window.toolbarStyle = .unifiedCompact
+        window.titleVisibility = .hidden
         // Always tab, whatever the system "prefer tabs" setting says.
         window.tabbingMode = .preferred
         window.tabbingIdentifier = WindowLayout.tabbingIdentifier
@@ -37,6 +43,39 @@ final class EditorWindowController: NSWindowController {
         window.delegate = self
         shouldCascadeWindows = true
         window.center()
+        installTabStrip(in: window)
+    }
+
+    /// Puts the tab strip in the title bar row, after the window buttons.
+    private func installTabStrip(in window: NSWindow) {
+        guard let closeButton = window.standardWindowButton(.closeButton),
+              let titlebar = closeButton.superview
+        else { return }
+        let strip = TabStripView(window: window)
+        strip.translatesAutoresizingMaskIntoConstraints = false
+        titlebar.addSubview(strip)
+        NSLayoutConstraint.activate([
+            strip.leadingAnchor.constraint(equalTo: titlebar.leadingAnchor, constant: TabBarLayout.leadingInset),
+            strip.trailingAnchor.constraint(equalTo: titlebar.trailingAnchor, constant: -8),
+            // Level with the window buttons, at the row's own height.
+            strip.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
+            strip.heightAnchor.constraint(equalToConstant: TabBarLayout.height),
+        ])
+        tabStrip = strip
+        strip.observeTabGroup()
+    }
+
+    /// Posted on the next pass of the run loop: a new window joins its tab
+    /// group only after it becomes key.
+    private func tabsChanged() {
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: .editorTabsChanged, object: nil)
+        }
+    }
+
+    override func synchronizeWindowTitleWithDocumentName() {
+        super.synchronizeWindowTitleWithDocumentName()
+        tabsChanged()
     }
 
     @available(*, unavailable)
@@ -56,8 +95,20 @@ final class EditorWindowController: NSWindowController {
     }
 
     override func showWindow(_ sender: Any?) {
+        joinFrontTabGroup()
         super.showWindow(sender)
         engine.focus()
+    }
+
+    /// A new document opens as a tab of the front document window. The system
+    /// does this only while the app is active, so it is done here explicitly.
+    private func joinFrontTabGroup() {
+        guard let window, !window.isVisible,
+              let front = NSApp.orderedWindows.first(where: {
+                  $0 !== window && $0.isVisible && $0.windowController is EditorWindowController
+              })
+        else { return }
+        front.addTabbedWindow(window, ordered: .above)
     }
 }
 
@@ -72,6 +123,11 @@ extension EditorWindowController: NSWindowDelegate {
     /// The sidebar highlights the file of the tab in front.
     func windowDidBecomeKey(_: Notification) {
         WorkspaceController.shared.workspace.selectedFile = (document as? NSDocument)?.fileURL
+        tabsChanged()
+    }
+
+    func windowWillClose(_: Notification) {
+        tabsChanged()
     }
 }
 
@@ -79,4 +135,5 @@ private enum WindowLayout {
     static let defaultFrame = NSRect(x: 0, y: 0, width: 760, height: 560)
     static let minimumSize = NSSize(width: 360, height: 240)
     static let tabbingIdentifier = "BrudTextDocumentWindow"
+    static let toolbarIdentifier = "BrudTextTitleBar"
 }
