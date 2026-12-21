@@ -6,7 +6,9 @@ import ThemeKit
 @MainActor
 public final class TextViewEngine: NSObject, EditorEngine {
     private let scrollView = NSScrollView()
-    private let textView = NSTextView(usingTextLayoutManager: false)
+    private let textView = EditorTextView(usingTextLayoutManager: false)
+    private(set) var lineIndex = LineIndex(text: "")
+    private lazy var ruler = LineNumberRuler(scrollView: scrollView) { [unowned self] in lineIndex }
 
     public var onTextChange: (() -> Void)?
 
@@ -38,6 +40,15 @@ public final class TextViewEngine: NSObject, EditorEngine {
         textView.backgroundColor = theme.backgroundColor
         textView.insertionPointColor = theme.insertionPointColor
         textView.typingAttributes = [.font: theme.editorFont, .foregroundColor: theme.textColor]
+        textView.currentLineBackground = theme.currentLineBackground
+        ruler.numberColor = theme.lineNumberColor
+        ruler.currentNumberColor = theme.currentLineNumberColor
+        ruler.font = .monospacedDigitSystemFont(
+            ofSize: theme.editorFont.pointSize * EditorLayout.gutterFontScale,
+            weight: .regular
+        )
+        textView.needsDisplay = true
+        ruler.needsDisplay = true
     }
 
     public func focus() {
@@ -46,6 +57,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
 
     private func configureTextView() {
         textView.delegate = self
+        textView.textStorage?.delegate = self
         textView.isRichText = false
         textView.importsGraphics = false
         textView.allowsUndo = true
@@ -67,6 +79,9 @@ public final class TextViewEngine: NSObject, EditorEngine {
         // Without this, an edit near the top of a 10 MB file re-lays out the
         // whole document (seconds per keystroke). See decision 0004.
         textView.layoutManager?.allowsNonContiguousLayout = true
+        textView.onSelectionChange = { [unowned self] in ruler.needsDisplay = true }
+        textView.onToggleLineNumbers = { [unowned self] in scrollView.rulersVisible.toggle() }
+        textView.lineNumbersVisible = { [unowned self] in scrollView.rulersVisible }
     }
 
     private func configureScrollView() {
@@ -74,11 +89,36 @@ public final class TextViewEngine: NSObject, EditorEngine {
         scrollView.autohidesScrollers = true
         scrollView.borderType = .noBorder
         scrollView.documentView = textView
+        scrollView.verticalRulerView = ruler
+        scrollView.hasVerticalRuler = true
+        scrollView.rulersVisible = true
+    }
+
+    /// Keeps the line index in step with every edit, including loading.
+    private func textStorageDidEdit(range: NSRange, changeInLength: Int) {
+        lineIndex.update(editedRange: range, changeInLength: changeInLength, in: textView.string as NSString)
+        ruler.updateThickness()
+        ruler.needsDisplay = true
     }
 }
 
 extension TextViewEngine: NSTextViewDelegate {
     public func textDidChange(_: Notification) {
         onTextChange?()
+    }
+}
+
+extension TextViewEngine: NSTextStorageDelegate {
+    public nonisolated func textStorage(
+        _: NSTextStorage,
+        didProcessEditing editedMask: NSTextStorageEditActions,
+        range editedRange: NSRange,
+        changeInLength delta: Int
+    ) {
+        guard editedMask.contains(.editedCharacters) else { return }
+        // Text storage edits come from the text view, on the main thread.
+        MainActor.assumeIsolated {
+            textStorageDidEdit(range: editedRange, changeInLength: delta)
+        }
     }
 }

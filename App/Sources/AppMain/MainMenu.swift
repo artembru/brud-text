@@ -1,4 +1,5 @@
 import AppKit
+import EditorKit
 
 /// Builds the main menu in code. Standard actions go to the first responder,
 /// so AppKit routes them to the app, document or text view.
@@ -85,6 +86,9 @@ enum MainMenu {
         menu.addItem(item(String(localized: "Delete"), #selector(NSText.delete(_:)), "", []))
         menu.addItem(item(String(localized: "Select All"), #selector(NSText.selectAll(_:)), "a"))
         menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Shift Right"), EditorCommand.shiftRight, "]"))
+        menu.addItem(item(String(localized: "Shift Left"), EditorCommand.shiftLeft, "["))
+        menu.addItem(.separator())
         let find = NSMenuItem(title: String(localized: "Find"), action: nil, keyEquivalent: "")
         find.submenu = findMenu()
         menu.addItem(find)
@@ -132,6 +136,14 @@ enum MainMenu {
 
     private static func viewMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "View"))
+        menu.addItem(item(
+            String(localized: "Show Line Numbers"),
+            EditorCommand.toggleLineNumbers,
+            "l",
+            [.command, .option]
+        ))
+        menu.addItem(item(String(localized: "Wrap Lines"), EditorCommand.toggleSoftWrap, "w", [.command, .option]))
+        menu.addItem(.separator())
         menu.addItem(item(
             String(localized: "Show Tab Bar"),
             #selector(NSWindow.toggleTabBar(_:)),

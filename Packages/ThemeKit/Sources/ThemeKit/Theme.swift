@@ -7,12 +7,26 @@ public struct Theme {
     public var textColor: NSColor
     public var backgroundColor: NSColor
     public var insertionPointColor: NSColor
+    public var lineNumberColor: NSColor
+    public var currentLineNumberColor: NSColor
+    public var currentLineBackground: NSColor
 
-    public init(editorFont: NSFont, textColor: NSColor, backgroundColor: NSColor, insertionPointColor: NSColor) {
+    public init(
+        editorFont: NSFont,
+        textColor: NSColor,
+        backgroundColor: NSColor,
+        insertionPointColor: NSColor,
+        lineNumberColor: NSColor,
+        currentLineNumberColor: NSColor,
+        currentLineBackground: NSColor
+    ) {
         self.editorFont = editorFont
         self.textColor = textColor
         self.backgroundColor = backgroundColor
         self.insertionPointColor = insertionPointColor
+        self.lineNumberColor = lineNumberColor
+        self.currentLineNumberColor = currentLineNumberColor
+        self.currentLineBackground = currentLineBackground
     }
 
     /// The default theme: system monospaced font and system text colours.
@@ -22,7 +36,10 @@ public struct Theme {
             editorFont: .monospacedSystemFont(ofSize: ThemeDefaults.editorFontSize, weight: .regular),
             textColor: .textColor,
             backgroundColor: .textBackgroundColor,
-            insertionPointColor: .textColor
+            insertionPointColor: .textColor,
+            lineNumberColor: .tertiaryLabelColor,
+            currentLineNumberColor: .labelColor,
+            currentLineBackground: .labelColor.withAlphaComponent(ThemeDefaults.currentLineAlpha)
         )
     }
 }

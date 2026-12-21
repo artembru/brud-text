@@ -23,7 +23,7 @@ Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; 
 - [x] B2. Document lifecycle: new, open, save, save as, close
 - [x] B3. Native tabs and the full main menu
 - [ ] C3. tree-sitter highlighting for Markdown and plain text
-- [ ] C4. Line numbers, current-line highlight, soft wrap, indentation
+- [x] C4. Line numbers, current-line highlight, soft wrap, indentation
 - [ ] C5. Find and replace
 - [ ] C6. Large-file behaviour and the benchmark suite
 - [ ] C7. Highlighting for JSON, YAML and the fixed language set

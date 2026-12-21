@@ -43,12 +43,27 @@ document's, so the edited state and Undo menu work without extra wiring.
 with non-contiguous layout (decision 0004), plain text only,
 with every automatic text substitution turned off and the system find bar on.
 
+### Commands
+
+`EditorCommand` holds the selectors the editor answers through the responder
+chain, so menus can target them without knowing the text view's type:
+
+| Selector | Effect |
+| --- | --- |
+| `toggleLineNumbers` | Shows or hides the line-number gutter (checked when visible) |
+| `toggleSoftWrap` | Turns soft wrap on or off (checked when on) |
+| `shiftRight` | Indents every selected line by one tab |
+| `shiftLeft` | Removes one tab or up to four spaces from every selected line |
+
+A new line copies the indentation of the line it breaks. Line numbers come
+from an incremental line index (`\n`, `\r\n` and `\r` all end a line), so
+drawing the gutter never counts lines from the top of the file.
+
 ### Planned
 
 | Capability | Task |
 | --- | --- |
 | Language for highlighting | C3 |
-| Line numbers, current line, wrap, indentation | C4 |
 | Find and replace commands beyond the system find bar | C5 |
 | Mode: `source` and `rich` (Markdown only) | D8 |
 | Save and restore cursor and scroll state | E3 |
