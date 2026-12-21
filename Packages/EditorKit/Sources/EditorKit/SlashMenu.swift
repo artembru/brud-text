@@ -169,6 +169,10 @@ final class SlashMenu: NSObject {
 }
 
 extension SlashMenu: NSTableViewDataSource, NSTableViewDelegate {
+    func tableView(_: NSTableView, rowViewForRow _: Int) -> NSTableRowView? {
+        SelectionRowView()
+    }
+
     func numberOfRows(in _: NSTableView) -> Int {
         commands.count
     }

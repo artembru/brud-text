@@ -54,7 +54,7 @@ final class QuickOpenPanel: NSPanel {
     }
 
     private func buildContent() {
-        searchField.placeholderString = String(localized: "Open file by name")
+        searchField.placeholderString = String(localized: "Type a file name…")
         searchField.font = .systemFont(ofSize: QuickOpenLayout.searchFontSize)
         searchField.focusRingType = .none
         searchField.delegate = self
@@ -125,6 +125,10 @@ extension QuickOpenPanel: NSSearchFieldDelegate {
 }
 
 extension QuickOpenPanel: NSTableViewDataSource, NSTableViewDelegate {
+    func tableView(_: NSTableView, rowViewForRow _: Int) -> NSTableRowView? {
+        SelectionRowView()
+    }
+
     func numberOfRows(in _: NSTableView) -> Int {
         results.count
     }

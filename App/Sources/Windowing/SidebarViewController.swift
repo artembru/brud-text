@@ -115,6 +115,10 @@ extension SidebarViewController: NSOutlineViewDataSource {
 }
 
 extension SidebarViewController: NSOutlineViewDelegate {
+    func outlineView(_: NSOutlineView, rowViewForItem _: Any) -> NSTableRowView? {
+        SelectionRowView()
+    }
+
     func outlineView(_ outlineView: NSOutlineView, viewFor _: NSTableColumn?, item: Any) -> NSView? {
         guard let node = item as? FileNode else { return nil }
         let cell = outlineView.makeView(withIdentifier: SidebarLayout.cell, owner: self) as? NSTableCellView
