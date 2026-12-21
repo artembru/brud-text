@@ -8,9 +8,7 @@ section here or becomes its own record.
 
 ## TextKit 1 or TextKit 2
 
-Test both on: hiding Markdown marker characters, opening and scrolling a 10 MB
-file, scroll-position stability in a long document, and highlighting without
-flicker while typing. Default if the results are close: TextKit 1.
+Answered by [0004](0004-textkit-1.md): TextKit 1 with non-contiguous layout.
 
 ## Markdown parser for rich mode
 

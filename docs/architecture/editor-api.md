@@ -40,7 +40,7 @@ document's, so the edited state and Undo menu work without extra wiring.
 ### Implementation
 
 `TextViewEngine(theme:)` is the one implementation: `NSTextView` on TextKit 1
-(the default in decision 0003 until spike C1 is recorded), plain text only,
+with non-contiguous layout (decision 0004), plain text only,
 with every automatic text substitution turned off and the system find bar on.
 
 ### Planned

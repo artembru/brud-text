@@ -1,8 +1,8 @@
 import AppKit
 import ThemeKit
 
-/// `EditorEngine` backed by `NSTextView` on TextKit 1, the default named in
-/// decision 0003 until the TextKit spike (C1) says otherwise.
+/// `EditorEngine` backed by `NSTextView` on TextKit 1 with non-contiguous
+/// layout, chosen in decision 0004 for large-file speed and marker hiding.
 @MainActor
 public final class TextViewEngine: NSObject, EditorEngine {
     private let scrollView = NSScrollView()
@@ -64,6 +64,9 @@ public final class TextViewEngine: NSObject, EditorEngine {
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.textContainer?.widthTracksTextView = true
+        // Without this, an edit near the top of a 10 MB file re-lays out the
+        // whole document (seconds per keystroke). See decision 0004.
+        textView.layoutManager?.allowsNonContiguousLayout = true
     }
 
     private func configureScrollView() {

@@ -11,7 +11,7 @@ Gate: CI is green, an empty window shows a text view, and decision 0003 is resol
 - [x] A1. XcodeGen project, package skeletons, lint and format configuration, `scripts/bootstrap.sh`
 - [x] A2. `ci.yml`: lint, format check, package tests, debug build
 - [x] A3. Fixtures: Markdown samples for every block type, a 10,000-line file, a 10 MB file
-- [ ] C1. Spike: TextKit 1 against TextKit 2; record the result
+- [x] C1. Spike: TextKit 1 against TextKit 2; record the result
 - [ ] D1. Spike: parser comparison and evaluation of existing open-source rich-mode code; record the result
 - [x] C2. `EditorEngine` protocol v1 and `editor-api.md` with real signatures
 - [x] B1. App lifecycle and one window hosting the engine's view
