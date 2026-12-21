@@ -6,6 +6,7 @@ import ThemeKit
 final class EditorWindowController: NSWindowController {
     private let engine: EditorEngine
     private var tabStrip: TabStripView?
+    private let modeToggle = ModeToggleView()
 
     init(engine: EditorEngine) {
         self.engine = engine
@@ -54,15 +55,27 @@ final class EditorWindowController: NSWindowController {
         let strip = TabStripView(window: window)
         strip.translatesAutoresizingMaskIntoConstraints = false
         titlebar.addSubview(strip)
+        modeToggle.translatesAutoresizingMaskIntoConstraints = false
+        titlebar.addSubview(modeToggle)
         NSLayoutConstraint.activate([
+            modeToggle.trailingAnchor.constraint(equalTo: titlebar.trailingAnchor, constant: -8),
+            modeToggle.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
+            modeToggle.widthAnchor.constraint(equalToConstant: ModeToggleLayout.width),
             strip.leadingAnchor.constraint(equalTo: titlebar.leadingAnchor, constant: TabBarLayout.leadingInset),
-            strip.trailingAnchor.constraint(equalTo: titlebar.trailingAnchor, constant: -8),
+            strip.trailingAnchor.constraint(equalTo: modeToggle.leadingAnchor, constant: -8),
             // Level with the window buttons, at the row's own height.
             strip.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
             strip.heightAnchor.constraint(equalToConstant: TabBarLayout.height),
         ])
         tabStrip = strip
         strip.observeTabGroup()
+        modeToggle.onSelect = { [weak self] mode in self?.engine.mode = mode }
+        engine.onModeChange = { [weak self] in self?.updateModeToggle() }
+        updateModeToggle()
+    }
+
+    private func updateModeToggle() {
+        modeToggle.update(mode: engine.mode, isAvailable: engine.isRichModeAvailable)
     }
 
     /// Posted on the next pass of the run loop: a new window joins its tab

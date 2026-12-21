@@ -19,6 +19,9 @@ public protocol EditorEngine: AnyObject {
     /// Markdown; asking for it otherwise keeps source mode.
     var mode: EditorMode { get set }
     var isRichModeAvailable: Bool { get }
+    /// Called after the mode or its availability changes (the menu, the
+    /// title-bar toggle, a language change after Save As).
+    var onModeChange: (() -> Void)? { get set }
     /// The folder of the open file; rich mode resolves relative image paths
     /// against it. nil for a document never saved.
     var documentFolder: URL? { get set }

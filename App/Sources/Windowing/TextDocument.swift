@@ -47,6 +47,12 @@ final class TextDocument: NSDocument {
         engine.indentUnit = settings.indentUnit
     }
 
+    var editorModeForTesting: EditorMode? { engine?.mode }
+
+    func setEditorModeForTesting(_ mode: EditorMode) {
+        engine?.mode = mode
+    }
+
     var currentText: String {
         engine?.text ?? pendingUnsavedText ?? loaded.text
     }

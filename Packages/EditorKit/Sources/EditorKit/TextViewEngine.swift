@@ -25,6 +25,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
     private var rulersVisibleInSource = true
 
     public var onTextChange: (() -> Void)?
+    public var onModeChange: (() -> Void)?
 
     public init(theme: Theme) {
         self.theme = theme
@@ -49,6 +50,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         didSet {
             if mode == .rich, !isRichModeAvailable { mode = .source }
             if mode != oldValue { switchMode() }
+            onModeChange?()
         }
     }
 
@@ -58,6 +60,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         didSet {
             guard language != oldValue else { return }
             resetHighlighter()
+            onModeChange?()
         }
     }
 

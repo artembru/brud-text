@@ -107,6 +107,8 @@ All notable changes are recorded here, in the format of
   language, and Swift, Python, Shell, JavaScript, TypeScript, CSS, JSON,
   YAML and TOML files with line numbers. The preview is the editor itself,
   read-only.
+- A rich/source toggle at the right end of the title bar for Markdown
+  documents: one click switches the view; it follows ⇧⌘M and the menu.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

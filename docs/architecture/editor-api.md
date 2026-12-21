@@ -27,6 +27,7 @@ public protocol EditorEngine: AnyObject {
     var lineEnding: String { get set }
     var mode: EditorMode { get set }
     var isRichModeAvailable: Bool { get }
+    var onModeChange: (() -> Void)? { get set }
 
     func apply(_ theme: Theme)
     func focus()
@@ -40,6 +41,7 @@ public protocol EditorEngine: AnyObject {
 | `selectedRange` | The selection as a UTF-16 range into `text`. Setting it scrolls the range into view. |
 | `onTextChange` | Called after every edit the user makes. |
 | `mode` | `EditorMode.source` or `.rich`. Rich is available only for highlighted Markdown; setting it otherwise keeps source. Switching keeps the caret and the first visible line and never changes the text. |
+| `onModeChange` | Called after the mode or its availability changes, so controls such as the title-bar toggle stay in step. |
 | `isRichModeAvailable` | True for Markdown under the highlighting size limit. |
 | `documentFolder` | The open file's folder; rich mode resolves relative image paths against it. |
 | `showsLineNumbers` | Line numbers in source mode; kept while rich mode hides them. |
