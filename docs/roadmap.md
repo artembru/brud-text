@@ -68,9 +68,42 @@ Moved into v0.1 at the owner's request (2026-12-21).
 
 Gate: a notarized v0.1.0 DMG is published and installs on a fresh Mac without warnings.
 
+Design checklist for the gate (from the gap analysis):
+
+- [ ] Nothing animates on a keyboard-triggered or high-frequency action.
+- [ ] Reduce Motion, Increase Contrast and Reduce Transparency each tested.
+- [ ] Every clickable glyph has a hit area of at least 24 by 24 points.
+- [ ] Every state in the list above has been seen on screen.
+- [ ] All layout values come from the spacing scale; all colours and fonts from `ThemeKit`.
+- [ ] Rich mode line length is 45 to 75 characters at the default window size.
+- [ ] Every button and error message reviewed against the wording rule.
+- [ ] Every mouse-only action has a menu command.
+- [ ] Full keyboard access and VoiceOver pass through the main flows.
+
 - [x] F3. Settings window
 - [x] Q2. Quick Look preview extension (Space in Finder); signing order goes into the release script with G1, the Settings button with F3
 - [ ] F4. App icon and final window chrome (icon, title bar and tab strip done)
+### v0.1 backlog from the gap analysis (2026-12-21)
+
+- [ ] P1. Smart quotes, smart dashes and automatic text replacement off by default, with toggles (already off by the plain-files rule; the toggles are missing)
+- [ ] P2. Spell check and grammar toggles; spelling on by default in Markdown and plain text, off in code
+- [ ] P3. Save automatically toggle
+- [ ] P4. Font family pickers for source and rich mode, plus line height and content width
+- [ ] P5. Zoom In, Zoom Out, Actual Size (Command plus, minus, zero)
+- [ ] P6. Word, character and line count, with selection count
+- [ ] P7. A quiet status line: counts, line and column, language, encoding, line endings; can be hidden
+- [ ] P8. Sidebar file operations: new file, new folder, rename, move to Trash, reveal in Finder, copy path
+- [ ] P9. Open Recent menu and reopening the last session (Open Recent and session restore exist)
+- [ ] P10. Markdown formatting commands: bold, italic, link, inline code, toggle checkbox, heading level up and down
+- [ ] P11. Line commands: comment toggle, duplicate line, move line up and down, indent and outdent selection, go to line
+- [ ] P12. Auto-indent on Return and auto-close of brackets and quotes, each with a toggle (auto-indent exists; auto-close and toggles to add)
+- [ ] P13. Language, encoding and line-ending choice per document, and Reopen with Encoding
+- [ ] P14. Acknowledgements window listing third-party licenses, and an About panel with version and build
+- [ ] P15. Update settings: check automatically toggle, Check for Updates command
+- [ ] P16. Help menu: keyboard shortcuts list, link to the README, Report an Issue
+- [ ] P17. Print and Export as PDF
+- [ ] P18. Show invisible characters toggle
+
 - [ ] G1. Signing, notarization and DMG in `scripts/release.sh`
 - [ ] G2. `release.yml` on version tags
 - [ ] G3. Sparkle updates
