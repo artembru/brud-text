@@ -1,0 +1,75 @@
+# Roadmap
+
+Five phases, each closed by a gate that can be checked by running the app.
+Tasks are grouped by workstream and taken in order. Tick a task in the pull
+request that completes it.
+
+## Phase 0: Foundation
+
+Gate: CI is green, an empty window shows a text view, and decision 0003 is resolved.
+
+- [x] A1. XcodeGen project, package skeletons, lint and format configuration, `scripts/bootstrap.sh`
+- [x] A2. `ci.yml`: lint, format check, package tests, debug build
+- [ ] A3. Fixtures: Markdown samples for every block type, a 10,000-line file, a 10 MB file
+- [ ] C1. Spike: TextKit 1 against TextKit 2; record the result
+- [ ] D1. Spike: parser comparison and evaluation of existing open-source rich-mode code; record the result
+- [x] C2. `EditorEngine` protocol v1 and `editor-api.md` with real signatures
+- [x] B1. App lifecycle and one window hosting the engine's view
+
+## Phase 1: Source editor
+
+Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; budgets measured.
+
+- [ ] B2. Document lifecycle: new, open, save, save as, close
+- [ ] B3. Native tabs and the full main menu
+- [ ] C3. tree-sitter highlighting for Markdown and plain text
+- [ ] C4. Line numbers, current-line highlight, soft wrap, indentation
+- [ ] C5. Find and replace
+- [ ] C6. Large-file behaviour and the benchmark suite
+- [ ] C7. Highlighting for JSON, YAML and the fixed language set
+- [ ] F1. ThemeKit tokens, light and dark themes for interface and source mode
+- [ ] A4. Benchmark job in CI against the performance budgets
+
+## Phase 2: Workspace
+
+Gate: quitting and relaunching restores every open tab and unsaved buffer.
+
+- [ ] E1. Document model with encoding and line-ending detection
+- [ ] E2. Autosave and recovery
+- [ ] E3. Session restore
+- [ ] E4. Folder sidebar with file watching and external-change handling
+- [ ] E5. Quick open
+
+## Phase 3: Rich mode
+
+Gate: switching modes keeps cursor and scroll position and never changes the file.
+
+- [ ] D2. Syntax mapping and marker hiding
+- [ ] D3. Headings, emphasis, links
+- [ ] D4. Lists, task lists with clickable checkboxes, quotes
+- [ ] D5. Code blocks and inline code
+- [ ] D6. Images
+- [ ] D7. Tables as aligned monospace text
+- [ ] D8. Mode switch command, state kept across the switch, round-trip tests
+- [ ] F2. Rich-mode typography in both themes
+
+## Phase 4: Polish and release
+
+Gate: a notarized v0.1.0 DMG is published and installs on a fresh Mac without warnings.
+
+- [ ] F3. Settings window
+- [ ] F4. App icon and final window chrome
+- [ ] G1. Signing, notarization and DMG in `scripts/release.sh`
+- [ ] G2. `release.yml` on version tags
+- [ ] G3. Sparkle updates
+- [ ] G4. Homebrew cask in the `homebrew-brud` tap
+- [ ] G5. README install section and first release notes
+
+## Later
+
+One release each, in this order unless priorities change:
+
+- [ ] D9. Grid table editing
+- [ ] D10. Slash menu for inserting blocks
+- [ ] D11. Block drag handles
+- [ ] C8. Multi-cursor editing

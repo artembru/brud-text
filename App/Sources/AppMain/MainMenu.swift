@@ -1,0 +1,146 @@
+import AppKit
+
+/// Builds the main menu in code. Standard actions go to the first responder,
+/// so AppKit routes them to the app, document or text view.
+@MainActor
+enum MainMenu {
+    static func make() -> NSMenu {
+        let menu = NSMenu()
+        for submenu in [appMenu(), fileMenu(), editMenu(), viewMenu(), windowMenu()] {
+            let item = NSMenuItem()
+            item.submenu = submenu
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    private static func appMenu() -> NSMenu {
+        let appName = String(localized: "Brud Text")
+        let menu = NSMenu(title: appName)
+        menu.addItem(item(
+            String(localized: "About \(appName)"),
+            #selector(NSApplication.orderFrontStandardAboutPanel(_:))
+        ))
+        menu.addItem(.separator())
+        let services = NSMenuItem(title: String(localized: "Services"), action: nil, keyEquivalent: "")
+        services.submenu = NSMenu()
+        NSApp.servicesMenu = services.submenu
+        menu.addItem(services)
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Hide \(appName)"), #selector(NSApplication.hide(_:)), "h"))
+        menu.addItem(item(
+            String(localized: "Hide Others"),
+            #selector(NSApplication.hideOtherApplications(_:)),
+            "h",
+            [.command, .option]
+        ))
+        menu.addItem(item(String(localized: "Show All"), #selector(NSApplication.unhideAllApplications(_:))))
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Quit \(appName)"), #selector(NSApplication.terminate(_:)), "q"))
+        return menu
+    }
+
+    private static func fileMenu() -> NSMenu {
+        let menu = NSMenu(title: String(localized: "File"))
+        menu.addItem(item(String(localized: "New"), #selector(NSDocumentController.newDocument(_:)), "n"))
+        menu.addItem(item(String(localized: "Open…"), #selector(NSDocumentController.openDocument(_:)), "o"))
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"))
+        menu.addItem(item(String(localized: "Save…"), #selector(NSDocument.save(_:)), "s"))
+        menu.addItem(item(
+            String(localized: "Save As…"),
+            #selector(NSDocument.saveAs(_:)),
+            "s",
+            [.command, .shift]
+        ))
+        menu.addItem(item(String(localized: "Revert to Saved"), #selector(NSDocument.revertToSaved(_:))))
+        return menu
+    }
+
+    private static func editMenu() -> NSMenu {
+        let menu = NSMenu(title: String(localized: "Edit"))
+        menu.addItem(item(String(localized: "Undo"), Selector(("undo:")), "z"))
+        menu.addItem(item(String(localized: "Redo"), Selector(("redo:")), "z", [.command, .shift]))
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Cut"), #selector(NSText.cut(_:)), "x"))
+        menu.addItem(item(String(localized: "Copy"), #selector(NSText.copy(_:)), "c"))
+        menu.addItem(item(String(localized: "Paste"), #selector(NSText.paste(_:)), "v"))
+        menu.addItem(item(String(localized: "Select All"), #selector(NSText.selectAll(_:)), "a"))
+        menu.addItem(.separator())
+        let find = NSMenuItem(title: String(localized: "Find"), action: nil, keyEquivalent: "")
+        find.submenu = findMenu()
+        menu.addItem(find)
+        return menu
+    }
+
+    private struct FindEntry {
+        let title: String
+        let key: String
+        let action: NSTextFinder.Action
+        var modifiers: NSEvent.ModifierFlags = [.command]
+    }
+
+    private static func findMenu() -> NSMenu {
+        let menu = NSMenu(title: String(localized: "Find"))
+        let entries = [
+            FindEntry(title: String(localized: "Find…"), key: "f", action: .showFindInterface),
+            FindEntry(
+                title: String(localized: "Find and Replace…"),
+                key: "f",
+                action: .showReplaceInterface,
+                modifiers: [.command, .option]
+            ),
+            FindEntry(title: String(localized: "Find Next"), key: "g", action: .nextMatch),
+            FindEntry(
+                title: String(localized: "Find Previous"),
+                key: "g",
+                action: .previousMatch,
+                modifiers: [.command, .shift]
+            ),
+            FindEntry(title: String(localized: "Use Selection for Find"), key: "e", action: .setSearchString),
+        ]
+        for entry in entries {
+            let menuItem = item(
+                entry.title,
+                #selector(NSResponder.performTextFinderAction(_:)),
+                entry.key,
+                entry.modifiers
+            )
+            menuItem.tag = entry.action.rawValue
+            menu.addItem(menuItem)
+        }
+        return menu
+    }
+
+    private static func viewMenu() -> NSMenu {
+        let menu = NSMenu(title: String(localized: "View"))
+        menu.addItem(item(
+            String(localized: "Enter Full Screen"),
+            #selector(NSWindow.toggleFullScreen(_:)),
+            "f",
+            [.command, .control]
+        ))
+        return menu
+    }
+
+    private static func windowMenu() -> NSMenu {
+        let menu = NSMenu(title: String(localized: "Window"))
+        menu.addItem(item(String(localized: "Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"))
+        menu.addItem(item(String(localized: "Zoom"), #selector(NSWindow.performZoom(_:))))
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Bring All to Front"), #selector(NSApplication.arrangeInFront(_:))))
+        NSApp.windowsMenu = menu
+        return menu
+    }
+
+    private static func item(
+        _ title: String,
+        _ action: Selector,
+        _ key: String = "",
+        _ modifiers: NSEvent.ModifierFlags = [.command]
+    ) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        item.keyEquivalentModifierMask = modifiers
+        return item
+    }
+}

@@ -1,0 +1,73 @@
+# Architecture overview
+
+Brud Text is a fully native macOS app: Swift 6 on AppKit, one `NSTextView` per
+document, and one incremental syntax tree that drives both drawing modes.
+
+## Layers
+
+```
+App shell (App/)                 windows, tabs, menus, settings
+        |
+WorkspaceKit                     documents, file tree, quick open, session
+        |
+EditorKit                        text view, EditorEngine, highlighting, find
+        |
+MarkdownKit                      Markdown syntax mapping, rich-mode layout
+        |
+ThemeKit (used by all)           colours, fonts, themes
+```
+
+Dependencies point downward only. `ThemeKit` depends on nothing in the project.
+
+## One text, two modes
+
+The text storage always holds the raw file content.
+
+- **Source mode** draws it in a monospace font with syntax colours.
+- **Rich mode** draws the same characters differently:
+  1. The syntax tree marks each range as marker, heading, list item, quote,
+     code, link or image.
+  2. Marker characters are hidden, except on the line being edited.
+  3. Block ranges get paragraph styles: heading sizes, list indents, quote
+     bars, code backgrounds.
+  4. Checkboxes and images are drawn as clickable attachments over their
+     Markdown text.
+
+Typing, undo and saving act on the raw text in both modes, so switching modes
+can never change the file.
+
+Rich mode is staged. The first release covers headings, emphasis, lists, task
+lists, quotes, code blocks, links and images. Tables render as aligned
+monospace text first. Grid table editing, a slash menu, block drag handles and
+multi-cursor editing follow in later releases.
+
+## Engine boundary
+
+`EditorKit` exposes an `EditorEngine` protocol (see `editor-api.md`). The first
+implementation uses the system `NSTextView`; the TextKit version is chosen by
+the Phase 0 spike and recorded in `docs/decisions/`. No type from the text
+system leaves `EditorKit` and `MarkdownKit`, so the engine can change later
+without touching the rest of the app.
+
+## Performance budgets
+
+These are targets until Phase 1 measures them on an Apple silicon Mac. After
+that, CI benchmarks guard them.
+
+| Measure | Budget |
+| --- | --- |
+| Download size (DMG) | Under 15 MB |
+| Cold launch to an editable window | Under 0.3 s |
+| Memory with one empty document | Under 80 MB |
+| Opening a 10 MB text file | Under 1 s to first editable screen |
+| Typing and scrolling | No dropped frames in a 10,000-line Markdown file |
+| Idle CPU | 0% with no document changes |
+| Third-party dependencies | Parser, highlighting, updater; nothing else without a decision record |
+
+## Distribution
+
+- Universal build for Apple silicon and Intel.
+- Signed with Developer ID, notarized and stapled.
+- Published as a DMG on GitHub Releases, with a Homebrew cask in the shared
+  `homebrew-brud` tap and in-app updates through Sparkle.
+- Minimum macOS: 15 (to be confirmed in Phase 0).

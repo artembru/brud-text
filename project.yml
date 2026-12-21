@@ -1,0 +1,58 @@
+name: BrudText
+options:
+  bundleIdPrefix: com.brudastov
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: 0.0.1
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_EMIT_LOC_STRINGS: YES
+packages:
+  EditorKit:
+    path: Packages/EditorKit
+  MarkdownKit:
+    path: Packages/MarkdownKit
+  ThemeKit:
+    path: Packages/ThemeKit
+  WorkspaceKit:
+    path: Packages/WorkspaceKit
+targets:
+  BrudText:
+    type: application
+    platform: macOS
+    sources:
+      - App/Sources
+      - App/Resources
+    dependencies:
+      - package: EditorKit
+      - package: ThemeKit
+      - package: WorkspaceKit
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Brud Text
+        CFBundleName: Brud Text
+        NSPrincipalClass: NSApplication
+        LSApplicationCategoryType: public.app-category.productivity
+        NSHumanReadableCopyright: Copyright 2026 Artem Brudastov. Apache License 2.0.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Text Document
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.plain-text
+              - net.daringfireball.markdown
+              - public.text
+            NSDocumentClass: BrudTextDocument
+    settings:
+      base:
+        PRODUCT_NAME: Brud Text
+        PRODUCT_BUNDLE_IDENTIFIER: com.brudastov.brudtext
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: NO

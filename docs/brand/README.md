@@ -1,0 +1,29 @@
+# Brand
+
+Brud Text is part of the Brud family of projects: "Brud" plus one word.
+
+## Logo
+
+- `logo-b-transparent.png`: the B mark on a transparent background.
+- `logo-b-white.png`: the B mark on white.
+
+The app icon is the B mark with the word "text" set under the letter, on white.
+
+The Brud name and the B mark identify Artem Brudastov's projects. The Apache 2.0
+license covers the source code, not the name or the mark. Forks should use their
+own name and icon.
+
+## Design tokens
+
+| Token | Value | Use |
+| --- | --- | --- |
+| ink | `#1f1f1f` | Main text |
+| ink2 | `#3d3d41` | Secondary text |
+| ink3 | `#6b6b70` | Tertiary text, line numbers |
+| dark | `#38373c` | Dark surfaces, selection emphasis |
+| light | `#e8e8e8` | Light surfaces, rules |
+| background | `#ffffff` | Window background (light theme) |
+
+Rules: monochrome, no accent colour, no gradients, no shadows. Emphasis comes
+from darkness, weight and italics. The app interface uses the system font and
+bundles no fonts; Quicksand is used only in the icon and wordmark.

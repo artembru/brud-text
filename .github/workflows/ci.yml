@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: brew install xcodegen swiftlint swiftformat
+      - name: Lint and format check
+        run: scripts/lint.sh
+      - name: Package tests
+        run: scripts/test.sh
+      - name: Debug build
+        run: scripts/bootstrap.sh
