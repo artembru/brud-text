@@ -20,7 +20,7 @@ Gate: CI is green, an empty window shows a text view, and decision 0003 is resol
 
 Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; budgets measured.
 
-- [ ] B2. Document lifecycle: new, open, save, save as, close
+- [ ] B2. Document lifecycle: new, open, save, save as, close (basic flow works; tests for save and revert still needed)
 - [ ] B3. Native tabs and the full main menu
 - [ ] C3. tree-sitter highlighting for Markdown and plain text
 - [ ] C4. Line numbers, current-line highlight, soft wrap, indentation
@@ -58,7 +58,7 @@ Gate: switching modes keeps cursor and scroll position and never changes the fil
 Gate: a notarized v0.1.0 DMG is published and installs on a fresh Mac without warnings.
 
 - [ ] F3. Settings window
-- [ ] F4. App icon and final window chrome
+- [ ] F4. App icon and final window chrome (icon done; window chrome open)
 - [ ] G1. Signing, notarization and DMG in `scripts/release.sh`
 - [ ] G2. `release.yml` on version tags
 - [ ] G3. Sparkle updates
