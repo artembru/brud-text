@@ -27,3 +27,11 @@ own name and icon.
 Rules: monochrome, no accent colour, no gradients, no shadows. Emphasis comes
 from darkness, weight and italics. The app interface uses the system font and
 bundles no fonts; Quicksand is used only in the icon and wordmark.
+
+## App icon
+
+`scripts/make-app-icon.swift` draws every size of the icon into
+`App/Resources/Assets.xcassets/AppIcon.appiconset` from the transparent B mark.
+Run it from the repository root after changing the mark or the layout. It sets
+"text" in Quicksand Medium when that font is installed and in the system
+rounded font otherwise.
