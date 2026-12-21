@@ -7,7 +7,7 @@ import ThemeKit
 @MainActor
 public final class TextViewEngine: NSObject, EditorEngine {
     private let scrollView = NSScrollView()
-    private let textView = EditorTextView(usingTextLayoutManager: false)
+    let textView = EditorTextView(usingTextLayoutManager: false)
     private(set) var lineIndex = LineIndex(text: "")
     /// Views can outlive the engine (a window may still hold them), so the
     /// callbacks below hold the engine weakly.
@@ -15,10 +15,10 @@ public final class TextViewEngine: NSObject, EditorEngine {
         self?.lineIndex ?? LineIndex(text: "")
     }
 
-    private var theme: Theme
-    private var highlighter: SyntaxHighlighter?
+    private(set) var theme: Theme
+    private(set) var highlighter: SyntaxHighlighter?
     private var highlightScheduled = false
-    private lazy var richMode = RichModeController(textView: textView)
+    private(set) lazy var richMode = RichModeController(textView: textView)
     /// Hides marked characters and draws bullets; shared with the Quick Look preview.
     private let richLayout = RichLayoutDelegate()
     /// Whether line numbers were showing before rich mode hid them.
@@ -233,27 +233,6 @@ public final class TextViewEngine: NSObject, EditorEngine {
         }
     }
 
-    var isHighlighting: Bool { highlighter != nil }
-
-    /// Tests run without a visible window, so they can style everything.
-    func highlightVisibleTextForTesting(wholeDocument: Bool) {
-        let all = NSRange(location: 0, length: (textView.string as NSString).length)
-        guard wholeDocument, let highlighter else { return highlightVisibleText() }
-        switch mode {
-        case .source: highlighter.highlight(all, in: textView.string)
-        case .rich:
-            guard let markdown = highlighter.markdownTree else { return }
-            richMode.style(all, tree: markdown, theme: theme)
-        }
-    }
-
-    func styledCapturesForTesting() -> [String] {
-        let all = NSRange(location: 0, length: (textView.string as NSString).length)
-        return (highlighter?.styledCaptures(in: all, text: textView.string) ?? [])
-            .map { "\($0.range.location)+\($0.range.length):\($0.style)" }
-            .sorted()
-    }
-
     func highlightVisibleText() {
         guard let highlighter, let characters = visibleLines() else { return }
         switch mode {
@@ -263,24 +242,6 @@ public final class TextViewEngine: NSObject, EditorEngine {
             richMode.style(characters, tree: markdown, theme: theme)
             highlighter.highlightCodeFences(characters, in: textView.string)
         }
-    }
-
-    /// Swaps the block at the caret with its neighbour as one undoable edit,
-    /// keeping the caret at the same place inside the moved block.
-    private func moveBlock(_ direction: MoveDirection) {
-        guard let tree = highlighter?.markdownTree else { return }
-        let text = textView.string
-        let caret = textView.selectedRange().location
-        let blocks = tree.blocks(in: text)
-        guard let move = BlockMover.move(blockAt: caret, direction, in: text, blocks: blocks),
-              let block = blocks.last(where: { $0.location <= caret && caret <= NSMaxRange($0.range) }),
-              textView.shouldChangeText(in: move.range, replacementString: move.replacement)
-        else { return NSSound.beep() }
-        textView.replaceCharacters(in: move.range, with: move.replacement)
-        textView.didChangeText()
-        let caretInBlock = caret - block.location
-        textView.setSelectedRange(NSRange(location: move.movedBlockLocation + caretInBlock, length: 0))
-        textView.scrollRangeToVisible(textView.selectedRange())
     }
 
     /// The visible text, widened to whole lines.

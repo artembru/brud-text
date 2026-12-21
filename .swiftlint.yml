@@ -17,6 +17,7 @@ identifier_name:
     - lf # line feed, the standard name next to crlf
     - cr # carriage return
     - id
+    - up # MoveDirection.up, next to .down
 line_length:
   warning: 120
   error: 160
