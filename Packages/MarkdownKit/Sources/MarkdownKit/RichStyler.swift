@@ -80,7 +80,7 @@ public enum RichStyler {
 
     public static func baseAttributes(_ theme: Theme) -> [NSAttributedString.Key: Any] {
         let paragraph = NSMutableParagraphStyle()
-        paragraph.lineSpacing = ThemeDefaults.richLineSpacing
+        paragraph.lineSpacing = theme.richLineSpacing
         return [.font: theme.richBodyFont, .foregroundColor: theme.textColor, .paragraphStyle: paragraph]
     }
 
@@ -96,7 +96,7 @@ public enum RichStyler {
             storage.addAttribute(.foregroundColor, value: theme.syntaxMarkerColor, range: part)
         case "quote":
             let paragraph = NSMutableParagraphStyle()
-            paragraph.lineSpacing = ThemeDefaults.richLineSpacing
+            paragraph.lineSpacing = theme.richLineSpacing
             paragraph.firstLineHeadIndent = RichLayout.quoteIndent
             paragraph.headIndent = RichLayout.quoteIndent
             storage.addAttribute(.paragraphStyle, value: paragraph, range: part)
@@ -155,7 +155,7 @@ public enum RichStyler {
             prefix = prefix.replacingOccurrences(of: #"^(\s*)[-*+]\s+"#, with: "$1", options: .regularExpression)
         }
         let paragraph = NSMutableParagraphStyle()
-        paragraph.lineSpacing = ThemeDefaults.richLineSpacing
+        paragraph.lineSpacing = theme.richLineSpacing
         paragraph.headIndent = (prefix as NSString).size(withAttributes: [.font: theme.richBodyFont]).width
         storage.addAttribute(.paragraphStyle, value: paragraph, range: NSIntersectionRange(item, firstLine))
     }

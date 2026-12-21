@@ -39,6 +39,24 @@ struct DragHandleTests {
         #expect(view.dragHandle == nil)
     }
 
+    @Test func richModeCentresAReadableColumnInWideViews() throws {
+        let theme = Theme.standard()
+        let engine = TextViewEngine(theme: theme)
+        engine.text = "One.\n\nTwo.\n"
+        engine.language = .markdown
+        let scrollView = try #require(engine.view as? NSScrollView)
+        let view = try #require(scrollView.documentView as? EditorTextView)
+        engine.mode = .rich
+        view.setFrameSize(NSSize(width: 1600, height: 400))
+        let inset = view.textContainerInset.width
+        #expect(inset > DragHandleLayout.gutter)
+        #expect(abs(1600 - 2 * inset - theme.richMaxLineWidth) <= 1)
+        view.setFrameSize(NSSize(width: 400, height: 400)) // narrow: back to the handle margin
+        #expect(view.textContainerInset.width == DragHandleLayout.gutter)
+        engine.mode = .source
+        #expect(view.textContainerInset.width == EditorLayout.textInset.width)
+    }
+
     @Test func dropMovesTheBlockSeveralPlacesInOneUndoStep() throws {
         let engine = TextViewEngine(theme: .standard())
         engine.text = "One.\n\nTwo.\n\nThree.\n"

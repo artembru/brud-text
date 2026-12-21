@@ -22,6 +22,15 @@ final class EditorTextView: RichTextView {
         didSet { applyWrapping() }
     }
 
+    /// Called when the view gets wider or narrower, so rich mode can re-centre its column.
+    var onWidthChange: (() -> Void)?
+
+    override func setFrameSize(_ newSize: NSSize) {
+        let widthChanged = newSize.width != frame.width
+        super.setFrameSize(newSize)
+        if widthChanged { onWidthChange?() }
+    }
+
     // MARK: Current line
 
     override func drawBackground(in rect: NSRect) {

@@ -123,7 +123,8 @@ final class BlockDragHandle {
         let line = lineRect(at: block.location)
         let size = DragHandleLayout.size
         return NSRect(
-            x: DragHandleLayout.margin,
+            // The handle sits in the margin just left of the text column.
+            x: textView.textContainerOrigin.x - DragHandleLayout.gutter + DragHandleLayout.margin,
             y: line.minY + (min(line.height, 24) - size) / 2,
             width: size,
             height: size
@@ -132,7 +133,7 @@ final class BlockDragHandle {
 }
 
 enum DragHandleLayout {
-    /// The left inset rich mode reserves for the handle.
+    /// The smallest left inset rich mode keeps for the handle.
     static let gutter: CGFloat = 28
     static let margin: CGFloat = 6
     static let size: CGFloat = 16

@@ -161,6 +161,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
             guard let self else { return }
             mode = mode == .rich ? .source : .rich
         }
+        textView.onWidthChange = { [weak self] in self?.updateRichColumn() }
         textView.richModeState = { [weak self] in (self?.isRichModeAvailable ?? false, self?.mode == .rich) }
         textView.imageCache = richMode.images
         textView.layoutManager?.delegate = richLayout

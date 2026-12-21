@@ -13,7 +13,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
 
     public var formatVersion = AppSettings.currentFormatVersion
     public var sourceFontSize: Double = 13
-    public var richFontSize: Double = 15
+    public var richFontSize: Double = 16
     public var showsLineNumbers = true
     public var wrapsLines = true
     public var markdownOpensInRichMode = false

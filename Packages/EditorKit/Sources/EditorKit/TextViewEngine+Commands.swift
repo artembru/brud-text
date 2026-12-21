@@ -31,7 +31,19 @@ extension TextViewEngine {
         handle.move = { [weak self] offset, positions in self?.moveBlock(at: offset, by: positions) }
         handle.color = theme.syntaxMarkerColor
         textView.dragHandle = handle
-        textView.textContainerInset = NSSize(width: DragHandleLayout.gutter, height: EditorLayout.textInset.height)
+        updateRichColumn()
+    }
+
+    /// Rich mode keeps lines to a readable length: in a wide window the text
+    /// column stops growing and sits in the middle, with the drag handle
+    /// beside it.
+    func updateRichColumn() {
+        guard mode == .rich else { return }
+        let spare = textView.bounds.width - theme.richMaxLineWidth
+        let inset = max(DragHandleLayout.gutter, (spare / 2).rounded())
+        guard inset != textView.textContainerInset.width else { return }
+        textView.textContainerInset = NSSize(width: inset, height: EditorLayout.textInset.height)
+        textView.needsDisplay = true
     }
 
     /// Swaps the block at the caret with its neighbour as one undoable edit,

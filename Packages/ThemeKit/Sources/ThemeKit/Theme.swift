@@ -50,6 +50,16 @@ public struct Theme {
         self.richCodeBackground = richCodeBackground
     }
 
+    /// Extra space between rich mode lines, in points.
+    public var richLineSpacing: CGFloat {
+        (richBodyFont.pointSize * ThemeDefaults.richLineSpacingRatio).rounded()
+    }
+
+    /// The widest rich mode text column, in points.
+    public var richMaxLineWidth: CGFloat {
+        richBodyFont.pointSize * ThemeDefaults.richMaxLineWidthEms
+    }
+
     /// The heading font for `level` (1 to 6) in rich mode.
     public func headingFont(level: Int) -> NSFont {
         let scales = ThemeDefaults.headingScales
