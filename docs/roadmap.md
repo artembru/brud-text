@@ -12,7 +12,7 @@ Gate: CI is green, an empty window shows a text view, and decision 0003 is resol
 - [x] A2. `ci.yml`: lint, format check, package tests, debug build
 - [x] A3. Fixtures: Markdown samples for every block type, a 10,000-line file, a 10 MB file
 - [x] C1. Spike: TextKit 1 against TextKit 2; record the result
-- [ ] D1. Spike: parser comparison and evaluation of existing open-source rich-mode code; record the result
+- [ ] D1. Spike: parser comparison and evaluation of existing open-source rich-mode code; record the result (researched: tree-sitter-markdown recommended; measurements wait for the C3 packages)
 - [x] C2. `EditorEngine` protocol v1 and `editor-api.md` with real signatures
 - [x] B1. App lifecycle and one window hosting the engine's view
 
