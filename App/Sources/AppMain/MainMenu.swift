@@ -46,7 +46,7 @@ enum MainMenu {
         menu.addItem(item(String(localized: "Open…"), #selector(NSDocumentController.openDocument(_:)), "o"))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"))
-        menu.addItem(item(String(localized: "Save…"), #selector(NSDocument.save(_:)), "s"))
+        menu.addItem(item(String(localized: "Save"), #selector(NSDocument.save(_:)), "s"))
         menu.addItem(item(
             String(localized: "Save As…"),
             #selector(NSDocument.saveAs(_:)),

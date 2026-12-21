@@ -17,6 +17,7 @@ final class EditorWindowController: NSWindowController {
         window.tabbingMode = .preferred
         window.contentView = engine.view
         super.init(window: window)
+        window.delegate = self
         shouldCascadeWindows = true
         window.center()
     }
@@ -34,6 +35,15 @@ final class EditorWindowController: NSWindowController {
     override func showWindow(_ sender: Any?) {
         super.showWindow(sender)
         engine.focus()
+    }
+}
+
+extension EditorWindowController: NSWindowDelegate {
+    /// The text view registers edits with the window's undo manager. Handing it
+    /// the document's lets NSDocument track unsaved changes, so closing an
+    /// edited window asks to save instead of dropping the text.
+    func windowWillReturnUndoManager(_: NSWindow) -> UndoManager? {
+        document?.undoManager
     }
 }
 

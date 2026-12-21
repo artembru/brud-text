@@ -19,6 +19,12 @@ All notable changes are recorded here, in the format of
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 
+### Fixed
+
+- Typing now marks a document as edited, so closing it asks to save instead
+  of dropping unsaved text. The window hands the text view the document's
+  undo manager; app tests cover save, edit, undo, revert and unreadable files.
+
 ### Changed
 
 - The editor uses TextKit 1 with non-contiguous layout (decision 0004), which

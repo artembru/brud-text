@@ -20,7 +20,7 @@ Gate: CI is green, an empty window shows a text view, and decision 0003 is resol
 
 Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; budgets measured.
 
-- [ ] B2. Document lifecycle: new, open, save, save as, close (basic flow works; tests for save and revert still needed)
+- [x] B2. Document lifecycle: new, open, save, save as, close
 - [ ] B3. Native tabs and the full main menu
 - [ ] C3. tree-sitter highlighting for Markdown and plain text
 - [ ] C4. Line numbers, current-line highlight, soft wrap, indentation
