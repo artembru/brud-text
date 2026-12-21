@@ -12,6 +12,9 @@ final class TextDocument: NSDocument {
     /// The file's text as read, with its encoding and line endings; the
     /// format extension changes the last two.
     var loaded = DecodedText(text: "", encoding: .utf8, lineEnding: .lf)
+    /// What the file on disk holds, as last read or written; nil for a
+    /// note never saved.
+    private var onDisk: DecodedText?
     private var engine: EditorEngine?
     /// Set while an automatic save is waiting, so typing schedules only one.
     var automaticSaveScheduled = false
@@ -192,9 +195,29 @@ final class TextDocument: NSDocument {
         statusBar?.update()
     }
 
+    /// Edits that end where they started are no change: an emptied new
+    /// note, or a file back to exactly what's on disk, closes without asking.
+    override var isDocumentEdited: Bool {
+        super.isDocumentEdited && !matchesSavedState
+    }
+
+    private var matchesSavedState: Bool {
+        guard let onDisk else { return currentText.isEmpty }
+        return loaded.encoding == onDisk.encoding && loaded.lineEnding == onDisk.lineEnding && currentText == onDisk
+            .text
+    }
+
+    /// Records what the file holds now (after reading or writing it).
+    func recordOnDisk(_ text: String) {
+        onDisk = DecodedText(text: text, encoding: loaded.encoding, lineEnding: loaded.lineEnding)
+    }
+
     override func data(ofType _: String) throws -> Data {
         do {
-            return try TextFileCodec.encode(engine?.text ?? loaded.text, as: loaded.encoding)
+            let text = engine?.text ?? loaded.text
+            let data = try TextFileCodec.encode(text, as: loaded.encoding)
+            recordOnDisk(text) // only once the text could be written
+            return data
         } catch {
             throw DocumentError.notRepresentable(encodingName: loaded.encoding.displayName)
         }
@@ -206,6 +229,7 @@ final class TextDocument: NSDocument {
         try MainActor.assumeIsolated {
             do {
                 loaded = try TextFileCodec.decode(data)
+                recordOnDisk(loaded.text)
                 engine?.text = loaded.text
                 engine?.lineEnding = loaded.lineEnding.characters
             } catch {

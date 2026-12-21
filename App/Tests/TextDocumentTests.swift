@@ -152,3 +152,52 @@ struct TextDocumentTests {
         #expect(error?.errorDescription?.contains(url.lastPathComponent) == true)
     }
 }
+
+/// Closing must ask only when something would be lost.
+@MainActor
+@Suite(.serialized)
+struct NothingToSaveTests {
+    private func type(_ text: String, into document: TextDocument) throws {
+        let root = try #require(document.windowControllers.first?.window?.contentView)
+        let textView = try #require(firstTextView(in: root))
+        textView.insertText(text, replacementRange: textView.selectedRange())
+        document.updateChangeCount(.changeDone)
+    }
+
+    private func firstTextView(in view: NSView) -> NSTextView? {
+        if let textView = view as? NSTextView { return textView }
+        return view.subviews.lazy.compactMap { firstTextView(in: $0) }.first
+    }
+
+    @Test func anEmptiedNewNoteHasNothingToSave() throws {
+        let document = TextDocument()
+        document.makeWindowControllers()
+        defer { document.close() }
+        try type("draft", into: document)
+        #expect(document.isDocumentEdited)
+        document.editor?.text = ""
+        #expect(!document.isDocumentEdited)
+    }
+
+    @Test func aFileBackToItsSavedTextHasNothingToSave() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "brud-same-\(UUID().uuidString).md")
+        try Data("saved\n".utf8).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let document = try TextDocument(contentsOf: url, ofType: DocumentType.plainText)
+        document.makeWindowControllers()
+        defer {
+            document.updateChangeCount(.changeCleared)
+            document.close()
+        }
+        try type("x", into: document)
+        #expect(document.isDocumentEdited)
+        document.editor?.text = "saved\n"
+        #expect(!document.isDocumentEdited)
+        document.editor?.text = "changed\n"
+        #expect(document.isDocumentEdited)
+        document.saveAutomaticallyNow()
+        document.editor?.text = "saved\n" // the old text, no longer what's on disk
+        document.updateChangeCount(.changeDone) // as typing would
+        #expect(document.isDocumentEdited)
+    }
+}

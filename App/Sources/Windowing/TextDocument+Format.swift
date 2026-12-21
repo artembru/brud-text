@@ -65,6 +65,7 @@ extension TextDocument {
         do {
             let decoded = try TextFileCodec.decode(Data(contentsOf: fileURL), as: encoding)
             loaded = decoded
+            recordOnDisk(decoded.text)
             editor.text = decoded.text
             editor.lineEnding = decoded.lineEnding.characters
             updateChangeCount(.changeCleared)

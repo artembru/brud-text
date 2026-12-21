@@ -148,6 +148,10 @@ All notable changes are recorded here, in the format of
 
 ### Fixed
 
+- Closing asks to save only when something would be lost: a new note
+  emptied again, or a file edited back to exactly what's on disk, closes
+  without a prompt.
+
 - Opening a file from Finder while the app was closed, when that file was
   also in the saved session, gave two tabs; the launch now reuses the
   session's tab and its unsaved text.
