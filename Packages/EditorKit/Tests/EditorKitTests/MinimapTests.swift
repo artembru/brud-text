@@ -43,4 +43,17 @@ struct MinimapTests {
         #expect(minimap(of: engine)?.isHidden == true)
         #expect(engine.scrollView.frame.width == engine.view.bounds.width)
     }
+
+    @Test func richModeHidesIt() throws {
+        let (engine, _) = try laidOut("# Notes\n\n" + String(repeating: "A paragraph of text.\n\n", count: 200))
+        engine.language = .markdown
+        engine.view.layoutSubtreeIfNeeded()
+        #expect(minimap(of: engine)?.isHidden == false)
+        engine.mode = .rich
+        engine.view.layoutSubtreeIfNeeded()
+        #expect(minimap(of: engine)?.isHidden == true)
+        engine.mode = .source
+        engine.view.layoutSubtreeIfNeeded()
+        #expect(minimap(of: engine)?.isHidden == false)
+    }
 }

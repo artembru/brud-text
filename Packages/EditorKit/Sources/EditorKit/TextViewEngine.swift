@@ -94,12 +94,11 @@ public final class TextViewEngine: NSObject, EditorEngine {
             ofSize: theme.editorFont.pointSize * EditorLayout.gutterFontScale,
             weight: .regular
         )
-        minimap.barColor = theme.syntaxMarkerColor.withAlphaComponent(0.6)
-        minimap.headingColor = theme.syntaxCodeColor
+        minimap.textColor = theme.textColor.withAlphaComponent(0.75)
         minimap.viewportColor = theme.textColor.withAlphaComponent(0.08)
         textView.needsDisplay = true
         ruler.needsDisplay = true
-        minimap.needsDisplay = true
+        minimap.invalidate()
     }
 
     public func focus() {
@@ -171,11 +170,16 @@ public final class TextViewEngine: NSObject, EditorEngine {
     private func configureMinimap() {
         minimap.textView = textView
         minimap.lineIndex = { [weak self] in self?.lineIndex ?? LineIndex(text: "") }
+        minimap.colors = { [weak self] range in
+            guard let self, let highlighter else { return [] }
+            return highlighter.styledCaptures(in: range, text: textView.string)
+                .map { (range: $0.range, color: $0.style.color(in: theme)) }
+        }
     }
 
     @objc private func visibleTextChanged(_: Notification) {
         scheduleHighlight()
-        container.contentChanged()
+        container.scrolled()
     }
 
     /// Keeps the line index and the syntax tree in step with every edit,
@@ -186,7 +190,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         let oldEnd = position(at: range.upperBound - changeInLength)
         lineIndex.update(editedRange: range, changeInLength: changeInLength, in: textView.string as NSString)
         richMode.textDidChange()
-        container.contentChanged()
+        container.textChanged()
         ruler.updateThickness()
         ruler.needsDisplay = true
 
@@ -267,10 +271,12 @@ public final class TextViewEngine: NSObject, EditorEngine {
         let anchor = visibleLines()?.location ?? 0
         switch mode {
         case .rich:
+            container.isRichMode = true
             rulersVisibleInSource = scrollView.rulersVisible
             scrollView.rulersVisible = false
             richMode.enter(theme: theme)
         case .source:
+            container.isRichMode = false
             richMode.leave(theme: theme)
             scrollView.rulersVisible = rulersVisibleInSource
         }

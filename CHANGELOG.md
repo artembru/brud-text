@@ -109,9 +109,10 @@ All notable changes are recorded here, in the format of
   read-only.
 - A rich/source toggle at the right end of the title bar for Markdown
   documents: one click switches the view; it follows ⇧⌘M and the menu.
-- Minimap beside the text, on by default: one bar per line with the visible
-  part marked; click or drag to scroll. It hides itself when the document
-  fits the window, and View ▸ Show Minimap (⌥⌘M) or Settings turns it off.
+- Minimap beside the text, on by default: a miniature of the text with its
+  highlight colours and the visible part marked; click or drag to scroll.
+  It hides itself when the document fits the window and in rich mode, and
+  View ▸ Show Minimap (⌥⌘M) or Settings turns it off.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 
