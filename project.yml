@@ -130,7 +130,6 @@ targets:
               - public.yaml
               - public.css
               - public.toml
-              - org.iso.sql
               - com.microsoft.typescript
             QLSupportsSearchableItems: false
     settings:

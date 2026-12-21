@@ -1,5 +1,5 @@
 {
-  "originHash" : "971a23f06e9ceb704eab5f311c4bff1bcd05d385f157758db89b106e19e16c21",
+  "originHash" : "bd8dc68267b5cd9aa6ffc88645d488846feb14226aa4d5ffcda5991b77fcb776",
   "pins" : [
     {
       "identity" : "swift-tree-sitter",
@@ -80,14 +80,6 @@
       "state" : {
         "revision" : "bffb65a8cfe4e46290331dfef0dbf0ef3679de11",
         "version" : "0.23.6"
-      }
-    },
-    {
-      "identity" : "tree-sitter-sql",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/DerekStride/tree-sitter-sql",
-      "state" : {
-        "revision" : "df94628d6880d4850573bd8e632959b118c457de"
       }
     },
     {

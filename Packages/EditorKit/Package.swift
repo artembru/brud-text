@@ -29,11 +29,6 @@ let package = Package(
             url: "https://github.com/alex-pinkus/tree-sitter-swift",
             revision: "82bb3a533e0801fd2bbaa11dc49676e10bf41948"
         ),
-        // The generated SQL parser is published only on the gh-pages branch; pinned to one commit.
-        .package(
-            url: "https://github.com/DerekStride/tree-sitter-sql",
-            revision: "df94628d6880d4850573bd8e632959b118c457de"
-        ),
     ],
     targets: [
         .target(
@@ -52,7 +47,6 @@ let package = Package(
                 .product(name: "TreeSitterTypeScript", package: "tree-sitter-typescript"),
                 .product(name: "TreeSitterBash", package: "tree-sitter-bash"),
                 .product(name: "TreeSitterSwift", package: "tree-sitter-swift"),
-                .product(name: "TreeSitterSql", package: "tree-sitter-sql"),
             ]
         ),
         .executableTarget(name: "EditorBenchmarks", dependencies: ["EditorKit", "ThemeKit"]),

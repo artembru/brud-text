@@ -61,3 +61,10 @@ The download stays under the 15 MB budget. SQL is the single largest cost
 gets tight. Highlighting in the grey-only theme: comments, punctuation and
 markers recede (ink3); strings, numbers and literals take ink2; keywords and
 names keep the text colour.
+
+## Update, 2026-12-21: SQL dropped
+
+The performance audit (`docs/perf-audit.md`) found the SQL grammar was 13.5 MB
+of each 25.8 MB binary per architecture, and the Finder preview carried a
+second copy. The owner chose to drop it. `.sql` files open as plain text, and
+the Finder preview of SQL stays with macOS.

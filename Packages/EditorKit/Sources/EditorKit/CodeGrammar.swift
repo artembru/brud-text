@@ -7,7 +7,6 @@ import TreeSitterHTML
 import TreeSitterJavaScript
 import TreeSitterJSON
 import TreeSitterPython
-import TreeSitterSql
 import TreeSitterSwift
 import TreeSitterTOML
 import TreeSitterTSX
@@ -100,6 +99,5 @@ enum CodeGrammar {
         .python: ({ tree_sitter_python() }, ["TreeSitterPython_TreeSitterPython"]),
         .shell: ({ tree_sitter_bash() }, ["TreeSitterBash_TreeSitterBash"]),
         .swift: ({ tree_sitter_swift() }, ["TreeSitterSwift_TreeSitterSwift"]),
-        .sql: ({ tree_sitter_sql() }, ["TreeSitterSql_TreeSitterSql"]),
     ]
 }

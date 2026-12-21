@@ -26,7 +26,7 @@ Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; 
 - [x] C4. Line numbers, current-line highlight, soft wrap, indentation
 - [x] C5. Find and replace (system find bar; regular expressions are out of scope for v0.1)
 - [x] C6. Large-file behaviour and the benchmark suite
-- [x] C7. Highlighting for JSON, YAML and the fixed language set: Swift, Python, JavaScript and TypeScript, HTML, CSS, Shell, TOML, SQL (in v0.1 at the owner's request, 2026-12-21)
+- [x] C7. Highlighting for JSON, YAML and the fixed language set: Swift, Python, JavaScript and TypeScript, HTML, CSS, Shell, TOML (SQL was added, then dropped for size at the owner's request, 2026-12-21)
 - [x] F1. ThemeKit tokens, light and dark themes for interface and source mode
 - [x] A4. Benchmark job in CI against the performance budgets
 
@@ -104,7 +104,8 @@ Design checklist for the gate (from the gap analysis):
 - [ ] P17. Print (Export as PDF, Word, RTF and HTML is done: File ▸ Export As)
 - [ ] P18. Show invisible characters toggle
 - [ ] P19. Share one copy of the grammars between the app and the Finder preview (a shared framework); the preview's own copy takes the download from 8 MB to 14 MB of the 15 MB budget
-- [ ] P20. Finder preview of SQL files: macOS keeps its own SQL preview although the type is listed
+- [x] P20. ~~Finder preview of SQL files~~: SQL highlighting was dropped (decision 0007, 2026-12-21), so macOS's own preview stays
+- [ ] P21. One running copy at a time: a second copy (another build with the same bundle id) shares the session folder, so whichever saves last overwrites the other's tabs. Detect it at launch and hand over to the running copy
 
 - [ ] G1. Signing, notarization and DMG in `scripts/release.sh`
 - [ ] G2. `release.yml` on version tags

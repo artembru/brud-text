@@ -18,7 +18,6 @@ the packages' `Package.swift` files; see decisions 0005 and 0007.
 | tree-sitter-typescript 0.23.2 | https://github.com/tree-sitter/tree-sitter-typescript | MIT, Copyright (c) 2017 Max Brunsfeld | Highlighting |
 | tree-sitter-bash 0.25.1 | https://github.com/tree-sitter/tree-sitter-bash | MIT, Copyright (c) 2017 Max Brunsfeld | Highlighting |
 | tree-sitter-swift 82bb3a5 | https://github.com/alex-pinkus/tree-sitter-swift | MIT, Copyright (c) 2021 alex-pinkus | Highlighting |
-| tree-sitter-sql df94628 | https://github.com/DerekStride/tree-sitter-sql | MIT, Copyright (c) 2021 Derek Stride | Highlighting |
 | tree-sitter-markdown 0.5.4 | https://github.com/tree-sitter-grammars/tree-sitter-markdown | MIT, Copyright (c) 2021 Matthias Deiml | Markdown grammars and highlight queries |
 
 The full license texts ship with each package's source and must be included in

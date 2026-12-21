@@ -13,7 +13,6 @@ public enum EditorLanguage: String, Sendable, Equatable, CaseIterable {
     case python
     case shell
     case swift
-    case sql
 
     /// The language a Markdown code fence names ("swift", "py", "sh"), if
     /// any is highlighted.
@@ -53,7 +52,6 @@ public enum EditorLanguage: String, Sendable, Equatable, CaseIterable {
         "py": .python, "pyi": .python, "pyw": .python,
         "sh": .shell, "bash": .shell, "zsh": .shell, "command": .shell,
         "swift": .swift,
-        "sql": .sql, "psql": .sql, "mysql": .sql,
     ]
 
     private static let byFileName: [String: EditorLanguage] = [

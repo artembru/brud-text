@@ -32,7 +32,6 @@ struct CodeHighlightingTests {
         Sample(.tsx, "// view\nconst v = <div />;\n", "// view", .marker),
         Sample(.shell, "# run\necho \"hi\"\n", "# run", .marker),
         Sample(.swift, "// app\nlet name = \"brud\"\n", "// app", .marker),
-        Sample(.sql, "-- users\nSELECT name FROM users WHERE id = 1;\n", "-- users", .marker),
     ]
 
     @Test(arguments: EditorLanguage.allCases.filter { $0 != .plainText && $0 != .markdown })
@@ -70,7 +69,7 @@ struct CodeHighlightingTests {
         ("Cargo.lock", .toml), ("style.css", .css), ("ci.yml", .yaml), ("app.jsx", .javascript),
         ("tool.py", .python), ("README", .plainText), ("photo.png", .plainText),
         ("api.ts", .typescript), ("View.tsx", .tsx), ("build.sh", .shell), (".zshrc", .shell),
-        ("App.swift", .swift), ("schema.sql", .sql),
+        ("App.swift", .swift), ("schema.sql", .plainText),
     ])
     func languageComesFromTheFileName(name: String, expected: EditorLanguage) {
         #expect(EditorLanguage(fileName: name) == expected)
