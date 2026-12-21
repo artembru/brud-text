@@ -15,14 +15,31 @@ import TreeSitterTypeScript
 import TreeSitterYAML
 
 /// The tree-sitter grammar and highlight query of each non-Markdown
-/// language. Built on first use, so launch never pays for unused grammars.
+/// language. Built on first use, so launch never pays for unused grammars,
+/// and kept for the life of the process: a large grammar's query takes about
+/// 100 ms to compile, which every document with that language used to pay.
+@MainActor
 enum CodeGrammar {
     enum LoadError: Error {
         case noGrammar(EditorLanguage)
         case noHighlights(EditorLanguage)
     }
 
-    static func configuration(for language: EditorLanguage) throws -> (language: Language, highlights: Query) {
+    struct Configuration {
+        let language: Language
+        let highlights: Query
+    }
+
+    private static var compiled: [EditorLanguage: Configuration] = [:]
+
+    static func configuration(for language: EditorLanguage) throws -> Configuration {
+        if let cached = compiled[language] { return cached }
+        let fresh = try compile(language)
+        compiled[language] = fresh
+        return fresh
+    }
+
+    private static func compile(_ language: EditorLanguage) throws -> Configuration {
         guard let (pointer, bundles) = source(for: language) else { throw LoadError.noGrammar(language) }
         let grammar = Language(pointer)
         // Some query files build on another grammar's (TypeScript extends
@@ -34,7 +51,7 @@ enum CodeGrammar {
             highlights.append(Data("\n".utf8))
         }
         guard !highlights.isEmpty else { throw LoadError.noHighlights(language) }
-        return try (grammar, Query(language: grammar, data: highlights))
+        return try Configuration(language: grammar, highlights: Query(language: grammar, data: highlights))
     }
 
     private static let javaScriptQueries = "TreeSitterJavaScript_TreeSitterJavaScript"

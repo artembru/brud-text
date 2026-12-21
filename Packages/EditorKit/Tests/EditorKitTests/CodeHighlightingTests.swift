@@ -94,3 +94,12 @@ struct CodeHighlightingTests {
         #expect(EditorLanguage(fenceName: "brainfuck") == nil)
     }
 }
+
+@MainActor
+struct CodeGrammarCacheTests {
+    @Test func aLanguageCompilesOnce() throws {
+        let first = try CodeGrammar.configuration(for: .python)
+        let second = try CodeGrammar.configuration(for: .python)
+        #expect(first.highlights === second.highlights)
+    }
+}

@@ -36,3 +36,14 @@ struct MarkdownSyntaxTreeTests {
         #expect(found["codeblock.fence"]?.count == 2)
     }
 }
+
+@MainActor
+struct MarkdownQueriesCacheTests {
+    @Test func everyTreeSharesOneCompiledQuerySet() throws {
+        let first = try MarkdownQueries.shared()
+        _ = try MarkdownSyntaxTree()
+        let second = try MarkdownQueries.shared()
+        #expect(first.blockNodes === second.blockNodes)
+        #expect(first.inlineQueries[.highlights] === second.inlineQueries[.highlights])
+    }
+}

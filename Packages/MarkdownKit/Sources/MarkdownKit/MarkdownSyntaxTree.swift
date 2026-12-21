@@ -25,30 +25,14 @@ public final class MarkdownSyntaxTree {
     private let blockNodes: Query
 
     public init() throws {
-        let grammars = try GrammarLoader.markdown()
-        try blockParser.setLanguage(grammars.block.language)
-        try inlineParser.setLanguage(grammars.inline.language)
-        guard let blockHighlights = grammars.block.queries[.highlights],
-              let inlineHighlights = grammars.inline.queries[.highlights]
-        else { throw GrammarLoader.LoadError.missingQuery("highlights") }
-        blockQueries = try [
-            .highlights: blockHighlights,
-            .richElements: Query(language: grammars.block.language, data: Data(RichQueries.block.utf8)),
-        ]
-        inlineQueries = try [
-            .highlights: inlineHighlights,
-            .richElements: Query(language: grammars.inline.language, data: Data(RichQueries.inline.utf8)),
-        ]
-        // Table cells hold inline text too (emphasis, code spans).
-        inlineBlocks = try Query(
-            language: grammars.block.language,
-            data: Data("[(inline) (pipe_table_cell)] @inline".utf8)
-        )
-        blockNodes = try Query(language: grammars.block.language, data: Data(Self.blockQuery.utf8))
-        codeFences = try Query(
-            language: grammars.block.language,
-            data: Data("(fenced_code_block (info_string (language) @language) (code_fence_content) @content)".utf8)
-        )
+        let compiled = try MarkdownQueries.shared()
+        try blockParser.setLanguage(compiled.blockLanguage)
+        try inlineParser.setLanguage(compiled.inlineLanguage)
+        blockQueries = compiled.blockQueries
+        inlineQueries = compiled.inlineQueries
+        inlineBlocks = compiled.inlineBlocks
+        blockNodes = compiled.blockNodes
+        codeFences = compiled.codeFences
     }
 
     public func load(_ text: String) {
@@ -88,11 +72,6 @@ public final class MarkdownSyntaxTree {
         }
         return captures
     }
-
-    private static let blockQuery = """
-    [(paragraph) (atx_heading) (setext_heading) (fenced_code_block) (indented_code_block)
-     (block_quote) (pipe_table) (thematic_break) (html_block) (list) (list_item)] @block
-    """
 
     /// The movable blocks in document order: elements not inside another
     /// block (a whole list counts as one), and the items of those lists,
