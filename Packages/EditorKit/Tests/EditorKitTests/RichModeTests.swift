@@ -160,3 +160,19 @@ private final class UndoHost: NSObject, NSTextViewDelegate {
     init(_ manager: UndoManager) { self.manager = manager }
     func undoManager(for _: NSTextView) -> UndoManager? { manager }
 }
+
+@MainActor
+struct ReadOnlyViewTests {
+    @Test func aLookOnlyViewHidesMarkersOnEveryLineAndHasNoHandle() throws {
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = "# Title\n\nText.\n"
+        engine.language = .markdown
+        engine.isEditable = false
+        engine.mode = .rich
+        engine.highlightVisibleTextForTesting(wholeDocument: true)
+        let storage = try #require(engine.textView.textStorage)
+        #expect(storage.attribute(.markdownHidden, at: 0, effectiveRange: nil) != nil) // "#" on line 1
+        #expect(engine.textView.dragHandle == nil)
+        #expect(!engine.textView.isSelectable)
+    }
+}

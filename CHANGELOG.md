@@ -113,6 +113,9 @@ All notable changes are recorded here, in the format of
   highlight colours and the visible part marked; click or drag to scroll.
   It hides itself when the document fits the window and in rich mode, and
   View ▸ Show Minimap (⌥⌘M) or Settings turns it off.
+- The Finder preview is a light, look-only view: no minimap, no caret,
+  selection, current-line band, drag handles or checkbox clicks; Markdown
+  shows rich from the first line and opens at the top of the document.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

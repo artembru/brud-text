@@ -35,7 +35,8 @@ final class EditorTextView: RichTextView {
 
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
-        guard let lineRect = currentLineRect(), lineRect.intersects(rect) else { return }
+        // A look-only view (the Finder preview) has no current line.
+        guard isEditable, let lineRect = currentLineRect(), lineRect.intersects(rect) else { return }
         currentLineBackground.setFill()
         lineRect.fill()
     }
@@ -187,6 +188,7 @@ final class EditorTextView: RichTextView {
 
     /// A click on a checkbox toggles "[ ]" and "[x]" as an ordinary, undoable edit.
     override func mouseDown(with event: NSEvent) {
+        guard isEditable else { return super.mouseDown(with: event) } // no checkbox clicks in a preview
         if dragHandle?.mouseDown(event) == true { return }
         if event.modifierFlags.contains(.option), !event.modifierFlags.contains(.command) {
             // Option-click adds a cursor (Option-drag keeps its rectangular selection).

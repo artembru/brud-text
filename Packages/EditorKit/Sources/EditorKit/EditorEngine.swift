@@ -40,4 +40,6 @@ public protocol EditorEngine: AnyObject {
     func apply(_ theme: Theme)
     /// Makes the editor the window's first responder.
     func focus()
+    /// Shows the beginning of the document.
+    func scrollToTop()
 }

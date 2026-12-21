@@ -24,12 +24,14 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
                 for: NSRange(location: 0, length: PreviewLayout.characterLimit)
             )) + "\n\n" + String(localized: "Preview shows the start of this file. Open it to see all of it.")
             : decoded.text
+        engine.showsMinimap = false
         engine.language = EditorLanguage(fileName: url.lastPathComponent)
+        engine.isEditable = false // a light, look-only view: no caret, selection or clicks
         if engine.isRichModeAvailable {
             engine.showsLineNumbers = false
             engine.mode = .rich
         }
-        engine.isEditable = false // the preview never edits the file
+        engine.scrollToTop()
     }
 }
 

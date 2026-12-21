@@ -101,6 +101,11 @@ public final class TextViewEngine: NSObject, EditorEngine {
         minimap.invalidate()
     }
 
+    public func scrollToTop() {
+        textView.scroll(.zero)
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+    }
+
     public func focus() {
         textView.window?.makeFirstResponder(textView)
     }

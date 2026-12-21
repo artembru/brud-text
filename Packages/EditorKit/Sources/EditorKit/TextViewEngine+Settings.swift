@@ -7,9 +7,17 @@ public extension TextViewEngine {
         set { container.showsMinimap = newValue }
     }
 
+    /// False makes a view for looking only (the Finder preview): no caret,
+    /// no selection, no drag handles or checkbox clicks, and rich mode
+    /// hides markers on every line.
     var isEditable: Bool {
         get { textView.isEditable }
-        set { textView.isEditable = newValue }
+        set {
+            textView.isEditable = newValue
+            textView.isSelectable = newValue
+            updateDragHandle()
+            highlightVisibleText()
+        }
     }
 
     var documentFolder: URL? {

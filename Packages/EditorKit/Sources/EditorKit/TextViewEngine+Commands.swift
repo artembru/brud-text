@@ -18,7 +18,7 @@ extension TextViewEngine {
     /// Rich mode shows a drag handle in a left margin; source mode has
     /// neither.
     func updateDragHandle() {
-        guard mode == .rich, let tree = highlighter?.markdownTree else {
+        guard mode == .rich, textView.isEditable, let tree = highlighter?.markdownTree else {
             textView.dragHandle = nil
             textView.textContainerInset = EditorLayout.textInset
             return

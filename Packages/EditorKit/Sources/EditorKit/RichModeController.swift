@@ -32,7 +32,8 @@ final class RichModeController {
     func style(_ range: NSRange, tree: MarkdownSyntaxTree, theme: Theme) {
         guard let storage = textView.textStorage else { return }
         let text = storage.string as NSString
-        let caret = textView.selectedRange()
+        // A view for looking only has no line being edited: hide markers everywhere.
+        let caret = textView.isEditable ? textView.selectedRange() : NSRange(location: NSNotFound, length: 0)
         let revealed = caret.location <= text.length ? text.lineRange(for: caret) : caret
         if let lastStyled, lastStyled.version == textVersion, lastStyled.revealed == revealed,
            NSIntersectionRange(lastStyled.range, range) == range
