@@ -13,6 +13,15 @@ struct SessionStoreTests {
         SessionDocument(id: id, filePath: path, hasUnsavedText: unsaved, selectionLocation: 3, selectionLength: 1)
     }
 
+    @Test func hostsNeverUseTheRealSession() {
+        let real = SessionStore.standard(environment: [:])
+        let underTest = SessionStore
+            .standard(environment: ["XCTestConfigurationFilePath": "/tmp/x.xctestconfiguration"])
+        #expect(real.folder.path.hasSuffix("Brud Text/Session"))
+        #expect(underTest.folder.path != real.folder.path)
+        #expect(underTest.folder.path.hasPrefix(FileManager.default.temporaryDirectory.path))
+    }
+
     @Test func noSessionLoadsAsNil() throws {
         #expect(try store.load() == nil)
     }
