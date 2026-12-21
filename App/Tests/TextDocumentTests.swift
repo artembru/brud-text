@@ -24,8 +24,16 @@ struct TextDocumentTests {
     }
 
     private func textView(of document: TextDocument) throws -> NSTextView {
-        let scrollView = try #require(document.windowControllers.first?.window?.contentView as? NSScrollView)
-        return try #require(scrollView.documentView as? NSTextView)
+        let root = try #require(document.windowControllers.first?.window?.contentView)
+        return try #require(firstTextView(in: root))
+    }
+
+    private func firstTextView(in view: NSView) -> NSTextView? {
+        if let textView = view as? NSTextView { return textView }
+        for subview in view.subviews {
+            if let found = firstTextView(in: subview) { return found }
+        }
+        return nil
     }
 
     /// AppKit closes the undo group at the end of each event; tests have no
