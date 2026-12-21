@@ -8,7 +8,7 @@ import TreeSitterMarkdownInline
 enum GrammarLoader {
     enum LoadError: Error {
         case queriesNotFound(bundleName: String)
-        case noGrammar(EditorLanguage)
+        case missingQuery(String)
     }
 
     /// Markdown is two grammars: blocks, then inline text injected into each

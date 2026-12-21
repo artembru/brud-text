@@ -1,5 +1,5 @@
 import AppKit
-import SwiftTreeSitter
+import MarkdownKit
 import ThemeKit
 
 /// `EditorEngine` backed by `NSTextView` on TextKit 1 with non-contiguous
@@ -147,8 +147,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
 
     private func position(at offset: Int) -> TextEdit.Position {
         let row = lineIndex.line(containing: offset)
-        let column = offset - lineIndex.lineStarts[row]
-        return TextEdit.Position(offset: offset, point: Point(row: row, column: column * 2))
+        return TextEdit.Position(offset: offset, row: row, column: offset - lineIndex.lineStarts[row])
     }
 
     /// Builds a highlighter for the current language and text, or removes

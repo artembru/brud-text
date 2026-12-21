@@ -1,0 +1,94 @@
+import Foundation
+import SwiftTreeSitter
+
+/// The parsed structure of a Markdown text, kept in step edit by edit.
+///
+/// Markdown is two grammars. The block tree is updated incrementally on every
+/// edit. Inline text is parsed afresh for the queried range only, so a
+/// structural edit can never leave stale inline ranges behind (decision 0005).
+@MainActor
+public final class MarkdownSyntaxTree {
+    /// Which captures a query returns: colours for source mode, or the
+    /// elements rich mode styles.
+    public enum QueryKind: Sendable {
+        case highlights
+        case richElements
+    }
+
+    private let blockParser = Parser()
+    private let inlineParser = Parser()
+    private var blockTree: MutableTree?
+    private let blockQueries: [QueryKind: Query]
+    private let inlineQueries: [QueryKind: Query]
+    private let inlineBlocks: Query
+
+    public init() throws {
+        let grammars = try GrammarLoader.markdown()
+        try blockParser.setLanguage(grammars.block.language)
+        try inlineParser.setLanguage(grammars.inline.language)
+        guard let blockHighlights = grammars.block.queries[.highlights],
+              let inlineHighlights = grammars.inline.queries[.highlights]
+        else { throw GrammarLoader.LoadError.missingQuery("highlights") }
+        blockQueries = try [
+            .highlights: blockHighlights,
+            .richElements: Query(language: grammars.block.language, data: Data(RichQueries.block.utf8)),
+        ]
+        inlineQueries = try [
+            .highlights: inlineHighlights,
+            .richElements: Query(language: grammars.inline.language, data: Data(RichQueries.inline.utf8)),
+        ]
+        inlineBlocks = try Query(language: grammars.block.language, data: Data("(inline) @inline".utf8))
+    }
+
+    public func load(_ text: String) {
+        blockTree = blockParser.parse(tree: nil as Tree?, string: text)
+    }
+
+    /// Tells the parser about one edit, then reparses only what it touched.
+    public func apply(_ edit: TextEdit, text: String) {
+        func point(_ position: TextEdit.Position) -> Point {
+            Point(row: position.row, column: position.column * 2) // the parser reads UTF-16
+        }
+        blockTree?.edit(InputEdit(
+            startByte: edit.start.offset * 2,
+            oldEndByte: edit.oldEnd.offset * 2,
+            newEndByte: edit.newEnd.offset * 2,
+            startPoint: point(edit.start),
+            oldEndPoint: point(edit.oldEnd),
+            newEndPoint: point(edit.newEnd)
+        ))
+        blockTree = blockParser.parse(tree: blockTree, string: text)
+    }
+
+    /// Captures overlapping `range` from both grammars.
+    public func captures(_ kind: QueryKind, in range: NSRange, text: String) -> [SyntaxCapture] {
+        guard let blockTree, let blockQuery = blockQueries[kind], let inlineQuery = inlineQueries[kind] else {
+            return []
+        }
+        var captures = run(blockQuery, on: blockTree, in: range, text: text)
+        let inlineRanges = inlineBlocks.execute(in: blockTree).limited(to: range)
+            .flatMap { match in match.captures.map(\.node.tsRange) }
+            .sorted { $0.bytes.lowerBound < $1.bytes.lowerBound }
+        if !inlineRanges.isEmpty {
+            inlineParser.includedRanges = inlineRanges
+            if let inlineTree = inlineParser.parse(tree: nil as Tree?, string: text) {
+                captures += run(inlineQuery, on: inlineTree, in: range, text: text)
+            }
+        }
+        return captures
+    }
+
+    private func run(_ query: Query, on tree: MutableTree, in range: NSRange, text: String) -> [SyntaxCapture] {
+        query.execute(in: tree).limited(to: range)
+            .resolve(with: Predicate.Context(string: text))
+            .highlights()
+            .map { SyntaxCapture(name: $0.name, location: $0.range.location, length: $0.range.length) }
+    }
+}
+
+private extension QueryCursor {
+    func limited(to range: NSRange) -> QueryCursor {
+        setRange(range)
+        return self
+    }
+}
