@@ -38,6 +38,11 @@ public final class TextViewEngine: NSObject, EditorEngine {
         }
     }
 
+    public var lineEnding: String {
+        get { textView.lineEnding }
+        set { textView.lineEnding = newValue }
+    }
+
     public var selectedRange: NSRange {
         get { textView.selectedRange() }
         set {

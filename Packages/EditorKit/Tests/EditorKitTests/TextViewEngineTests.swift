@@ -41,6 +41,16 @@ struct TextViewEngineTests {
         #expect(engine.text == "\t- item\n\t")
     }
 
+    @Test func newLineUsesTheFileLineEnding() throws {
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = "a\r\nb"
+        engine.lineEnding = "\r\n"
+        let view = try textView(of: engine)
+        view.setSelectedRange(NSRange(location: 4, length: 0))
+        view.insertNewline(nil)
+        #expect(engine.text == "a\r\nb\r\n")
+    }
+
     @Test func shiftRightAndLeftChangeOnlyTheSelectedLines() throws {
         let engine = TextViewEngine(theme: .standard())
         engine.text = "one\ntwo\nthree"

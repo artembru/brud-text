@@ -98,8 +98,32 @@ struct TextDocumentTests {
         #expect(try textView(of: document).string == "changed on disk\n")
     }
 
-    @Test func nonUTF8FileFailsWithAClearMessage() throws {
-        let url = try temporaryFile(Data([0x66, 0xFF, 0xFE, 0x6F]))
+    @Test func westernFileSavesBackInItsEncoding() throws {
+        let western = Data([0x63, 0x61, 0x66, 0xE9, 0x0D, 0x0A]) // "café" + CR LF, code page 1252
+        let url = try temporaryFile(western)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let document = try openWithWindow(url)
+        #expect(try textView(of: document).string == "café\r\n")
+
+        try document.write(to: url, ofType: plainText)
+
+        #expect(try Data(contentsOf: url) == western)
+    }
+
+    @Test func returnInsertsTheFileLineEnding() throws {
+        let url = try temporaryFile(Data("one\r\ntwo".utf8))
+        defer { try? FileManager.default.removeItem(at: url) }
+        let document = try openWithWindow(url)
+        let view = try textView(of: document)
+        view.setSelectedRange(NSRange(location: (view.string as NSString).length, length: 0))
+
+        view.insertNewline(nil)
+
+        #expect(view.string == "one\r\ntwo\r\n")
+    }
+
+    @Test func binaryFileFailsWithAClearMessage() throws {
+        let url = try temporaryFile(Data([0x89, 0x50, 0x4E, 0x47, 0x00, 0x01]))
         defer { try? FileManager.default.removeItem(at: url) }
 
         let error = #expect(throws: DocumentError.self) {

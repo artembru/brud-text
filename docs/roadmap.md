@@ -34,7 +34,7 @@ Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; 
 
 Gate: quitting and relaunching restores every open tab and unsaved buffer.
 
-- [ ] E1. Document model with encoding and line-ending detection
+- [x] E1. Document model with encoding and line-ending detection
 - [ ] E2. Autosave and recovery
 - [ ] E3. Session restore
 - [ ] E4. Folder sidebar with file watching and external-change handling

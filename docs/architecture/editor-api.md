@@ -20,6 +20,7 @@ public protocol EditorEngine: AnyObject {
     var selectedRange: NSRange { get set }
     var onTextChange: (() -> Void)? { get set }
     var language: EditorLanguage { get set }
+    var lineEnding: String { get set }
 
     func apply(_ theme: Theme)
     func focus()
@@ -32,6 +33,7 @@ public protocol EditorEngine: AnyObject {
 | `text` | The full raw text. Setting it replaces the text without an undo step (used when loading). |
 | `selectedRange` | The selection as a UTF-16 range into `text`. Setting it scrolls the range into view. |
 | `onTextChange` | Called after every edit the user makes. |
+| `lineEnding` | The break Return inserts (`"\n"`, `"\r\n"` or `"\r"`), set from the file so new lines match it. |
 | `language` | `EditorLanguage.plainText` or `.markdown`. Markdown is highlighted with tree-sitter (decision 0005); files over 5,000,000 UTF-16 units are not. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |
 | `focus()` | Makes the editor its window's first responder. |

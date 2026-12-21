@@ -15,6 +15,8 @@ public protocol EditorEngine: AnyObject {
     var onTextChange: (() -> Void)? { get set }
     /// The language to highlight. Plain text has no highlighting.
     var language: EditorLanguage { get set }
+    /// The line break Return inserts: "\n", "\r\n" or "\r".
+    var lineEnding: String { get set }
 
     func apply(_ theme: Theme)
     /// Makes the editor the window's first responder.

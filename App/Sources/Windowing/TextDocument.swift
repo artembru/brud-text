@@ -8,8 +8,9 @@ import WorkspaceKit
 /// project.yml, which cannot use the module-qualified Swift name.
 @objc(BrudTextDocument)
 final class TextDocument: NSDocument {
-    /// Text read from disk before the window (and so the engine) exists.
-    private var loadedText = ""
+    /// The file as read, kept until the window (and so the engine) exists.
+    /// New documents are UTF-8 with LF line breaks.
+    private var loaded = DecodedText(text: "", encoding: .utf8, lineEnding: .lf)
     private var engine: EditorEngine?
 
     override nonisolated static var autosavesInPlace: Bool {
@@ -19,7 +20,8 @@ final class TextDocument: NSDocument {
 
     override func makeWindowControllers() {
         let engine = TextViewEngine(theme: .standard())
-        engine.text = loadedText
+        engine.text = loaded.text
+        engine.lineEnding = loaded.lineEnding.characters
         self.engine = engine
         updateLanguage()
         addWindowController(EditorWindowController(engine: engine))
@@ -37,7 +39,11 @@ final class TextDocument: NSDocument {
     }
 
     override func data(ofType _: String) throws -> Data {
-        TextFileCodec.encode(engine?.text ?? loadedText)
+        do {
+            return try TextFileCodec.encode(engine?.text ?? loaded.text, as: loaded.encoding)
+        } catch {
+            throw DocumentError.notRepresentable(encodingName: loaded.encoding.displayName)
+        }
     }
 
     override nonisolated func read(from data: Data, ofType _: String) throws {
@@ -45,11 +51,11 @@ final class TextDocument: NSDocument {
         // is overridden, which this class does not do.
         try MainActor.assumeIsolated {
             do {
-                let text = try TextFileCodec.decode(data)
-                loadedText = text
-                engine?.text = text
+                loaded = try TextFileCodec.decode(data)
+                engine?.text = loaded.text
+                engine?.lineEnding = loaded.lineEnding.characters
             } catch {
-                throw DocumentError.unreadable(fileName: fileURL?.lastPathComponent ?? "")
+                throw DocumentError.notText(fileName: fileURL?.lastPathComponent ?? "")
             }
         }
     }

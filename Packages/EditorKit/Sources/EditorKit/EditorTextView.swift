@@ -6,6 +6,8 @@ final class EditorTextView: NSTextView {
     var currentLineBackground: NSColor = .clear
     /// Inserted by Shift Right; a tab until indentation settings arrive.
     var indentUnit = "\t"
+    /// Inserted by Return, so new lines match the file's own line breaks.
+    var lineEnding = "\n"
     /// Called after the selection moves, so the gutter can mark the current line.
     var onSelectionChange: (() -> Void)?
     var onToggleLineNumbers: (() -> Void)?
@@ -65,7 +67,7 @@ final class EditorTextView: NSTextView {
         let caret = selectedRange().location
         let lineStart = text.lineRange(for: NSRange(location: caret, length: 0)).location
         let beforeCaret = text.substring(with: NSRange(location: lineStart, length: caret - lineStart))
-        insertText("\n" + Indentation.leadingWhitespace(of: beforeCaret), replacementRange: selectedRange())
+        insertText(lineEnding + Indentation.leadingWhitespace(of: beforeCaret), replacementRange: selectedRange())
     }
 
     @objc func shiftRight(_: Any?) {

@@ -24,6 +24,7 @@ struct FixtureRoundTripTests {
     @Test(arguments: fixtureNames())
     func fixtureRoundTripsByteForByte(name: String) throws {
         let bytes = try Data(contentsOf: Self.markdownFixtures.appending(path: name))
-        #expect(try TextFileCodec.encode(TextFileCodec.decode(bytes)) == bytes)
+        let decoded = try TextFileCodec.decode(bytes)
+        #expect(try TextFileCodec.encode(decoded.text, as: decoded.encoding) == bytes)
     }
 }

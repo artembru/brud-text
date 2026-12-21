@@ -30,6 +30,10 @@ All notable changes are recorded here, in the format of
 - Markdown highlighting with tree-sitter: markers, URLs and list numbers
   recede and code is set in a softer ink, in light and dark. New notes and
   Markdown files are highlighted; other files stay plain.
+- Encodings: UTF-8 with or without a byte-order mark, UTF-16 with a mark,
+  and Western (Windows Latin 1, then ISO Latin 1) files open and save back in
+  their own encoding. Return inserts the file's own line break. Binary files
+  are refused with a clear message.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 
