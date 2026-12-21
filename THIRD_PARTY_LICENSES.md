@@ -18,7 +18,10 @@ the packages' `Package.swift` files; see decisions 0005 and 0007.
 | tree-sitter-typescript 0.23.2 | https://github.com/tree-sitter/tree-sitter-typescript | MIT, Copyright (c) 2017 Max Brunsfeld | Highlighting |
 | tree-sitter-bash 0.25.1 | https://github.com/tree-sitter/tree-sitter-bash | MIT, Copyright (c) 2017 Max Brunsfeld | Highlighting |
 | tree-sitter-swift 82bb3a5 | https://github.com/alex-pinkus/tree-sitter-swift | MIT, Copyright (c) 2021 alex-pinkus | Highlighting |
+| Quicksand Regular (font, unmodified) | https://github.com/andrew-paglinawan/QuicksandFamily | SIL Open Font License 1.1, Copyright 2011 The Quicksand Project Authors, Reserved Font Name "Quicksand" | Drawing "TEXT" in the app icon; kept in `docs/brand/fonts/`, not shipped in the app |
 | tree-sitter-markdown 0.5.4 | https://github.com/tree-sitter-grammars/tree-sitter-markdown | MIT, Copyright (c) 2021 Matthias Deiml | Markdown grammars and highlight queries |
 
-The full license texts ship with each package's source and must be included in
-the app's acknowledgements before the first release (G5).
+The full license texts of the packages ship in the app, in Help ▸
+Acknowledgements (`App/Resources/Acknowledgements.txt`, written by
+`scripts/make-acknowledgements.sh`). The app uses only the system fonts at run
+time and bundles no font files.

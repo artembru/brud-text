@@ -47,5 +47,7 @@ bundles no fonts; Quicksand is used only in the icon and wordmark.
 `scripts/make-app-icon.swift` draws every size of the icon into
 `App/Resources/Assets.xcassets/AppIcon.appiconset` from the transparent B mark.
 Run it from the repository root after changing the mark or the layout. It sets
-"TEXT" in Quicksand Regular when that font is installed and in the system
-rounded font otherwise.
+"TEXT" in Quicksand Regular, loaded from `docs/brand/fonts/` (unmodified, SIL
+Open Font License 1.1, license in `Quicksand-OFL.txt`), so the icon never falls
+back to the system font, whose license covers interface text, not artwork. The
+font is used to draw the icon only; the app does not ship it.

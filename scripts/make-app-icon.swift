@@ -9,7 +9,11 @@ let iconSet = "App/Resources/Assets.xcassets/AppIcon.appiconset"
 let plate = NSColor(srgbRed: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255, alpha: 1) // brand ink
 let markColor = NSColor.white
 let wordColor = NSColor(srgbRed: 0x9A / 255, green: 0x9A / 255, blue: 0xA0 / 255, alpha: 1)
-let wordFontName = "Quicksand-Regular" // falls back to the system rounded font
+let wordFontName = "Quicksand-Regular"
+/// Kept in the repository (SIL Open Font License, see Quicksand-OFL.txt), so
+/// the icon never depends on the system font, whose license covers interface
+/// text, not artwork.
+let wordFontFile = URL(fileURLWithPath: "docs/brand/fonts/Quicksand-Regular.ttf")
 /// The slab stem carries more weight than the round bowls, so the B is moved right
 /// of the geometric centre to look centred.
 let opticalShift: CGFloat = 16
@@ -44,11 +48,12 @@ func opaqueBounds(of image: CGImage) -> CGRect {
 
 guard let mark = logoCG.cropping(to: opaqueBounds(of: logoCG)) else { fail("Cannot crop the logo") }
 
+// Registered for this process only; nothing is installed on the Mac.
+CTFontManagerRegisterFontsForURL(wordFontFile as CFURL, .process, nil)
+
 func wordFont(size: CGFloat) -> NSFont {
-    if let font = NSFont(name: wordFontName, size: size) { return font }
-    let base = NSFont.systemFont(ofSize: size, weight: .regular)
-    let rounded = base.fontDescriptor.withDesign(.rounded) ?? base.fontDescriptor
-    return NSFont(descriptor: rounded, size: size) ?? base
+    guard let font = NSFont(name: wordFontName, size: size) else { fail("Cannot load \(wordFontFile.path)") }
+    return font
 }
 
 /// Renders the icon on the 1024-point macOS grid at the given pixel size.
