@@ -6,6 +6,8 @@ All notable changes are recorded here, in the format of
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-21
+
 ### Added
 
 - Update check: when Brud Text opens it asks GitHub whether a newer release
