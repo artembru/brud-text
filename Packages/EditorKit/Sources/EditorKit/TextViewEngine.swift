@@ -47,7 +47,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         }
     }
 
-    public var isRichModeAvailable: Bool { highlighter != nil }
+    public var isRichModeAvailable: Bool { highlighter?.markdownTree != nil }
 
     public var language: EditorLanguage = .plainText {
         didSet {
@@ -227,7 +227,9 @@ public final class TextViewEngine: NSObject, EditorEngine {
         guard wholeDocument, let highlighter else { return highlightVisibleText() }
         switch mode {
         case .source: highlighter.highlight(all, in: textView.string)
-        case .rich: richMode.style(all, tree: highlighter.tree, theme: theme)
+        case .rich:
+            guard let markdown = highlighter.markdownTree else { return }
+            richMode.style(all, tree: markdown, theme: theme)
         }
     }
 
@@ -242,7 +244,9 @@ public final class TextViewEngine: NSObject, EditorEngine {
         guard let highlighter, let characters = visibleLines() else { return }
         switch mode {
         case .source: highlighter.highlight(characters, in: textView.string)
-        case .rich: richMode.style(characters, tree: highlighter.tree, theme: theme)
+        case .rich:
+            guard let markdown = highlighter.markdownTree else { return }
+            richMode.style(characters, tree: markdown, theme: theme)
         }
     }
 

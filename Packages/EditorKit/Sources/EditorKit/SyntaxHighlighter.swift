@@ -2,18 +2,29 @@ import AppKit
 import MarkdownKit
 import ThemeKit
 
-/// Colours what is on screen from the Markdown syntax tree. Colours are
+/// Colours what is on screen from the document's syntax tree. Colours are
 /// temporary layout attributes, so highlighting never enters the undo stack
 /// or the file.
 @MainActor
 final class SyntaxHighlighter {
-    let tree: MarkdownSyntaxTree
+    private let tree: HighlightingTree
+    /// The Markdown tree, which rich mode also uses; nil for other languages.
+    let markdownTree: MarkdownSyntaxTree?
     private weak var layoutManager: NSLayoutManager?
     private var theme: Theme
 
     init(language: EditorLanguage, layoutManager: NSLayoutManager, theme: Theme) throws {
-        guard language == .markdown else { throw HighlighterError.noGrammar(language) }
-        tree = try MarkdownSyntaxTree()
+        switch language {
+        case .plainText:
+            throw HighlighterError.noGrammar(language)
+        case .markdown:
+            let markdown = try MarkdownSyntaxTree()
+            markdownTree = markdown
+            tree = markdown
+        default:
+            markdownTree = nil
+            tree = try CodeSyntaxTree(language: language)
+        }
         self.layoutManager = layoutManager
         self.theme = theme
     }
@@ -36,7 +47,7 @@ final class SyntaxHighlighter {
 
     /// The styled captures overlapping `range`, widest first.
     func styledCaptures(in range: NSRange, text: String) -> [(range: NSRange, style: SyntaxStyle)] {
-        tree.captures(.highlights, in: range, text: text)
+        tree.highlightCaptures(in: range, text: text)
             .compactMap { capture in
                 SyntaxStyle(captureName: capture.name)
                     .map { (NSRange(location: capture.location, length: capture.length), $0) }

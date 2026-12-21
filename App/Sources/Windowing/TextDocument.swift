@@ -1,6 +1,5 @@
 import AppKit
 import EditorKit
-import MarkdownKit
 import ThemeKit
 import WorkspaceKit
 
@@ -102,12 +101,10 @@ final class TextDocument: NSDocument {
         didSet { updateLanguage() }
     }
 
-    /// Markdown files and new notes are highlighted as Markdown; anything
-    /// else saved under another extension is plain text. Images in rich mode
-    /// resolve against the file's folder.
+    /// The language follows the file name; new notes are Markdown. Images in
+    /// rich mode resolve against the file's folder.
     private func updateLanguage() {
-        let isMarkdown = fileURL.map { MarkdownFile.isMarkdown(fileExtension: $0.pathExtension) } ?? true
-        engine?.language = isMarkdown ? .markdown : .plainText
+        engine?.language = fileURL.map { EditorLanguage(fileName: $0.lastPathComponent) } ?? .markdown
         engine?.documentFolder = fileURL?.deletingLastPathComponent()
     }
 

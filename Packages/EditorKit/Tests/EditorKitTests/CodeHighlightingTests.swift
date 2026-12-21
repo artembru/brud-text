@@ -1,0 +1,78 @@
+import AppKit
+@testable import EditorKit
+import Testing
+import ThemeKit
+
+@MainActor
+struct CodeHighlightingTests {
+    /// A comment or string in each language, and the style it should get.
+    private struct Sample: Sendable {
+        let language: EditorLanguage
+        let text: String
+        let fragment: String
+        let style: SyntaxStyle
+
+        init(_ language: EditorLanguage, _ text: String, _ fragment: String, _ style: SyntaxStyle) {
+            self.language = language
+            self.text = text
+            self.fragment = fragment
+            self.style = style
+        }
+    }
+
+    private nonisolated static let samples: [Sample] = [
+        Sample(.json, #"{"name": "Brud", "count": 3}"#, "\"Brud\"", .code),
+        Sample(.html, "<p class=\"x\">hi</p><!-- note -->", "<!-- note -->", .marker),
+        Sample(.toml, "# settings\nname = \"brud\"\n", "# settings", .marker),
+        Sample(.css, "/* theme */ body { color: red; }", "/* theme */", .marker),
+        Sample(.yaml, "# config\nname: brud\n", "# config", .marker),
+        Sample(.javascript, "// greet\nconst a = 'hi';\n", "// greet", .marker),
+        Sample(.python, "# greet\nname = 'brud'\n", "# greet", .marker),
+        Sample(.typescript, "// typed\nconst n: number = 1;\n", "// typed", .marker),
+        Sample(.tsx, "// view\nconst v = <div />;\n", "// view", .marker),
+        Sample(.shell, "# run\necho \"hi\"\n", "# run", .marker),
+        Sample(.swift, "// app\nlet name = \"brud\"\n", "// app", .marker),
+        Sample(.sql, "-- users\nSELECT name FROM users WHERE id = 1;\n", "-- users", .marker),
+    ]
+
+    @Test(arguments: EditorLanguage.allCases.filter { $0 != .plainText && $0 != .markdown })
+    func everyGrammarLoads(language: EditorLanguage) throws {
+        let tree = try CodeSyntaxTree(language: language)
+        tree.load("x")
+    }
+
+    @Test(arguments: 0 ..< samples.count)
+    func commentsAndStringsAreStyled(index: Int) {
+        let sample = Self.samples[index]
+        let (language, text, fragment, expected) = (sample.language, sample.text, sample.fragment, sample.style)
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = text
+        engine.language = language
+        #expect(engine.isHighlighting)
+        let target = (text as NSString).range(of: fragment)
+        let styles = engine.styledCapturesForTesting()
+        #expect(
+            styles.contains { $0.hasPrefix("\(target.location)+") && $0.hasSuffix(":\(expected)") },
+            "\(language): \(styles)"
+        )
+    }
+
+    @Test func richModeStaysMarkdownOnly() {
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = "print('hi')\n"
+        engine.language = .python
+        engine.mode = .rich
+        #expect(engine.mode == .source)
+    }
+
+    @Test(arguments: [
+        ("notes.md", EditorLanguage.markdown), ("data.JSON", .json), ("index.htm", .html),
+        ("Cargo.lock", .toml), ("style.css", .css), ("ci.yml", .yaml), ("app.jsx", .javascript),
+        ("tool.py", .python), ("README", .plainText), ("photo.png", .plainText),
+        ("api.ts", .typescript), ("View.tsx", .tsx), ("build.sh", .shell), (".zshrc", .shell),
+        ("App.swift", .swift), ("schema.sql", .sql),
+    ])
+    func languageComesFromTheFileName(name: String, expected: EditorLanguage) {
+        #expect(EditorLanguage(fileName: name) == expected)
+    }
+}

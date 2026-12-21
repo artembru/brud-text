@@ -26,7 +26,7 @@ Gate: usable as a daily plain-text editor; a 10 MB file opens without stalling; 
 - [x] C4. Line numbers, current-line highlight, soft wrap, indentation
 - [x] C5. Find and replace (system find bar; regular expressions are out of scope for v0.1)
 - [x] C6. Large-file behaviour and the benchmark suite
-- [ ] C7. Highlighting for JSON, YAML and the fixed language set: Swift, Python, JavaScript and TypeScript, HTML, CSS, Shell, TOML, SQL (in v0.1 at the owner's request, 2026-12-21)
+- [x] C7. Highlighting for JSON, YAML and the fixed language set: Swift, Python, JavaScript and TypeScript, HTML, CSS, Shell, TOML, SQL (in v0.1 at the owner's request, 2026-12-21)
 - [x] F1. ThemeKit tokens, light and dark themes for interface and source mode
 - [x] A4. Benchmark job in CI against the performance budgets
 

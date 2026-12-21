@@ -7,7 +7,6 @@ import TreeSitterMarkdownInline
 /// their bundled query files.
 enum GrammarLoader {
     enum LoadError: Error {
-        case queriesNotFound(bundleName: String)
         case missingQuery(String)
     }
 
@@ -27,9 +26,20 @@ enum GrammarLoader {
         return (block, inline)
     }
 
+    private static func queriesURL(bundleName: String) throws -> URL {
+        try GrammarQueries.url(bundleName: bundleName)
+    }
+}
+
+/// Finds a grammar package's bundled query files (highlights.scm and so on).
+public enum GrammarQueries {
+    public enum LookupError: Error {
+        case notFound(bundleName: String)
+    }
+
     /// SwiftPM puts resource bundles in the app's Resources folder, and beside
     /// the test bundle that links this code when running `swift test`.
-    private static func queriesURL(bundleName: String) throws -> URL {
+    public static func url(bundleName: String) throws -> URL {
         let bundles = [Bundle.main, Bundle(for: BundleToken.self)] + Bundle.allBundles
         let searchFolders = bundles.flatMap { bundle in
             [bundle.resourceURL, bundle.bundleURL.deletingLastPathComponent()].compactMap(\.self)
@@ -38,7 +48,7 @@ enum GrammarLoader {
             let queries = folder.appending(path: "\(bundleName).bundle/Contents/Resources/queries")
             if FileManager.default.fileExists(atPath: queries.path) { return queries }
         }
-        throw LoadError.queriesNotFound(bundleName: bundleName)
+        throw LookupError.notFound(bundleName: bundleName)
     }
 }
 
