@@ -15,6 +15,7 @@ identifier_name:
   excluded:
     - lf # line feed, the standard name next to crlf
     - cr # carriage return
+    - id
 line_length:
   warning: 120
   error: 160

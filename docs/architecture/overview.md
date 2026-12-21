@@ -41,6 +41,16 @@ lists, quotes, code blocks, links and images. Tables render as aligned
 monospace text first. Grid table editing, a slash menu, block drag handles and
 multi-cursor editing follow in later releases.
 
+## Session and recovery
+
+`WorkspaceKit.SessionStore` is the one access layer for persisted session
+state: `session.json` (versioned with `formatVersion`) lists the open tabs in
+order, and `buffers/<id>.txt` holds the unsaved text of each tab that has
+some. Writes are atomic. The app saves the session a second after any change
+and when quitting (from `DocumentController.reviewUnsavedDocuments`, before
+any window closes), and restores it at launch. System window restoration is
+off for document windows so tabs never open twice.
+
 ## Engine boundary
 
 `EditorKit` exposes an `EditorEngine` protocol (see `editor-api.md`). The first

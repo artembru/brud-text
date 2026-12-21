@@ -1,0 +1,65 @@
+import Foundation
+import Testing
+@testable import WorkspaceKit
+
+/// The session holds text the user has not saved anywhere else, so every
+/// path that writes or reads it is tested.
+struct SessionStoreTests {
+    private let store = SessionStore(
+        folder: FileManager.default.temporaryDirectory.appending(path: "brud-session-tests-\(UUID().uuidString)")
+    )
+
+    private func document(_ id: UUID, path: String?, unsaved: Bool) -> SessionDocument {
+        SessionDocument(id: id, filePath: path, hasUnsavedText: unsaved, selectionLocation: 3, selectionLength: 1)
+    }
+
+    @Test func noSessionLoadsAsNil() throws {
+        #expect(try store.load() == nil)
+    }
+
+    @Test func savedSessionAndUnsavedTextComeBack() throws {
+        defer { try? FileManager.default.removeItem(at: store.folder) }
+        let saved = UUID(), untitled = UUID()
+        let session = Session(documents: [
+            document(saved, path: "/tmp/notes.md", unsaved: false),
+            document(untitled, path: nil, unsaved: true),
+        ])
+
+        try store.save(session, unsavedTexts: [untitled: "draft 🙂\r\nsecond line"])
+
+        #expect(try store.load() == session)
+        #expect(store.unsavedText(for: untitled) == "draft 🙂\r\nsecond line")
+        #expect(store.unsavedText(for: saved) == nil)
+    }
+
+    @Test func buffersOfClosedOrSavedTabsAreRemoved() throws {
+        defer { try? FileManager.default.removeItem(at: store.folder) }
+        let first = UUID(), second = UUID()
+        try store.save(
+            Session(documents: [document(first, path: nil, unsaved: true), document(second, path: nil, unsaved: true)]),
+            unsavedTexts: [first: "one", second: "two"]
+        )
+
+        try store.save(Session(documents: [document(first, path: nil, unsaved: true)]), unsavedTexts: [first: "one"])
+
+        #expect(store.unsavedText(for: first) == "one")
+        #expect(store.unsavedText(for: second) == nil)
+    }
+
+    @Test func aSessionFromANewerAppIsRefusedNotMisread() throws {
+        defer { try? FileManager.default.removeItem(at: store.folder) }
+        try FileManager.default.createDirectory(at: store.folder, withIntermediateDirectories: true)
+        try Data(#"{"formatVersion": 99, "documents": []}"#.utf8)
+            .write(to: store.folder.appending(path: "session.json"))
+
+        #expect(throws: SessionStoreError.unsupportedFormat(version: 99)) { try store.load() }
+    }
+
+    @Test func aDamagedSessionFileIsReportedNotCrashedOn() throws {
+        defer { try? FileManager.default.removeItem(at: store.folder) }
+        try FileManager.default.createDirectory(at: store.folder, withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: store.folder.appending(path: "session.json"))
+
+        #expect(throws: SessionStoreError.self) { try store.load() }
+    }
+}

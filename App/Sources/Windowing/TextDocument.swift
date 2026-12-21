@@ -12,6 +12,10 @@ final class TextDocument: NSDocument {
     /// New documents are UTF-8 with LF line breaks.
     private var loaded = DecodedText(text: "", encoding: .utf8, lineEnding: .lf)
     private var engine: EditorEngine?
+    /// Names this tab in the session; kept across launches.
+    private(set) var sessionID = UUID()
+    /// Unsaved text from the session, applied once the engine exists.
+    private var pendingUnsavedText: String?
 
     override nonisolated static var autosavesInPlace: Bool {
         // Autosave and recovery arrive with E2; until then closing asks to save.
@@ -24,7 +28,51 @@ final class TextDocument: NSDocument {
         engine.lineEnding = loaded.lineEnding.characters
         self.engine = engine
         updateLanguage()
+        if let unsaved = pendingUnsavedText {
+            engine.text = unsaved
+            pendingUnsavedText = nil
+            updateChangeCount(.changeDone)
+        }
         addWindowController(EditorWindowController(engine: engine))
+    }
+
+    var currentText: String {
+        engine?.text ?? pendingUnsavedText ?? loaded.text
+    }
+
+    var sessionDocument: SessionDocument {
+        let selection = engine?.selectedRange ?? NSRange(location: 0, length: 0)
+        return SessionDocument(
+            id: sessionID,
+            filePath: fileURL?.path,
+            hasUnsavedText: isDocumentEdited,
+            selectionLocation: selection.location,
+            selectionLength: selection.length
+        )
+    }
+
+    /// Takes the identity and unsaved text of a tab from the last session.
+    func restore(sessionID: UUID, unsavedText: String?) {
+        self.sessionID = sessionID
+        pendingUnsavedText = unsavedText
+    }
+
+    func restoreSelection(location: Int, length: Int) {
+        let textLength = (currentText as NSString).length
+        let start = min(location, textLength)
+        engine?.selectedRange = NSRange(location: start, length: min(length, textLength - start))
+    }
+
+    /// Every edit, save, undo and revert passes through here, so the session
+    /// follows the document without hooks elsewhere.
+    override func updateChangeCount(_ change: NSDocument.ChangeType) {
+        super.updateChangeCount(change)
+        SessionController.shared.scheduleSave()
+    }
+
+    override func close() {
+        super.close()
+        SessionController.shared.scheduleSave()
     }
 
     override var fileURL: URL? {

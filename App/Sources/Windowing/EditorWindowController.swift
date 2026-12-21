@@ -18,6 +18,9 @@ final class EditorWindowController: NSWindowController {
         window.tabbingMode = .preferred
         window.tabbingIdentifier = WindowLayout.tabbingIdentifier
         window.contentView = engine.view
+        // The session restores tabs; system window restoration would open
+        // every document a second time after a crash.
+        window.isRestorable = false
         super.init(window: window)
         window.delegate = self
         shouldCascadeWindows = true

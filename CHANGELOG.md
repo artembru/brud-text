@@ -34,6 +34,11 @@ All notable changes are recorded here, in the format of
   and Western (Windows Latin 1, then ISO Latin 1) files open and save back in
   their own encoding. Return inserts the file's own line break. Binary files
   are refused with a clear message.
+- Session restore and recovery: open tabs, their order, cursor position and
+  unsaved text are kept in `~/Library/Application Support/Brud Text/Session`,
+  saved a second after each change and on quit. Quitting no longer asks to
+  save; everything comes back at the next launch, also after a crash.
+  Closing a single window still asks.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 
