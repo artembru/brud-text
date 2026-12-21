@@ -39,7 +39,11 @@ public final class MarkdownSyntaxTree {
             .highlights: inlineHighlights,
             .richElements: Query(language: grammars.inline.language, data: Data(RichQueries.inline.utf8)),
         ]
-        inlineBlocks = try Query(language: grammars.block.language, data: Data("(inline) @inline".utf8))
+        // Table cells hold inline text too (emphasis, code spans).
+        inlineBlocks = try Query(
+            language: grammars.block.language,
+            data: Data("[(inline) (pipe_table_cell)] @inline".utf8)
+        )
         blockNodes = try Query(language: grammars.block.language, data: Data(Self.blockQuery.utf8))
         codeFences = try Query(
             language: grammars.block.language,

@@ -95,6 +95,10 @@ All notable changes are recorded here, in the format of
   mode, light or dark appearance, and buttons to make Brud Text the default
   for Markdown and to open the Finder preview settings. Changes apply at
   once to every open document.
+- Markdown tables in rich mode and the Finder preview: aligned columns
+  (left, centre or right as the delimiter row says), a bold header with a
+  rule, and emphasis or code inside cells drawn as such. While the cursor
+  is in a table it shows as plain Markdown for editing.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

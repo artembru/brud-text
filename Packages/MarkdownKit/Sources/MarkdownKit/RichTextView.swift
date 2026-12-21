@@ -10,6 +10,32 @@ open class RichTextView: NSTextView {
     override open func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
         drawQuoteBars(in: rect)
+        drawTableRules(in: rect)
+    }
+
+    /// The rule under a table header, across the table's width.
+    private func drawTableRules(in rect: NSRect) {
+        guard let layoutManager, let textContainer, let storage = textStorage else { return }
+        let glyphs = layoutManager.glyphRange(forBoundingRect: rect, in: textContainer)
+        let characters = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+        quoteBarColor.setFill()
+        storage.enumerateAttribute(.markdownTableRule, in: characters) { value, range, _ in
+            guard value != nil else { return }
+            let glyph = layoutManager.glyphIndexForCharacter(at: range.location)
+            let line = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let paragraph = storage.attribute(
+                .paragraphStyle,
+                at: range.location,
+                effectiveRange: nil
+            ) as? NSParagraphStyle
+            let width = (paragraph?.tabStops.last?.location ?? 0) + RichDecoration.tableTrailing
+            NSRect(
+                x: textContainerOrigin.x + textContainer.lineFragmentPadding,
+                y: textContainerOrigin.y + line.midY - 0.5,
+                width: max(width, RichDecoration.tableTrailing * 4),
+                height: 1
+            ).fill()
+        }
     }
 
     override open func draw(_ dirtyRect: NSRect) {
@@ -92,4 +118,6 @@ private enum RichDecoration {
     static let checkboxBaselineNudge: CGFloat = 0.5
     static let quoteBarInset: CGFloat = 4
     static let quoteBarWidth: CGFloat = 3
+    /// How far the header rule runs past the last column's stop.
+    static let tableTrailing: CGFloat = 60
 }

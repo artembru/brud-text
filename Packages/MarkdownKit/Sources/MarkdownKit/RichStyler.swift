@@ -56,9 +56,39 @@ public enum RichStyler {
         for (name, part) in ranged where name.hasPrefix("list.") || name.hasPrefix("task.") {
             applyList(name, part, storage, theme, onRevealedLine: overlaps(part, revealedLines))
         }
+        applyTablesAndImages(ranged, storage, theme, revealedLines: revealedLines, imageHeight: imageHeight)
+        hideMarkers(ranged, storage, revealedLines: revealedLines)
+        storage.endEditing()
+    }
+
+    /// Source mode: one monospaced font and the text colour, nothing hidden.
+    public static func clear(_ storage: NSTextStorage, range: NSRange, theme: Theme) {
+        guard range.length > 0 else { return }
+        storage.setAttributes([.font: theme.editorFont, .foregroundColor: theme.textColor], range: range)
+    }
+
+    private static func applyTablesAndImages(
+        _ ranged: [(String, NSRange)],
+        _ storage: NSTextStorage,
+        _ theme: Theme,
+        revealedLines: NSRange,
+        imageHeight: (String) -> CGFloat?
+    ) {
+        // A table being edited shows as plain Markdown; others as aligned columns.
+        for (name, part) in ranged where name == "table" {
+            if overlaps(part, revealedLines) {
+                storage.addAttribute(.font, value: theme.richCodeFont, range: part)
+            } else {
+                TableLayout.apply(table: part, in: storage, theme: theme)
+            }
+        }
         for (name, part) in ranged where name == "image.source" {
             reserveImage(source: part, storage, imageHeight: imageHeight)
         }
+    }
+
+    /// Hides markers off the revealed lines.
+    private static func hideMarkers(_ ranged: [(String, NSRange)], _ storage: NSTextStorage, revealedLines: NSRange) {
         for (name, part) in ranged where name.hasSuffix(".marker") || name == "escape" {
             let marker = switch name {
             case "heading.marker": includingFollowingSpace(part, in: storage)
@@ -69,13 +99,6 @@ public enum RichStyler {
                 storage.addAttribute(.markdownHidden, value: true, range: marker)
             }
         }
-        storage.endEditing()
-    }
-
-    /// Source mode: one monospaced font and the text colour, nothing hidden.
-    public static func clear(_ storage: NSTextStorage, range: NSRange, theme: Theme) {
-        guard range.length > 0 else { return }
-        storage.setAttributes([.font: theme.editorFont, .foregroundColor: theme.textColor], range: range)
     }
 
     public static func baseAttributes(_ theme: Theme) -> [NSAttributedString.Key: Any] {
@@ -89,7 +112,7 @@ public enum RichStyler {
         case let heading where heading.hasPrefix("heading."):
             guard let level = Int(heading.dropFirst("heading.".count)) else { return }
             storage.addAttribute(.font, value: theme.headingFont(level: level), range: part)
-        case "codeblock", "table":
+        case "codeblock":
             storage.addAttribute(.font, value: theme.richCodeFont, range: part)
             storage.addAttribute(.foregroundColor, value: theme.syntaxCodeColor, range: part)
         case "codeblock.fence", "rule", "heading.underline":

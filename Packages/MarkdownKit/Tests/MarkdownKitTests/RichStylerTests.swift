@@ -150,3 +150,45 @@ struct MarkdownPreviewTests {
         #expect(rendering.text.length <= MarkdownPreview.characterLimit + 1)
     }
 }
+
+@MainActor
+struct TableLayoutTests {
+    private let table = "| Name | Value |\n| :--- | ----: |\n| a | 1 |\n"
+
+    private func styled(revealed: NSRange) throws -> NSTextStorage {
+        let storage = NSTextStorage(string: table)
+        let tree = try MarkdownSyntaxTree()
+        tree.load(table)
+        let all = NSRange(location: 0, length: storage.length)
+        RichStyler.style(
+            storage,
+            range: all,
+            captures: tree.captures(.richElements, in: all, text: table),
+            theme: .standard(),
+            revealed: revealed
+        )
+        return storage
+    }
+
+    @Test func tablesBecomeAlignedColumnsWithoutChangingText() throws {
+        let storage = try styled(revealed: NSRange(location: NSNotFound, length: 0))
+        let text = table as NSString
+        let interiorPipe = text.range(of: " | ").location + 1
+        #expect(storage.attribute(.markdownTableTab, at: interiorPipe, effectiveRange: nil) != nil)
+        #expect(storage.attribute(.markdownHidden, at: 0, effectiveRange: nil) != nil) // leading pipe
+        let delimiter = text.range(of: ":---").location
+        #expect(storage.attribute(.markdownTableRule, at: delimiter, effectiveRange: nil) != nil)
+        let paragraph = storage.attribute(.paragraphStyle, at: 2, effectiveRange: nil) as? NSParagraphStyle
+        #expect(paragraph?.tabStops.last?.alignment == .right)
+        let header = storage.attribute(.font, at: 2, effectiveRange: nil) as? NSFont
+        #expect(header?.fontDescriptor.symbolicTraits.contains(.bold) == true)
+        #expect(storage.string == table)
+    }
+
+    @Test func aTableBeingEditedShowsAsPlainMarkdown() throws {
+        let storage = try styled(revealed: NSRange(location: 3, length: 0))
+        let interiorPipe = (table as NSString).range(of: " | ").location + 1
+        #expect(storage.attribute(.markdownTableTab, at: interiorPipe, effectiveRange: nil) == nil)
+        #expect((storage.attribute(.font, at: 2, effectiveRange: nil) as? NSFont)?.isFixedPitch == true)
+    }
+}

@@ -49,7 +49,9 @@ enum RichGlyphs {
         for index in 0 ..< glyphRange.length {
             let character = characterIndexes[index]
             guard character < storage.length else { continue }
-            if storage.attribute(.markdownHidden, at: character, effectiveRange: nil) != nil {
+            if storage.attribute(.markdownHidden, at: character, effectiveRange: nil) != nil
+                || storage.attribute(.markdownTableTab, at: character, effectiveRange: nil) != nil
+            {
                 if changedProperties == nil {
                     changedProperties = Array(UnsafeBufferPointer(start: properties, count: glyphRange.length))
                 }
@@ -97,9 +99,11 @@ enum RichGlyphs {
         proposed action: NSLayoutManager.ControlCharacterAction,
         at characterIndex: Int
     ) -> NSLayoutManager.ControlCharacterAction {
-        guard let storage = layoutManager.textStorage, characterIndex < storage.length,
-              storage.attribute(.markdownHidden, at: characterIndex, effectiveRange: nil) != nil
-        else { return action }
+        guard let storage = layoutManager.textStorage, characterIndex < storage.length else { return action }
+        if storage.attribute(.markdownTableTab, at: characterIndex, effectiveRange: nil) != nil {
+            return .horizontalTab // a table pipe moves to the next column stop
+        }
+        guard storage.attribute(.markdownHidden, at: characterIndex, effectiveRange: nil) != nil else { return action }
         return .zeroAdvancement
     }
 }
