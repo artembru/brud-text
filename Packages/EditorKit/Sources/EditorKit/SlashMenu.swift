@@ -124,7 +124,8 @@ final class SlashMenu: NSObject {
     private func show(below range: NSRange) {
         guard let textView, let window = textView.window else { return }
         let line = textView.firstRect(forCharacterRange: range, actualRange: nil)
-        let height = min(CGFloat(commands.count) * SlashMenuLayout.rowHeight + 8, SlashMenuLayout.size.height)
+        let rows = CGFloat(commands.count) * (SlashMenuLayout.rowHeight + table.intercellSpacing.height)
+        let height = min(rows + SlashMenuLayout.padding * 2, SlashMenuLayout.size.height)
         var origin = NSPoint(x: line.minX, y: line.minY - height - 4)
         if let screen = window.screen?.visibleFrame, origin.y < screen.minY {
             origin.y = line.maxY + 4 // no room below: open above the line
@@ -164,8 +165,19 @@ final class SlashMenu: NSObject {
         scrollView.drawsBackground = false
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
-        scrollView.contentInsets = NSEdgeInsets(top: 4, left: 0, bottom: 4, right: 0)
-        panel.contentView = scrollView
+        // Padding around the list, outside the scroll view, so the first
+        // row's highlight never touches the popup's edge.
+        let container = NSView()
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(scrollView)
+        let padding = SlashMenuLayout.padding
+        NSLayoutConstraint.activate([
+            scrollView.topAnchor.constraint(equalTo: container.topAnchor, constant: padding),
+            scrollView.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -padding),
+            scrollView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: padding),
+            scrollView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -padding),
+        ])
+        panel.contentView = container
         panel.contentView?.wantsLayer = true
         panel.contentView?.layer?.cornerRadius = 8
     }
@@ -185,19 +197,39 @@ extension SlashMenu: NSTableViewDataSource, NSTableViewDelegate {
     }
 
     func tableView(_ tableView: NSTableView, viewFor _: NSTableColumn?, row: Int) -> NSView? {
-        let label = tableView.makeView(withIdentifier: SlashMenuLayout.cell, owner: self) as? NSTextField
-            ?? NSTextField(labelWithString: "")
-        label.identifier = SlashMenuLayout.cell
-        label.stringValue = commands[row].title
+        let cell = tableView.makeView(withIdentifier: SlashMenuLayout.cell, owner: self) as? NSTableCellView
+            ?? makeCell()
+        cell.textField?.stringValue = commands[row].title
+        cell.textField?.textColor = theme.textColor
+        return cell
+    }
+
+    /// A label centred vertically in its row.
+    private func makeCell() -> NSTableCellView {
+        let cell = NSTableCellView()
+        cell.identifier = SlashMenuLayout.cell
+        let label = NSTextField(labelWithString: "")
         label.font = .systemFont(ofSize: 13)
-        label.textColor = theme.textColor
-        return label
+        label.translatesAutoresizingMaskIntoConstraints = false
+        cell.addSubview(label)
+        cell.textField = label
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: SlashMenuLayout.textInset),
+            label.trailingAnchor.constraint(
+                lessThanOrEqualTo: cell.trailingAnchor,
+                constant: -SlashMenuLayout.textInset
+            ),
+            label.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+        ])
+        return cell
     }
 }
 
 private enum SlashMenuLayout {
     static let size = NSSize(width: 220, height: 300)
-    static let rowHeight: CGFloat = 24
+    static let rowHeight: CGFloat = 26
+    static let padding: CGFloat = 5
+    static let textInset: CGFloat = 8
     static let column = NSUserInterfaceItemIdentifier("command")
     static let cell = NSUserInterfaceItemIdentifier("commandCell")
 }
