@@ -10,8 +10,8 @@ let plate = NSColor(srgbRed: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255, al
 let markColor = NSColor.white
 let wordColor = NSColor(srgbRed: 0x9A / 255, green: 0x9A / 255, blue: 0xA0 / 255, alpha: 1)
 let wordFontName = "Quicksand-Regular" // falls back to the system rounded font
-// The slab stem carries more weight than the round bowls, so the B is moved right
-// of the geometric centre to look centred.
+/// The slab stem carries more weight than the round bowls, so the B is moved right
+/// of the geometric centre to look centred.
 let opticalShift: CGFloat = 16
 
 func fail(_ message: String) -> Never {
