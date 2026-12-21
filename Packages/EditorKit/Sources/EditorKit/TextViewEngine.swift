@@ -77,6 +77,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
 
     public func apply(_ theme: Theme) {
         self.theme = theme
+        richMode.invalidate()
         highlighter?.apply(theme)
         textView.slashMenu?.apply(theme)
         scheduleHighlight()

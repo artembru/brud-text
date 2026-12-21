@@ -176,3 +176,39 @@ struct ReadOnlyViewTests {
         #expect(!engine.textView.isSelectable)
     }
 }
+
+@MainActor
+struct IncrementalRichStylingTests {
+    @Test func onlyUnstyledTextIsStyledAndTheCaretLineFollows() throws {
+        let text = (0 ..< 200).map { "Line **\($0)** of text." }.joined(separator: "\n\n") + "\n"
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = text
+        engine.language = .markdown
+        engine.mode = .rich
+        let tree = try #require(engine.highlighter?.markdownTree)
+        let rich = engine.richMode
+        let theme = Theme.standard()
+        rich.invalidate() // switching modes already styled what an off-screen view "shows"
+        let start = rich.styledCharacters
+
+        rich.style(NSRange(location: 0, length: 1000), tree: tree, theme: theme)
+        #expect(rich.styledCharacters - start == 1000)
+        rich.style(NSRange(location: 0, length: 1000), tree: tree, theme: theme)
+        #expect(rich.styledCharacters - start == 1000) // nothing new
+        rich.style(NSRange(location: 500, length: 1000), tree: tree, theme: theme)
+        #expect(rich.styledCharacters - start == 1500) // only the 500 that scrolled in
+
+        // Moving the caret restyles the old and new caret lines only.
+        let target = (text as NSString).range(of: "Line **3**")
+        engine.textView.setSelectedRange(NSRange(location: target.location, length: 0))
+        let before = rich.styledCharacters
+        rich.style(NSRange(location: 0, length: 1500), tree: tree, theme: theme)
+        let caretLine = (text as NSString).lineRange(for: target)
+        let firstLine = (text as NSString).lineRange(for: NSRange(location: 0, length: 0))
+        #expect(rich.styledCharacters - before == caretLine.length + firstLine.length)
+        let stars = (text as NSString).range(of: "**3**").location
+        #expect(engine.textView.textStorage?.attribute(.markdownHidden, at: stars, effectiveRange: nil) == nil)
+        let otherStars = (text as NSString).range(of: "**4**").location
+        #expect(engine.textView.textStorage?.attribute(.markdownHidden, at: otherStars, effectiveRange: nil) != nil)
+    }
+}

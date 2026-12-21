@@ -10,13 +10,14 @@ final class RichModeController {
     let images = ImageCache()
     /// Bumped on every character edit, so restyling can tell nothing changed.
     private(set) var textVersion = 0
-    private struct StyledPass: Equatable {
-        let range: NSRange
-        let version: Int
-        let revealed: NSRange
-    }
-
-    private var lastStyled: StyledPass?
+    /// What is already styled for the current text and caret line. Scrolling
+    /// styles only lines not styled yet: restyling edits the text storage,
+    /// which makes the layout manager lay the visible text out again.
+    private var styled = IndexSet()
+    private var styledVersion = -1
+    private var styledRevealed = NSRange(location: NSNotFound, length: 0)
+    /// Characters styled so far, for tests of the incremental styling.
+    private(set) var styledCharacters = 0
 
     init(textView: EditorTextView) {
         self.textView = textView
@@ -26,30 +27,48 @@ final class RichModeController {
         textVersion += 1
     }
 
-    /// Styles `range` unless the same range, text and caret line were
-    /// already styled; restyling identical text would relayout it for nothing
-    /// and keep the app busy when idle.
+    /// Styles the parts of `range` not styled yet for this text and caret
+    /// line; restyling identical text would relayout it for nothing and keep
+    /// the app busy when idle.
     func style(_ range: NSRange, tree: MarkdownSyntaxTree, theme: Theme) {
         guard let storage = textView.textStorage else { return }
         let text = storage.string as NSString
         // A view for looking only has no line being edited: hide markers everywhere.
         let caret = textView.isEditable ? textView.selectedRange() : NSRange(location: NSNotFound, length: 0)
         let revealed = caret.location <= text.length ? text.lineRange(for: caret) : caret
-        if let lastStyled, lastStyled.version == textVersion, lastStyled.revealed == revealed,
-           NSIntersectionRange(lastStyled.range, range) == range
-        {
-            return
+        if styledVersion != textVersion {
+            styled = IndexSet()
+            styledVersion = textVersion
+        } else if styledRevealed != revealed {
+            // Only the old and new caret lines change which markers show.
+            for line in [styledRevealed, revealed] where line.location != NSNotFound {
+                styled.remove(integersIn: line.location ..< min(NSMaxRange(line), text.length))
+            }
         }
-        let captures = tree.captures(.richElements, in: range, text: storage.string)
+        styledRevealed = revealed
+        guard let wanted = Range(range) else { return }
+        let missing = IndexSet(integersIn: wanted).subtracting(styled)
         let width = textView.textContainer?.size.width ?? textView.bounds.width
-        RichStyler.style(storage, range: range, captures: captures, theme: theme, revealed: caret) { [images] source in
-            images.image(for: source).map { images.displaySize(of: $0, fittingWidth: width - 10).height }
+        for gap in missing.rangeView {
+            let part = NSRange(gap)
+            let captures = tree.captures(.richElements, in: part, text: storage.string)
+            RichStyler
+                .style(storage, range: part, captures: captures, theme: theme, revealed: caret) { [images] source in
+                    images.image(for: source).map { images.displaySize(of: $0, fittingWidth: width - 10).height }
+                }
         }
-        lastStyled = StyledPass(range: range, version: textVersion, revealed: revealed)
+        styled.formUnion(missing)
+        styledCharacters += missing.count
+    }
+
+    /// Forgets what is styled (theme change, entering or leaving rich mode).
+    func invalidate() {
+        styled = IndexSet()
+        styledVersion = -1
     }
 
     func enter(theme: Theme) {
-        lastStyled = nil
+        invalidate()
         let all = NSRange(location: 0, length: textView.textStorage?.length ?? 0)
         // Source-mode colours are temporary attributes that would override
         // rich-mode colours.
@@ -58,7 +77,7 @@ final class RichModeController {
     }
 
     func leave(theme: Theme) {
-        lastStyled = nil
+        invalidate()
         guard let storage = textView.textStorage else { return }
         RichStyler.clear(storage, range: NSRange(location: 0, length: storage.length), theme: theme)
         textView.typingAttributes = [.font: theme.editorFont, .foregroundColor: theme.textColor]
