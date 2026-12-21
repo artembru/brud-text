@@ -1,4 +1,5 @@
 import AppKit
+import SwiftTreeSitter
 import ThemeKit
 
 /// `EditorEngine` backed by `NSTextView` on TextKit 1 with non-contiguous
@@ -9,10 +10,14 @@ public final class TextViewEngine: NSObject, EditorEngine {
     private let textView = EditorTextView(usingTextLayoutManager: false)
     private(set) var lineIndex = LineIndex(text: "")
     private lazy var ruler = LineNumberRuler(scrollView: scrollView) { [unowned self] in lineIndex }
+    private var theme: Theme
+    private var highlighter: SyntaxHighlighter?
+    private var highlightScheduled = false
 
     public var onTextChange: (() -> Void)?
 
     public init(theme: Theme) {
+        self.theme = theme
         super.init()
         configureTextView()
         configureScrollView()
@@ -26,6 +31,13 @@ public final class TextViewEngine: NSObject, EditorEngine {
         set { textView.string = newValue }
     }
 
+    public var language: EditorLanguage = .plainText {
+        didSet {
+            guard language != oldValue else { return }
+            resetHighlighter()
+        }
+    }
+
     public var selectedRange: NSRange {
         get { textView.selectedRange() }
         set {
@@ -35,6 +47,9 @@ public final class TextViewEngine: NSObject, EditorEngine {
     }
 
     public func apply(_ theme: Theme) {
+        self.theme = theme
+        highlighter?.apply(theme)
+        scheduleHighlight()
         textView.font = theme.editorFont
         textView.textColor = theme.textColor
         textView.backgroundColor = theme.backgroundColor
@@ -92,13 +107,99 @@ public final class TextViewEngine: NSObject, EditorEngine {
         scrollView.verticalRulerView = ruler
         scrollView.hasVerticalRuler = true
         scrollView.rulersVisible = true
+        scrollView.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(visibleTextChanged),
+            name: NSView.boundsDidChangeNotification,
+            object: scrollView.contentView
+        )
     }
 
-    /// Keeps the line index in step with every edit, including loading.
+    @objc private func visibleTextChanged(_: Notification) {
+        scheduleHighlight()
+    }
+
+    /// Keeps the line index and the syntax tree in step with every edit,
+    /// including loading.
     private func textStorageDidEdit(range: NSRange, changeInLength: Int) {
+        // Start and old-end points come from the index before it moves.
+        let start = position(at: range.location)
+        let oldEnd = position(at: range.upperBound - changeInLength)
         lineIndex.update(editedRange: range, changeInLength: changeInLength, in: textView.string as NSString)
         ruler.updateThickness()
         ruler.needsDisplay = true
+
+        guard highlighter != nil else { return }
+        if (textView.string as NSString).length > EditorLayout.highlightingLimit {
+            resetHighlighter()
+            return
+        }
+        let edit = TextEdit(start: start, oldEnd: oldEnd, newEnd: position(at: range.upperBound))
+        highlighter?.didEdit(edit, text: textView.string)
+        scheduleHighlight()
+    }
+
+    private func position(at offset: Int) -> TextEdit.Position {
+        let row = lineIndex.line(containing: offset)
+        let column = offset - lineIndex.lineStarts[row]
+        return TextEdit.Position(offset: offset, point: Point(row: row, column: column * 2))
+    }
+
+    /// Builds a highlighter for the current language and text, or removes
+    /// highlighting for plain text and very large files.
+    private func resetHighlighter() {
+        let wholeText = NSRange(location: 0, length: (textView.string as NSString).length)
+        textView.layoutManager?.removeTemporaryAttribute(.foregroundColor, forCharacterRange: wholeText)
+        highlighter = nil
+        guard language != .plainText, wholeText.length <= EditorLayout.highlightingLimit,
+              let layoutManager = textView.layoutManager
+        else { return }
+        do {
+            let highlighter = try SyntaxHighlighter(language: language, layoutManager: layoutManager, theme: theme)
+            highlighter.load(textView.string)
+            self.highlighter = highlighter
+            scheduleHighlight()
+        } catch {
+            // The editor stays fully usable without colours.
+            NSLog("Brud Text: highlighting unavailable for %@: %@", "\(language)", "\(error)")
+        }
+    }
+
+    /// Highlights the visible text once the current edit or scroll is done;
+    /// layout must not be queried while the text storage is mid-edit.
+    private func scheduleHighlight() {
+        guard highlighter != nil, !highlightScheduled else { return }
+        highlightScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            highlightScheduled = false
+            highlightVisibleText()
+        }
+    }
+
+    var isHighlighting: Bool { highlighter != nil }
+
+    /// Tests run without a visible window, so they can style everything.
+    func highlightVisibleTextForTesting(wholeDocument: Bool) {
+        let all = NSRange(location: 0, length: (textView.string as NSString).length)
+        if wholeDocument { highlighter?.highlight(all, in: textView.string) } else { highlightVisibleText() }
+    }
+
+    func styledCapturesForTesting() -> [String] {
+        let all = NSRange(location: 0, length: (textView.string as NSString).length)
+        return (highlighter?.styledCaptures(in: all, text: textView.string) ?? [])
+            .map { "\($0.range.location)+\($0.range.length):\($0.style)" }
+            .sorted()
+    }
+
+    func highlightVisibleText() {
+        guard let highlighter, let layoutManager = textView.layoutManager,
+              let textContainer = textView.textContainer
+        else { return }
+        let glyphs = layoutManager.glyphRange(forBoundingRect: textView.visibleRect, in: textContainer)
+        let characters = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+        highlighter.highlight(characters, in: textView.string)
     }
 }
 

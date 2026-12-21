@@ -13,6 +13,8 @@ public protocol EditorEngine: AnyObject {
     var selectedRange: NSRange { get set }
     /// Called after every edit the user makes.
     var onTextChange: (() -> Void)? { get set }
+    /// The language to highlight. Plain text has no highlighting.
+    var language: EditorLanguage { get set }
 
     func apply(_ theme: Theme)
     /// Makes the editor the window's first responder.

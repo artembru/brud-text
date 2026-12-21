@@ -27,6 +27,9 @@ All notable changes are recorded here, in the format of
   system appearance.
 - `scripts/benchmark.sh` and a CI job that check opening, jumping, scrolling
   and typing in the large fixtures against the performance budgets.
+- Markdown highlighting with tree-sitter: markers, URLs and list numbers
+  recede and code is set in a softer ink, in light and dark. New notes and
+  Markdown files are highlighted; other files stay plain.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

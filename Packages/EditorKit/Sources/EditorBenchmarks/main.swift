@@ -50,13 +50,14 @@ let results: [Result] = MainActor.assumeIsolated {
 
     let tenThousandLines = EditorBench()
     _ = tenThousandLines.open(loadFixture("large-10k-lines.md", in: fixtures))
+    tenThousandLines.highlightAsMarkdown()
     results.append(Result(
-        name: "Page down in 10,000-line file, p95",
+        name: "Page down, highlighted 10k lines, p95",
         milliseconds: percentile95(tenThousandLines.pageDown(pages: 200)),
         budget: Budget.frame
     ))
     results.append(Result(
-        name: "Keystroke in 10,000-line file, p95",
+        name: "Keystroke, highlighted 10k lines, p95",
         milliseconds: percentile95(tenThousandLines.type(keystrokes: 100)),
         budget: Budget.frame
     ))

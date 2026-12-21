@@ -30,6 +30,7 @@ targets:
       - App/Resources
     dependencies:
       - package: EditorKit
+      - package: MarkdownKit
       - package: ThemeKit
       - package: WorkspaceKit
     info:

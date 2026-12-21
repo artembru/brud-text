@@ -19,6 +19,7 @@ public protocol EditorEngine: AnyObject {
     var text: String { get set }
     var selectedRange: NSRange { get set }
     var onTextChange: (() -> Void)? { get set }
+    var language: EditorLanguage { get set }
 
     func apply(_ theme: Theme)
     func focus()
@@ -31,6 +32,7 @@ public protocol EditorEngine: AnyObject {
 | `text` | The full raw text. Setting it replaces the text without an undo step (used when loading). |
 | `selectedRange` | The selection as a UTF-16 range into `text`. Setting it scrolls the range into view. |
 | `onTextChange` | Called after every edit the user makes. |
+| `language` | `EditorLanguage.plainText` or `.markdown`. Markdown is highlighted with tree-sitter (decision 0005); files over 5,000,000 UTF-16 units are not. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |
 | `focus()` | Makes the editor its window's first responder. |
 
@@ -63,7 +65,6 @@ drawing the gutter never counts lines from the top of the file.
 
 | Capability | Task |
 | --- | --- |
-| Language for highlighting | C3 |
 | Find and replace commands beyond the system find bar | C5 |
 | Mode: `source` and `rich` (Markdown only) | D8 |
 | Save and restore cursor and scroll state | E3 |

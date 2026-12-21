@@ -12,6 +12,10 @@ Answered by [0004](0004-textkit-1.md): TextKit 1 with non-contiguous layout.
 
 ## Markdown parser for rich mode
 
+Partly answered by [0005](0005-tree-sitter-highlighting.md): tree-sitter-markdown
+is in use for highlighting. Still open for rich mode: the conformance check
+against swift-markdown and the marker-coverage check (roadmap D1).
+
 Compare the tree-sitter Markdown grammar (incremental, shared with
 highlighting; confirm its license) with swift-markdown (Apache 2.0, built on
 cmark-gfm). Criteria: source ranges for every marker, incremental updates,

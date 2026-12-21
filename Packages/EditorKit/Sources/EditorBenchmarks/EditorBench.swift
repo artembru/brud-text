@@ -64,9 +64,16 @@ final class EditorBench {
         }
     }
 
+    func highlightAsMarkdown() {
+        engine.language = .markdown
+    }
+
+    /// Includes the deferred highlighting pass, which runs on the next turn of
+    /// the main run loop after an edit or scroll.
     private func measure(_ work: () -> Void) -> Double {
         let start = CACurrentMediaTime()
         work()
+        RunLoop.main.run(mode: .default, before: Date())
         return (CACurrentMediaTime() - start) * 1000
     }
 }

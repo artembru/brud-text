@@ -1,5 +1,6 @@
 import AppKit
 import EditorKit
+import MarkdownKit
 import ThemeKit
 import WorkspaceKit
 
@@ -20,7 +21,19 @@ final class TextDocument: NSDocument {
         let engine = TextViewEngine(theme: .standard())
         engine.text = loadedText
         self.engine = engine
+        updateLanguage()
         addWindowController(EditorWindowController(engine: engine))
+    }
+
+    override var fileURL: URL? {
+        didSet { updateLanguage() }
+    }
+
+    /// Markdown files and new notes are highlighted as Markdown; anything
+    /// else saved under another extension is plain text.
+    private func updateLanguage() {
+        let isMarkdown = fileURL.map { MarkdownFile.isMarkdown(fileExtension: $0.pathExtension) } ?? true
+        engine?.language = isMarkdown ? .markdown : .plainText
     }
 
     override func data(ofType _: String) throws -> Data {

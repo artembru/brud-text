@@ -11,6 +11,10 @@ public struct Theme {
     public var lineNumberColor: NSColor
     public var currentLineNumberColor: NSColor
     public var currentLineBackground: NSColor
+    /// Markdown markers, delimiters and URLs in source mode.
+    public var syntaxMarkerColor: NSColor
+    /// Code spans and code blocks in source mode.
+    public var syntaxCodeColor: NSColor
 
     public init(
         editorFont: NSFont,
@@ -20,7 +24,9 @@ public struct Theme {
         selectionColor: NSColor,
         lineNumberColor: NSColor,
         currentLineNumberColor: NSColor,
-        currentLineBackground: NSColor
+        currentLineBackground: NSColor,
+        syntaxMarkerColor: NSColor,
+        syntaxCodeColor: NSColor
     ) {
         self.editorFont = editorFont
         self.textColor = textColor
@@ -30,6 +36,8 @@ public struct Theme {
         self.lineNumberColor = lineNumberColor
         self.currentLineNumberColor = currentLineNumberColor
         self.currentLineBackground = currentLineBackground
+        self.syntaxMarkerColor = syntaxMarkerColor
+        self.syntaxCodeColor = syntaxCodeColor
     }
 
     /// The brand theme: system monospaced font and the brand colour tokens.
@@ -43,7 +51,9 @@ public struct Theme {
             selectionColor: ColorToken.selection.color,
             lineNumberColor: ColorToken.ink3.color,
             currentLineNumberColor: ColorToken.ink.color,
-            currentLineBackground: ColorToken.ink.color.withAlphaComponent(ThemeDefaults.currentLineAlpha)
+            currentLineBackground: ColorToken.ink.color.withAlphaComponent(ThemeDefaults.currentLineAlpha),
+            syntaxMarkerColor: ColorToken.ink3.color,
+            syntaxCodeColor: ColorToken.ink2.color
         )
     }
 }
