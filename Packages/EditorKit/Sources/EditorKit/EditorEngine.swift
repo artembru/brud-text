@@ -22,6 +22,11 @@ public protocol EditorEngine: AnyObject {
     /// The folder of the open file; rich mode resolves relative image paths
     /// against it. nil for a document never saved.
     var documentFolder: URL? { get set }
+    /// Line numbers in source mode (rich mode never shows them).
+    var showsLineNumbers: Bool { get set }
+    var wrapsLines: Bool { get set }
+    /// What Shift Right inserts: a tab or a number of spaces.
+    var indentUnit: String { get set }
     /// The line break Return inserts: "\n", "\r\n" or "\r".
     var lineEnding: String { get set }
 

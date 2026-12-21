@@ -66,6 +66,24 @@ public final class TextViewEngine: NSObject, EditorEngine {
         set { richMode.images.documentFolder = newValue }
     }
 
+    public var showsLineNumbers: Bool {
+        get { mode == .rich ? rulersVisibleInSource : scrollView.rulersVisible }
+        set {
+            rulersVisibleInSource = newValue
+            if mode == .source { scrollView.rulersVisible = newValue }
+        }
+    }
+
+    public var wrapsLines: Bool {
+        get { textView.wrapsLines }
+        set { textView.wrapsLines = newValue }
+    }
+
+    public var indentUnit: String {
+        get { textView.indentUnit }
+        set { textView.indentUnit = newValue }
+    }
+
     public var lineEnding: String {
         get { textView.lineEnding }
         set { textView.lineEnding = newValue }

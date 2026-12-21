@@ -90,6 +90,11 @@ All notable changes are recorded here, in the format of
   selection, ⌃⌘G selects every occurrence, ⇧⌘L puts a cursor at the end of
   each selected line. Typing, Delete, Return, Tab and the arrow keys act at
   every cursor as one undo step; Escape returns to one cursor.
+- Settings window (Brud Text ▸ Settings…, ⌘,): source and rich-mode font
+  sizes, line numbers, wrapping, tabs or spaces, opening Markdown in rich
+  mode, light or dark appearance, and buttons to make Brud Text the default
+  for Markdown and to open the Finder preview settings. Changes apply at
+  once to every open document.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

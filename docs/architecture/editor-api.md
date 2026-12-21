@@ -21,6 +21,9 @@ public protocol EditorEngine: AnyObject {
     var onTextChange: (() -> Void)? { get set }
     var language: EditorLanguage { get set }
     var documentFolder: URL? { get set }
+    var showsLineNumbers: Bool { get set }
+    var wrapsLines: Bool { get set }
+    var indentUnit: String { get set }
     var lineEnding: String { get set }
     var mode: EditorMode { get set }
     var isRichModeAvailable: Bool { get }
@@ -39,6 +42,9 @@ public protocol EditorEngine: AnyObject {
 | `mode` | `EditorMode.source` or `.rich`. Rich is available only for highlighted Markdown; setting it otherwise keeps source. Switching keeps the caret and the first visible line and never changes the text. |
 | `isRichModeAvailable` | True for Markdown under the highlighting size limit. |
 | `documentFolder` | The open file's folder; rich mode resolves relative image paths against it. |
+| `showsLineNumbers` | Line numbers in source mode; kept while rich mode hides them. |
+| `wrapsLines` | Soft wrap on or off. |
+| `indentUnit` | What Shift Right inserts: a tab or spaces. |
 | `lineEnding` | The break Return inserts (`"\n"`, `"\r\n"` or `"\r"`), set from the file so new lines match it. |
 | `language` | `EditorLanguage.plainText` or `.markdown`. Markdown is highlighted with tree-sitter (decision 0005); files over 5,000,000 UTF-16 units are not. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |

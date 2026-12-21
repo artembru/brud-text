@@ -57,11 +57,15 @@ public struct Theme {
         return .systemFont(ofSize: richBodyFont.pointSize * scale, weight: level <= 2 ? .bold : .semibold)
     }
 
-    /// The brand theme: system monospaced font and the brand colour tokens.
+    /// The brand theme: system monospaced font and the brand colour tokens,
+    /// at the given sizes (Settings changes them).
     @MainActor
-    public static func standard() -> Theme {
+    public static func standard(
+        editorFontSize: CGFloat = ThemeDefaults.editorFontSize,
+        richFontSize: CGFloat = ThemeDefaults.richBodyFontSize
+    ) -> Theme {
         Theme(
-            editorFont: .monospacedSystemFont(ofSize: ThemeDefaults.editorFontSize, weight: .regular),
+            editorFont: .monospacedSystemFont(ofSize: editorFontSize, weight: .regular),
             textColor: ColorToken.ink.color,
             backgroundColor: ColorToken.background.color,
             insertionPointColor: ColorToken.ink.color,
@@ -71,8 +75,8 @@ public struct Theme {
             currentLineBackground: ColorToken.ink.color.withAlphaComponent(ThemeDefaults.currentLineAlpha),
             syntaxMarkerColor: ColorToken.ink3.color,
             syntaxCodeColor: ColorToken.ink2.color,
-            richBodyFont: .systemFont(ofSize: ThemeDefaults.richBodyFontSize),
-            richCodeFont: .monospacedSystemFont(ofSize: ThemeDefaults.richBodyFontSize * 0.88, weight: .regular),
+            richBodyFont: .systemFont(ofSize: richFontSize),
+            richCodeFont: .monospacedSystemFont(ofSize: richFontSize * 0.88, weight: .regular),
             richCodeBackground: ColorToken.selection.color
         )
     }

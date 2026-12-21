@@ -22,17 +22,29 @@ final class TextDocument: NSDocument {
     }
 
     override func makeWindowControllers() {
-        let engine = TextViewEngine(theme: .standard())
+        let settings = SettingsController.shared
+        let engine = TextViewEngine(theme: settings.theme)
         engine.text = loaded.text
         engine.lineEnding = loaded.lineEnding.characters
         self.engine = engine
         updateLanguage()
+        apply(settings.settings, theme: settings.theme)
+        if settings.settings.markdownOpensInRichMode { engine.mode = .rich }
         if let unsaved = pendingUnsavedText {
             engine.text = unsaved
             pendingUnsavedText = nil
             updateChangeCount(.changeDone)
         }
         addWindowController(EditorWindowController(engine: engine))
+    }
+
+    /// Applies the Settings window's choices to this document's editor.
+    func apply(_ settings: AppSettings, theme: Theme) {
+        guard let engine else { return }
+        engine.apply(theme)
+        engine.showsLineNumbers = settings.showsLineNumbers
+        engine.wrapsLines = settings.wrapsLines
+        engine.indentUnit = settings.indentUnit
     }
 
     var currentText: String {

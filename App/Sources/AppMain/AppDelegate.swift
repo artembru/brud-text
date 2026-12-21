@@ -28,11 +28,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_: Notification) {
+        SettingsController.shared.apply()
         _ = restoreSessionOnce()
     }
 
     func applicationShouldOpenUntitledFile(_: NSApplication) -> Bool {
         !restoreSessionOnce()
+    }
+
+    @objc func showSettings(_: Any?) {
+        SettingsController.shared.showWindow()
     }
 
     @objc func openFolder(_: Any?) {

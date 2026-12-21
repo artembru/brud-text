@@ -79,3 +79,32 @@ struct TextViewEngineTests {
         #expect(!scrollView.rulersVisible)
     }
 }
+
+@MainActor
+struct EngineSettingsTests {
+    @Test func settingsPropertiesReachTheView() throws {
+        let engine = TextViewEngine(theme: .standard(editorFontSize: 16))
+        let scrollView = try #require(engine.view as? NSScrollView)
+        engine.showsLineNumbers = false
+        #expect(!scrollView.rulersVisible)
+        engine.wrapsLines = false
+        let textView = try #require(scrollView.documentView as? NSTextView)
+        #expect(textView.textContainer?.widthTracksTextView == false)
+        engine.indentUnit = "  "
+        engine.text = "a"
+        textView.setSelectedRange(NSRange(location: 0, length: 0))
+        (textView as? EditorTextView)?.shiftRight(nil)
+        #expect(engine.text == "  a")
+        #expect(textView.font?.pointSize == 16)
+    }
+
+    @Test func lineNumberChoiceSurvivesRichMode() {
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = "# A\n"
+        engine.language = .markdown
+        engine.showsLineNumbers = false
+        engine.mode = .rich
+        engine.mode = .source
+        #expect(!engine.showsLineNumbers)
+    }
+}
