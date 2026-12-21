@@ -28,13 +28,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return restored
     }
 
+    func applicationWillFinishLaunching(_: Notification) {
+        SingleInstance.checkAtLaunch()
+    }
+
     func applicationDidFinishLaunching(_: Notification) {
+        if SingleInstance.isHandingOver { return SingleInstance.finishHandOver() }
         SettingsController.shared.apply()
         _ = restoreSessionOnce()
     }
 
     func applicationShouldOpenUntitledFile(_: NSApplication) -> Bool {
-        !restoreSessionOnce()
+        !SingleInstance.isHandingOver && !restoreSessionOnce()
     }
 
     /// Menu commands that flip a setting (see `SettingToggle`).
@@ -56,7 +61,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func showAcknowledgements(_: Any?) {
-        AcknowledgementsWindow.show()
+        guard let url = Bundle.main.url(forResource: "Acknowledgements", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8)
+        else { return NSLog("Brud Text: Acknowledgements.txt is missing from the app") }
+        ReadOnlyTextWindow.show(title: String(localized: "Acknowledgements"), text: text)
+    }
+
+    @objc func showKeyboardShortcuts(_: Any?) {
+        ReadOnlyTextWindow.show(
+            title: String(localized: "Keyboard Shortcuts"),
+            text: HelpCommands.shortcutsText(from: NSApp.mainMenu)
+        )
+    }
+
+    @objc func openRepository(_: Any?) {
+        if let url = HelpCommands.repository { NSWorkspace.shared.open(url) }
+    }
+
+    @objc func reportIssue(_: Any?) {
+        if let url = HelpCommands.issues { NSWorkspace.shared.open(url) }
     }
 
     @objc func showSettings(_: Any?) {

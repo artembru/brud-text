@@ -46,7 +46,7 @@ final class EditorWindowController: NSWindowController {
         super.init(window: window)
         window.delegate = self
         shouldCascadeWindows = true
-        window.center()
+        window.centerOnScreen()
         installTabStrip(in: window)
     }
 

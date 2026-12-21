@@ -215,7 +215,7 @@ final class EditorTextView: RichTextView {
         let point = convert(event.locationInWindow, from: nil)
         var toggled = false
         forEachVisibleTask { rect, isChecked, range in
-            guard !toggled, rect.insetBy(dx: -2, dy: -2).contains(point) else { return }
+            guard !toggled, rect.asHitArea.contains(point) else { return }
             toggled = true
             toggleTask(range: range, isChecked: isChecked)
         }

@@ -6,6 +6,8 @@ import EditorKit
 @MainActor
 enum MainMenu {
     static func make() -> NSMenu {
+        declaredShortcuts = []
+        declaredByItem = [:]
         let menu = NSMenu()
         for submenu in [appMenu(), fileMenu(), editMenu(), formatMenu(), viewMenu(), windowMenu(), helpMenu()] {
             let item = NSMenuItem()
@@ -22,7 +24,6 @@ enum MainMenu {
             String(localized: "About \(appName)"),
             #selector(NSApplication.orderFrontStandardAboutPanel(_:))
         ))
-        menu.addItem(item(String(localized: "Acknowledgements"), #selector(AppDelegate.showAcknowledgements(_:))))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Settings…"), #selector(AppDelegate.showSettings(_:)), ","))
         menu.addItem(item(
@@ -219,8 +220,9 @@ enum MainMenu {
     }
 
     /// An empty Help menu still gets the system menu search field.
+    /// The Help menu also gets the system menu search field.
     private static func helpMenu() -> NSMenu {
-        let menu = NSMenu(title: String(localized: "Help"))
+        let menu = HelpCommands.menu()
         NSApp.helpMenu = menu
         return menu
     }
@@ -233,6 +235,27 @@ enum MainMenu {
     ) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
         item.keyEquivalentModifierMask = modifiers
+        if !key.isEmpty {
+            let shortcut = DeclaredShortcut(title: title, key: key, modifiers: modifiers)
+            declaredShortcuts.append(shortcut)
+            declaredByItem[ObjectIdentifier(item)] = shortcut
+        }
         return item
+    }
+
+    /// Every shortcut as written here. macOS may remap keys for the keyboard
+    /// layout in use, so tests check these for clashes, not the menu items.
+    struct DeclaredShortcut {
+        let title: String
+        let key: String
+        let modifiers: NSEvent.ModifierFlags
+    }
+
+    private(set) static var declaredShortcuts: [DeclaredShortcut] = []
+    private static var declaredByItem: [ObjectIdentifier: DeclaredShortcut] = [:]
+
+    /// The shortcut an item was given here, before any layout remapping.
+    static func declaredShortcut(of item: NSMenuItem) -> DeclaredShortcut? {
+        declaredByItem[ObjectIdentifier(item)]
     }
 }

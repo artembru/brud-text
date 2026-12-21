@@ -125,6 +125,13 @@ final class TextDocument: NSDocument {
         }
         engine.text = unsavedText
         updateChangeCount(.changeDone)
+        textReplaced()
+    }
+
+    /// The text was replaced in code (session, reload, conversions), which
+    /// the editor doesn't report as typing: recount for the status bar.
+    func textReplaced() {
+        statusBar?.recount()
     }
 
     func restoreSelection(location: Int, length: Int) {
@@ -161,6 +168,7 @@ final class TextDocument: NSDocument {
             try revert(toContentsOf: fileURL, ofType: fileType)
             // Keep the caret where it was rather than jumping to the top.
             if let selection { restoreSelection(location: selection.location, length: selection.length) }
+            textReplaced()
         } catch {
             presentError(error)
         }

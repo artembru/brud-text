@@ -7,6 +7,8 @@ import WorkspaceKit
 final class SidebarViewController: NSViewController {
     private let workspace: Workspace
     private let outlineView = NSOutlineView()
+    /// Shown instead of a blank list when the open folder has nothing in it.
+    private let emptyLabel = NSTextField(labelWithString: String(localized: "This folder is empty."))
     /// For the file actions extension.
     var outline: NSOutlineView { outlineView }
     var workspaceRoot: URL? { workspace.root?.url }
@@ -46,6 +48,14 @@ final class SidebarViewController: NSViewController {
         scrollView.autohidesScrollers = true
         scrollView.drawsBackground = true
         scrollView.backgroundColor = ColorToken.background.color
+        emptyLabel.textColor = ColorToken.ink3.color
+        emptyLabel.alignment = .center
+        emptyLabel.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(emptyLabel)
+        NSLayoutConstraint.activate([
+            emptyLabel.centerXAnchor.constraint(equalTo: scrollView.centerXAnchor),
+            emptyLabel.topAnchor.constraint(equalTo: scrollView.topAnchor, constant: SidebarLayout.emptyTop),
+        ])
         view = scrollView
         workspace.addObserver(self) { [weak self] change in self?.apply(change) }
         apply(.folder)
@@ -70,6 +80,7 @@ final class SidebarViewController: NSViewController {
         case .sidebarWidth:
             break // the window controller sizes the split view
         }
+        emptyLabel.isHidden = workspace.root == nil || !children(of: nil).isEmpty
     }
 
     /// Shows a change made here at once, without waiting for the file watcher.
@@ -185,4 +196,5 @@ private enum SidebarLayout {
     static let column = NSUserInterfaceItemIdentifier("name")
     static let cell = NSUserInterfaceItemIdentifier("fileCell")
     static let iconSize: CGFloat = 16
+    static let emptyTop: CGFloat = 24
 }

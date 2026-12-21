@@ -70,14 +70,14 @@ Gate: a notarized v0.1.0 DMG is published and installs on a fresh Mac without wa
 
 Design checklist for the gate (from the gap analysis):
 
-- [ ] Nothing animates on a keyboard-triggered or high-frequency action.
+- [x] Nothing animates on a keyboard-triggered or high-frequency action. The only animation is the sidebar opening with a folder, and it is skipped under Reduce Motion.
 - [ ] Reduce Motion, Increase Contrast and Reduce Transparency each tested.
-- [ ] Every clickable glyph has a hit area of at least 24 by 24 points.
+- [x] Every clickable glyph has a hit area of at least 24 by 24 points. Checkboxes now get 24 points; tab, mode and drag-handle targets were already 24 or more.
 - [ ] Every state in the list above has been seen on screen.
 - [ ] All layout values come from the spacing scale; all colours and fonts from `ThemeKit`.
 - [ ] Rich mode line length is 45 to 75 characters at the default window size.
 - [ ] Every button and error message reviewed against the wording rule.
-- [ ] Every mouse-only action has a menu command.
+- [x] Every mouse-only action has a menu command. Checkbox, drag handle, tabs, mode toggle and sidebar actions all have one.
 - [ ] Full keyboard access and VoiceOver pass through the main flows.
 
 - [x] F3. Settings window
@@ -93,19 +93,19 @@ Design checklist for the gate (from the gap analysis):
 - [x] P6. Word, character and line count, with selection count
 - [x] P7. A quiet status line: counts, line and column, language, encoding, line endings; can be hidden
 - [x] P8. Sidebar file operations: new file, new folder, rename, move to Trash, reveal in Finder, copy path
-- [ ] P9. Open Recent menu and reopening the last session (Open Recent and session restore exist)
+- [x] P9. Open Recent menu and reopening the last session (Open Recent and session restore exist) (checked: Open Recent and session restore work)
 - [x] P10. Markdown formatting commands: bold, italic, link, inline code, toggle checkbox, heading level up and down (heading levels as Heading 1 to 6 and Body Text, ⌥⌘1 to ⌥⌘6 and ⌥⌘0)
 - [x] P11. Line commands: comment toggle, duplicate line, move line up and down, indent and outdent selection, go to line
 - [x] P12. Auto-indent on Return and auto-close of brackets and quotes, each with a toggle (auto-indent exists; auto-close and toggles to add)
 - [x] P13. Language, encoding and line-ending choice per document, and Reopen with Encoding
 - [x] P14. Acknowledgements window listing third-party licenses, and an About panel with version and build
 - [ ] P15. Update settings: check automatically toggle, Check for Updates command
-- [ ] P16. Help menu: keyboard shortcuts list, link to the README, Report an Issue
+- [x] P16. Help menu: keyboard shortcuts list, link to the README, Report an Issue (Keyboard Shortcuts is generated from the menus; GitHub page; Report an Issue; Acknowledgements moved here)
 - [x] P17. Print (File ▸ Print, ⇧⌘P; ⌘P stays Quick Open) and Export As PDF, Word, RTF and HTML
 - [x] P18. Show invisible characters toggle
 - [x] P19. Share one copy of the grammars between the app and the Finder preview (a shared framework); the preview's own copy takes the download from 8 MB to 14 MB of the 15 MB budget (done: `BrudCore.framework`, app 22 MB to 12 MB per architecture)
 - [x] P20. ~~Finder preview of SQL files~~: SQL highlighting was dropped (decision 0007, 2026-12-21), so macOS's own preview stays
-- [ ] P21. One running copy at a time: a second copy (another build with the same bundle id) shares the session folder, so whichever saves last overwrites the other's tabs. Detect it at launch and hand over to the running copy
+- [x] P21. One running copy at a time: a second copy (another build with the same bundle id) shares the session folder, so whichever saves last overwrites the other's tabs. Detect it at launch and hand over to the running copy (a second copy hands its files to the running one and quits without touching the session)
 
 - [ ] G1. Signing, notarization and DMG in `scripts/release.sh` (build the DMG with LZMA, `hdiutil -format ULMO`: 12.8 MB to 10.2 MB in the audit)
 - [ ] G2. `release.yml` on version tags

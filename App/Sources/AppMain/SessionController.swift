@@ -27,7 +27,8 @@ final class SessionController {
     }
 
     func saveNow() {
-        guard !isTerminating else { return }
+        // A copy handing over to the running one never writes the shared session.
+        guard !isTerminating, !SingleInstance.isHandingOver else { return }
         // An empty new note nobody typed in is not worth bringing back.
         let documents = documentsInTabOrder().filter { $0.fileURL != nil || $0.isDocumentEdited }
         let session = Session(
@@ -58,6 +59,7 @@ final class SessionController {
 
     /// Reopens the saved session. Returns false when there was nothing to restore.
     func restore() -> Bool {
+        guard !SingleInstance.isHandingOver else { return false }
         let session: Session?
         do {
             session = try store.load()
@@ -70,7 +72,14 @@ final class SessionController {
         }
         var restoredAny = false
         for saved in session?.documents ?? [] {
-            if let open = alreadyOpen(saved) {
+            if let path = saved.filePath,
+               (NSDocumentController.shared as? DocumentController)?.opening
+                   .contains(DocumentController.key(URL(fileURLWithPath: path))) == true
+            {
+                // Still opening: that document takes this tab when it is read.
+                tabsAwaitingOpen[DocumentController.key(URL(fileURLWithPath: path))] = saved
+                restoredAny = true
+            } else if let open = alreadyOpen(saved) {
                 let unsavedText = saved.hasUnsavedText ? store.unsavedText(for: saved.id) : nil
                 open.adoptSessionTab(sessionID: saved.id, unsavedText: unsavedText)
                 restoredAny = true
@@ -85,14 +94,23 @@ final class SessionController {
         return restoredAny
     }
 
+    /// Saved tabs whose file was still opening during restore.
+    private var tabsAwaitingOpen: [URL: SessionDocument] = [:]
+
+    /// A file the launch opened has been read: it takes its saved tab.
+    func finishedOpening(_ document: TextDocument) {
+        guard let url = document.fileURL, let saved = tabsAwaitingOpen.removeValue(forKey: DocumentController.key(url))
+        else { return }
+        let unsavedText = saved.hasUnsavedText ? store.unsavedText(for: saved.id) : nil
+        document.adoptSessionTab(sessionID: saved.id, unsavedText: unsavedText)
+    }
+
     /// The document this launch already opened for the saved tab's file, if
     /// any: restoring it again would give two editable copies of one file.
     private func alreadyOpen(_ saved: SessionDocument) -> TextDocument? {
         guard let path = saved.filePath else { return nil }
-        let savedURL = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
-        return NSDocumentController.shared.documents.lazy.compactMap { $0 as? TextDocument }.first { document in
-            document.fileURL?.standardizedFileURL.resolvingSymlinksInPath() == savedURL
-        }
+        return (NSDocumentController.shared as? DocumentController)?.existingDocument(for: URL(fileURLWithPath: path))
+            as? TextDocument
     }
 
     /// The saved file with any unsaved text on top; a missing file with

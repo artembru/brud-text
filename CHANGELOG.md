@@ -132,6 +132,11 @@ All notable changes are recorded here, in the format of
   Encoding, per document.
 - File ▸ Print (⇧⌘P) prints the same pages as the PDF export.
 - View ▸ Show Invisible Characters (⇧⌘I) and File ▸ Save Automatically.
+- Help menu: Keyboard Shortcuts (generated from the menus), the GitHub page,
+  Report an Issue and Acknowledgements.
+- Only one copy runs at a time: a second copy hands its files to the running
+  one and quits, so two copies can't overwrite each other's saved tabs.
+- The sidebar says when a folder is empty.
 - Settings: source and rich mode font families, rich mode line height and
   page width, in a window with General, Editor, Fonts and Typing tabs.
 - File ▸ Export As: PDF, Word (.docx), Word 97 (.doc), Rich Text (.rtf) and
@@ -142,6 +147,11 @@ All notable changes are recorded here, in the format of
   count, and `scripts/version.sh` bumps, records and tags a version.
 
 ### Fixed
+
+- Opening a file from Finder while the app was closed, when that file was
+  also in the saved session, gave two tabs; the launch now reuses the
+  session's tab and its unsaved text.
+- Rich mode checkboxes have a 24-point click area.
 
 - Typing now marks a document as edited, so closing it asks to save instead
   of dropping unsaved text. The window hands the text view the document's

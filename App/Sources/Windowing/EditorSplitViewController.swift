@@ -51,7 +51,13 @@ final class EditorSplitViewController: NSSplitViewController {
     private func apply(_ change: WorkspaceChange) {
         switch change {
         case .folder:
-            sidebarItem.animator().isCollapsed = workspace.root == nil
+            // No slide when the person asked the system for less motion.
+            let collapsed = workspace.root == nil
+            if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                sidebarItem.isCollapsed = collapsed
+            } else {
+                sidebarItem.animator().isCollapsed = collapsed
+            }
             applyWidth()
         case .sidebarWidth:
             applyWidth()

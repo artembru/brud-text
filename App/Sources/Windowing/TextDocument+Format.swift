@@ -26,7 +26,7 @@ extension TextDocument {
         let length = (editor.text as NSString).length
         editor.selectedRange = NSRange(location: min(selection.location, length), length: 0)
         updateChangeCount(.changeDone)
-        updateLanguage() // refreshes the status bar
+        textReplaced()
     }
 
     /// The next save writes this encoding; refused if the text can't be written in it.
@@ -68,7 +68,7 @@ extension TextDocument {
             editor.text = decoded.text
             editor.lineEnding = decoded.lineEnding.characters
             updateChangeCount(.changeCleared)
-            updateLanguage()
+            textReplaced()
         } catch {
             presentError(DocumentError.notReadableAs(encodingName: encoding.displayName))
         }
