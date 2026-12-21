@@ -148,6 +148,9 @@ All notable changes are recorded here, in the format of
 
 ### Fixed
 
+- The slash menu comes back when Backspace makes the typed name match again
+  (it used to close for good after one wrong letter).
+
 - Closing asks to save only when something would be lost: a new note
   emptied again, or a file edited back to exactly what's on disk, closes
   without a prompt.
@@ -162,6 +165,10 @@ All notable changes are recorded here, in the format of
   undo manager; app tests cover save, edit, undo, revert and unreadable files.
 
 ### Changed
+
+- Rich mode is now called Live Preview (View ▸ Live Preview, ⇧⌘M), and the
+  two title-bar icons are one "Live Preview" on/off switch. The code and the
+  architecture docs keep the internal name "rich mode".
 
 - The editor uses TextKit 1 with non-contiguous layout (decision 0004), which
   keeps typing and jumping instant in a 10 MB file.

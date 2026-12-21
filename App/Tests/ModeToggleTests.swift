@@ -30,18 +30,20 @@ struct ModeToggleTests {
         #expect(toggle.isHidden)
     }
 
-    /// A click on each button must reach the button, not the window frame.
-    @Test func theButtonsReceiveClicks() throws {
+    /// A click must reach the control, not the window frame, and flip it.
+    @Test func aClickTurnsLivePreviewOnAndOff() throws {
         let (document, toggle) = try open("click.md")
         let window = try #require(document.windowControllers.first?.window)
         window.setFrame(NSRect(x: 100, y: 100, width: 800, height: 600), display: true)
         toggle.superview?.layoutSubtreeIfNeeded()
+        #expect(toggle.frame.width > 60 && toggle.frame.height >= ModeToggleLayout.target)
         let root = try #require(window.contentView?.superview)
-        let buttons = toggle.subviews.flatMap(\.subviews).compactMap { $0 as? NSButton }
-        #expect(buttons.count == 2)
-        for button in buttons {
-            let center = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
-            #expect(root.hitTest(root.convert(center, from: nil)) === button)
-        }
+        let center = toggle.convert(NSPoint(x: toggle.bounds.maxX - 8, y: toggle.bounds.midY), to: nil)
+        let hit = root.hitTest(root.convert(center, from: nil))
+        #expect(hit === toggle || hit?.isDescendant(of: toggle) == true)
+        #expect(!toggle.isOn)
+        #expect(toggle.accessibilityPerformPress())
+        #expect(document.editorModeForTesting == .rich)
+        #expect(toggle.isOn)
     }
 }

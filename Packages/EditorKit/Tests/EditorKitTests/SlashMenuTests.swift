@@ -63,6 +63,17 @@ struct SlashMenuTests {
         #expect(test.view.slashMenu?.isOpen == false)
     }
 
+    @Test func aMismatchHidesTheListAndBackspaceBringsItBack() throws {
+        let test = try harness("")
+        for character in ["/", "h", "e", "a", "x"] {
+            test.view.insertText(character, replacementRange: test.view.selectedRange())
+        }
+        #expect(test.view.slashMenu?.isOpen == true) // still following the "/"
+        test.view.deleteBackward(nil)
+        test.view.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+        #expect(test.engine.text.hasPrefix("#"), "Return picks a heading again: \(test.engine.text)")
+    }
+
     @Test func oneUndoRestoresTheTypedQuery() throws {
         let test = try harness("")
         test.undo.groupsByEvent = false

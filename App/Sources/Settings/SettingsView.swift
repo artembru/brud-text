@@ -40,18 +40,18 @@ struct SettingsView: View {
                 monospacedOnly: true
             )
             FontFamilyPicker(
-                title: String(localized: "Rich mode font"),
+                title: String(localized: "Live Preview font"),
                 family: $controller.settings.richFontFamily,
                 monospacedOnly: false
             )
             Stepper(
-                String(localized: "Rich mode line height: \(lineHeight)"),
+                String(localized: "Live Preview line height: \(lineHeight)"),
                 value: $controller.settings.richLineHeight,
                 in: AppSettings.lineHeights,
                 step: 0.1
             )
             Stepper(
-                String(localized: "Rich mode page width: \(controller.settings.pageWidth) characters"),
+                String(localized: "Live Preview page width: \(controller.settings.pageWidth) characters"),
                 value: $controller.settings.pageWidth,
                 in: AppSettings.pageWidths,
                 step: 5
@@ -67,7 +67,7 @@ struct SettingsView: View {
                 in: AppSettings.fontSizes
             )
             Stepper(
-                String(localized: "Rich mode font size: \(Int(controller.settings.richFontSize))"),
+                String(localized: "Live Preview font size: \(Int(controller.settings.richFontSize))"),
                 value: $controller.settings.richFontSize,
                 in: AppSettings.fontSizes
             )
@@ -118,7 +118,7 @@ struct SettingsView: View {
     private var markdownSection: some View {
         Section(String(localized: "Markdown")) {
             Toggle(
-                String(localized: "Open Markdown files in rich mode"),
+                String(localized: "Open Markdown files in Live Preview"),
                 isOn: $controller.settings.markdownOpensInRichMode
             )
             Button(String(localized: "Make Brud Text the Default for Markdown Files")) {

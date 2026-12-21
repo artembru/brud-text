@@ -63,7 +63,6 @@ final class EditorWindowController: NSWindowController {
         NSLayoutConstraint.activate([
             modeToggle.trailingAnchor.constraint(equalTo: titlebar.trailingAnchor, constant: -8),
             modeToggle.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
-            modeToggle.widthAnchor.constraint(equalToConstant: ModeToggleLayout.width),
             // Without a height the view is zero tall: its buttons still draw,
             // but clicks fall through to the window frame.
             modeToggle.heightAnchor.constraint(equalToConstant: ModeToggleLayout.target),

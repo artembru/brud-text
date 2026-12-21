@@ -70,7 +70,8 @@ final class SlashMenu: NSObject {
     /// Handles a key the text view would otherwise act on. Returns true when
     /// the menu used it.
     func handle(_ selector: Selector) -> Bool {
-        guard isOpen else { return false }
+        // While nothing matches, the list is hidden and keys act as usual.
+        guard isOpen, panel.isVisible else { return false }
         switch selector {
         case #selector(NSResponder.moveDown(_:)): moveSelection(by: 1)
         case #selector(NSResponder.moveUp(_:)): moveSelection(by: -1)
@@ -83,6 +84,12 @@ final class SlashMenu: NSObject {
 
     func close() {
         slashLocation = nil
+        hideList()
+    }
+
+    /// Hides the list but keeps following the "/": a Backspace that makes
+    /// the query match again brings the list back.
+    private func hideList() {
         if let parent = panel.parent { parent.removeChildWindow(panel) }
         panel.orderOut(nil)
     }
@@ -108,7 +115,7 @@ final class SlashMenu: NSObject {
         let query = (textView.string as NSString)
             .substring(with: NSRange(location: slashLocation + 1, length: max(0, caret - slashLocation - 1)))
         commands = SlashCommand.matching(query)
-        guard !commands.isEmpty else { return close() }
+        guard !commands.isEmpty else { return hideList() }
         table.reloadData()
         table.selectRowIndexes([0], byExtendingSelection: false)
         show(below: NSRange(location: slashLocation, length: 1))

@@ -8,11 +8,11 @@ A light, native macOS editor for notes, prompts and Markdown.
 
 Brud Text opens instantly, stays out of the way and does one unusual thing:
 every Markdown file can be switched between a **source mode** (raw text with
-syntax colours) and a **rich mode** (headings, lists, checkboxes and images
+syntax colours) and **Live Preview** (headings, lists, checkboxes and images
 drawn in place, still editable). The file on disk is always plain Markdown.
 
 > **Status: early development.** A plain-text editor window opens, edits and
-> saves files. Highlighting, rich mode and the rest follow the
+> saves files. Highlighting, Live Preview and the rest follow the
 > [roadmap](docs/roadmap.md).
 
 ## Principles

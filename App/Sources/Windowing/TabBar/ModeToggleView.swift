@@ -2,38 +2,30 @@ import AppKit
 import EditorKit
 import ThemeKit
 
-/// Rich or source, one click away in the title bar. Shown only for
-/// Markdown; the current mode is in full ink, the other in the light grey.
+/// "Live Preview" with an on/off switch, in the title bar. Shown only for
+/// Markdown; the whole control is one click target, and ⇧⌘M does the same.
+/// Drawn here rather than with the system switch, which takes the accent
+/// colour; the brand is grey only.
 final class ModeToggleView: NSView {
     var onSelect: ((EditorMode) -> Void)?
+    private(set) var isOn = false
 
-    private let richButton = ModeToggleView.button(
-        symbol: "text.alignleft",
-        tip: String(localized: "Rich mode (⇧⌘M)")
-    )
-    private let sourceButton = ModeToggleView.button(
-        symbol: "chevron.left.forwardslash.chevron.right",
-        tip: String(localized: "Source mode (⇧⌘M)")
-    )
+    private let label = NSTextField(labelWithString: String(localized: "Live Preview"))
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        richButton.target = self
-        richButton.action = #selector(selectRich)
-        sourceButton.target = self
-        sourceButton.action = #selector(selectSource)
-        let stack = NSStackView(views: [richButton, sourceButton])
-        stack.spacing = 0
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
+        label.font = .systemFont(ofSize: ModeToggleLayout.fontSize)
+        label.textColor = ColorToken.ink2.color
+        label.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(label)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
-            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            label.leadingAnchor.constraint(equalTo: leadingAnchor),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
+        toolTip = String(localized: "Live Preview (⇧⌘M)")
         setAccessibilityElement(true)
-        setAccessibilityRole(.radioGroup)
-        setAccessibilityLabel(String(localized: "View"))
+        setAccessibilityRole(.checkBox)
+        setAccessibilityLabel(String(localized: "Live Preview"))
     }
 
     @available(*, unavailable)
@@ -43,38 +35,58 @@ final class ModeToggleView: NSView {
 
     override var mouseDownCanMoveWindow: Bool { false }
 
+    /// Label, gap and switch.
+    override var intrinsicContentSize: NSSize {
+        NSSize(
+            width: label.intrinsicContentSize.width + ModeToggleLayout.gap + ModeToggleLayout.switchSize.width,
+            height: ModeToggleLayout.target
+        )
+    }
+
     func update(mode: EditorMode, isAvailable: Bool) {
         isHidden = !isAvailable
-        richButton.contentTintColor = mode == .rich ? ColorToken.ink.color : ColorToken.ink3.color
-        sourceButton.contentTintColor = mode == .source ? ColorToken.ink.color : ColorToken.ink3.color
-        richButton.setAccessibilityValue(mode == .rich)
-        sourceButton.setAccessibilityValue(mode == .source)
+        isOn = mode == .rich
+        setAccessibilityValue(isOn)
+        needsDisplay = true
     }
 
-    @objc private func selectRich() {
-        onSelect?(.rich)
+    override func mouseDown(with _: NSEvent) {
+        onSelect?(isOn ? .source : .rich)
     }
 
-    @objc private func selectSource() {
-        onSelect?(.source)
+    override func accessibilityPerformPress() -> Bool {
+        onSelect?(isOn ? .source : .rich)
+        return true
     }
 
-    /// A borderless glyph button with a 24-point target (design checklist).
-    private static func button(symbol: String, tip: String) -> NSButton {
-        let button = NSButton()
-        button.isBordered = false
-        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: tip)?
-            .withSymbolConfiguration(.init(pointSize: 12, weight: .medium))
-        button.imagePosition = .imageOnly
-        button.toolTip = tip
-        button.translatesAutoresizingMaskIntoConstraints = false
-        button.widthAnchor.constraint(equalToConstant: ModeToggleLayout.target).isActive = true
-        button.heightAnchor.constraint(equalToConstant: ModeToggleLayout.target).isActive = true
-        return button
+    override func draw(_: NSRect) {
+        let size = ModeToggleLayout.switchSize
+        let track = NSRect(
+            x: bounds.maxX - size.width,
+            y: bounds.midY - size.height / 2,
+            width: size.width,
+            height: size.height
+        )
+        (isOn ? ColorToken.ink2.color : ColorToken.selection.color).setFill()
+        NSBezierPath(roundedRect: track, xRadius: size.height / 2, yRadius: size.height / 2).fill()
+        let inset: CGFloat = 2
+        let knobSize = size.height - inset * 2
+        let knob = NSRect(
+            x: isOn ? track.maxX - inset - knobSize : track.minX + inset,
+            y: track.minY + inset,
+            width: knobSize,
+            height: knobSize
+        )
+        // Off: a grey knob, visible on the light track in both appearances.
+        (isOn ? ColorToken.background.color : ColorToken.ink3.color).setFill()
+        NSBezierPath(ovalIn: knob).fill()
     }
 }
 
 enum ModeToggleLayout {
+    /// The control's height: the smallest click target (design checklist).
     static let target: CGFloat = 24
-    static let width = target * 2
+    static let switchSize = NSSize(width: 26, height: 15)
+    static let gap: CGFloat = 6
+    static let fontSize: CGFloat = 12
 }
