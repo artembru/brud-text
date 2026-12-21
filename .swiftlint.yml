@@ -2,6 +2,7 @@ included:
   - App
   - Packages
   - QuickLook
+  - Core
 excluded:
   - Packages/*/.build
   - build

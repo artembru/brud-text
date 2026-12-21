@@ -78,6 +78,11 @@ mode (code blocks highlighted by language), code files with highlighting and
 line numbers. HTML is left to the system's own page preview. Files over
 200,000 characters are cut with a note.
 
+The packages and grammars are linked once, into `Core/`'s
+`BrudCore.framework`, which the app embeds; the preview loads it from the
+app's `Frameworks` folder through its runpath, so it carries no copy of its
+own.
+
 ## Engine boundary
 
 `EditorKit` exposes an `EditorEngine` protocol (see `editor-api.md`). The first

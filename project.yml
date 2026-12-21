@@ -38,10 +38,17 @@ targets:
     dependencies:
       - target: BrudTextQuickLook
         embed: true
+      - target: BrudCore
+        embed: true
+      # Built into BrudCore; linked here too would be a second copy.
       - package: EditorKit
+        link: false
       - package: MarkdownKit
+        link: false
       - package: ThemeKit
+        link: false
       - package: WorkspaceKit
+        link: false
     info:
       path: App/Info.plist
       properties:
@@ -109,9 +116,14 @@ targets:
     sources:
       - QuickLook
     dependencies:
+      - target: BrudCore
+        embed: false
       - package: EditorKit
+        link: false
       - package: ThemeKit
+        link: false
       - package: WorkspaceKit
+        link: false
     info:
       path: QuickLook/Info.plist
       properties:
@@ -146,6 +158,31 @@ targets:
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_ENTITLEMENTS: QuickLook/QuickLook.entitlements
         ENABLE_HARDENED_RUNTIME: YES
+        # BrudCore lives in the app: Contents/PlugIns/X.appex/Contents/MacOS.
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks @executable_path/../../../../Frameworks"
+  # The packages and grammars, once, for the app and the Finder preview.
+  BrudCore:
+    type: framework
+    platform: macOS
+    sources:
+      - Core
+    dependencies:
+      - package: EditorKit
+      - package: MarkdownKit
+      - package: ThemeKit
+      - package: WorkspaceKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brudastov.brudtext.core
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        SKIP_INSTALL: YES
+        DEFINES_MODULE: YES
+      configs:
+        # A framework keeps its exported symbols; only local ones go.
+        Release:
+          STRIP_STYLE: non-global
   BrudTextTests:
     type: bundle.unit-test
     platform: macOS
@@ -153,6 +190,9 @@ targets:
       - App/Tests
     dependencies:
       - target: BrudText
+      # The packages' code is in BrudCore, not in the app's own binary.
+      - target: BrudCore
+        embed: false
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

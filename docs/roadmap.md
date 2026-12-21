@@ -103,7 +103,7 @@ Design checklist for the gate (from the gap analysis):
 - [ ] P16. Help menu: keyboard shortcuts list, link to the README, Report an Issue
 - [ ] P17. Print (Export as PDF, Word, RTF and HTML is done: File ▸ Export As)
 - [ ] P18. Show invisible characters toggle
-- [ ] P19. Share one copy of the grammars between the app and the Finder preview (a shared framework); the preview's own copy takes the download from 8 MB to 14 MB of the 15 MB budget
+- [x] P19. Share one copy of the grammars between the app and the Finder preview (a shared framework); the preview's own copy takes the download from 8 MB to 14 MB of the 15 MB budget (done: `BrudCore.framework`, app 22 MB to 12 MB per architecture)
 - [x] P20. ~~Finder preview of SQL files~~: SQL highlighting was dropped (decision 0007, 2026-12-21), so macOS's own preview stays
 - [ ] P21. One running copy at a time: a second copy (another build with the same bundle id) shares the session folder, so whichever saves last overwrites the other's tabs. Detect it at launch and hand over to the running copy
 

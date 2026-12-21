@@ -48,6 +48,7 @@ a source mode and a rich mode over the same plain text. Read
 | `Packages/MarkdownKit/` | Markdown syntax mapping and rich-mode layout | D |
 | `Packages/WorkspaceKit/` | Documents, file tree, file watching, quick open, session | E |
 | `Packages/ThemeKit/` | Colours, fonts, themes | F |
+| `Core/` | `BrudCore.framework`: the packages and grammars, once, for the app and the Finder preview | A |
 | `Fixtures/` | Sample and large files for tests and benchmarks | A |
 | `scripts/`, `.github/` | Build, release and CI | A, G |
 | `docs/` | Architecture, decisions, briefs, roadmap | all |
