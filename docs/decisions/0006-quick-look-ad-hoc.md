@@ -32,11 +32,15 @@ main app unsandboxed. Run on an Apple M2 with macOS 27.3, from the build folder
 Build the preview extension (Q2) on this basis, after rich mode exists to
 render it (D9-QL). Keep the extension sandboxed with no extra entitlements.
 
+## Follow-up (same day)
+
+The real extension (`QuickLook/`, rendering through
+`MarkdownKit.MarkdownPreview`) was shown by Finder's Quick Look on a Markdown
+file on this Mac, with Obsidian installed as the default Markdown app.
+
 ## Still to check
 
 - A second Mac that installs the build the way friends will (the developer's
   own Mac can be more permissive).
-- Finder's Space preview itself (only `qlmanage` was exercised), and whether
-  another installed Markdown previewer takes priority.
 - Signing order in the release script: extension first, then the app, never
   `--deep`.

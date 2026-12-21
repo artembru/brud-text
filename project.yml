@@ -29,6 +29,8 @@ targets:
       - App/Sources
       - App/Resources
     dependencies:
+      - target: BrudTextQuickLook
+        embed: true
       - package: EditorKit
       - package: MarkdownKit
       - package: ThemeKit
@@ -83,6 +85,37 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  # Finder preview (Space on a Markdown file). Extensions must be sandboxed;
+  # the app itself is not. Decision 0006 confirmed an ad-hoc signed build loads.
+  BrudTextQuickLook:
+    type: app-extension
+    platform: macOS
+    sources:
+      - QuickLook
+    dependencies:
+      - package: MarkdownKit
+      - package: ThemeKit
+      - package: WorkspaceKit
+    info:
+      path: QuickLook/Info.plist
+      properties:
+        CFBundleDisplayName: Brud Text Preview
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.preview
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PreviewViewController
+          NSExtensionAttributes:
+            QLSupportedContentTypes:
+              - net.daringfireball.markdown
+            QLSupportsSearchableItems: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brudastov.brudtext.quicklook
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_ENTITLEMENTS: QuickLook/QuickLook.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
   BrudTextTests:
     type: bundle.unit-test
     platform: macOS

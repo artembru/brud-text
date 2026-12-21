@@ -54,14 +54,14 @@ Gate: switching modes keeps cursor and scroll position and never changes the fil
 - [x] D7. Tables as aligned monospace text
 - [x] D8. Mode switch command, state kept across the switch, round-trip tests
 - [x] F2. Rich-mode typography in both themes
-- [ ] D9-QL. `MarkdownKit.renderPreview` entry point with no app dependencies, for the Quick Look preview
+- [x] D9-QL. `MarkdownKit.renderPreview` entry point with no app dependencies, for the Quick Look preview
 
 ## Phase 4: Polish and release
 
 Gate: a notarized v0.1.0 DMG is published and installs on a fresh Mac without warnings.
 
 - [ ] F3. Settings window
-- [ ] Q2. Quick Look preview extension (Space in Finder), signing order in the release script, Settings button; only if Q1 passes
+- [x] Q2. Quick Look preview extension (Space in Finder); signing order goes into the release script with G1, the Settings button with F3
 - [ ] F4. App icon and final window chrome (icon done; window chrome open)
 - [ ] G1. Signing, notarization and DMG in `scripts/release.sh`
 - [ ] G2. `release.yml` on version tags

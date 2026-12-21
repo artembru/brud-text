@@ -1,6 +1,7 @@
 included:
   - App
   - Packages
+  - QuickLook
 excluded:
   - Packages/*/.build
   - build

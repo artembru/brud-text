@@ -14,6 +14,8 @@ public final class TextViewEngine: NSObject, EditorEngine {
     private var highlighter: SyntaxHighlighter?
     private var highlightScheduled = false
     private lazy var richMode = RichModeController(textView: textView)
+    /// Hides marked characters and draws bullets; shared with the Quick Look preview.
+    private let richLayout = RichLayoutDelegate()
     /// Whether line numbers were showing before rich mode hid them.
     private var rulersVisibleInSource = true
 
@@ -132,7 +134,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         textView.onToggleRichMode = { [unowned self] in mode = mode == .rich ? .source : .rich }
         textView.richModeState = { [unowned self] in (isRichModeAvailable, mode == .rich) }
         textView.imageCache = richMode.images
-        textView.layoutManager?.delegate = self
+        textView.layoutManager?.delegate = richLayout
         textView.onToggleLineNumbers = { [unowned self] in scrollView.rulersVisible.toggle() }
         textView.lineNumbersVisible = { [unowned self] in scrollView.rulersVisible }
     }

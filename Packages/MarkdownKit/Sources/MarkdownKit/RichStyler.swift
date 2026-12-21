@@ -28,14 +28,16 @@ public enum RichStyler {
     /// `revealed` (the caret or selection) stay visible, so what is being
     /// edited is always shown as typed.
     /// `imageHeight` gives the height to reserve below a line for an image
-    /// source, or nil when the image cannot be shown.
+    /// source, or nil when the image cannot be shown. `taskMarkersAsText`
+    /// leaves "[ ]" and "[x]" visible for views that draw no checkboxes.
     public static func style(
         _ storage: NSTextStorage,
         range: NSRange,
         captures: [SyntaxCapture],
         theme: Theme,
         revealed: NSRange,
-        imageHeight: (String) -> CGFloat? = { _ in nil }
+        imageHeight: (String) -> CGFloat? = { _ in nil },
+        taskMarkersAsText: Bool = false
     ) {
         guard range.length > 0 else { return }
         let text = storage.string as NSString
@@ -54,7 +56,9 @@ public enum RichStyler {
         for (name, part) in ranged { applyBlock(name, part, storage, theme) }
         for (name, part) in ranged { applyInline(name, part, storage, theme) }
         for (name, part) in ranged where name.hasPrefix("list.") || name.hasPrefix("task.") {
-            applyList(name, part, storage, theme, onRevealedLine: overlaps(part, revealedLines))
+            // Without an editor to draw checkboxes, task markers stay as text.
+            let keepMarker = overlaps(part, revealedLines) || (taskMarkersAsText && name.hasPrefix("task."))
+            applyList(name, part, storage, theme, onRevealedLine: keepMarker)
         }
         for (name, part) in ranged where name == "image.source" {
             reserveImage(source: part, storage, imageHeight: imageHeight)

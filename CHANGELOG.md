@@ -66,6 +66,9 @@ All notable changes are recorded here, in the format of
 - Rich mode images: `![alt](path)` shows the image below its line, scaled to
   fit, for local files and paths relative to the document. Remote images are
   never fetched. Tables are set in the monospaced font so columns align.
+- Finder preview: pressing Space on a Markdown file in Finder shows it the
+  way rich mode draws it (a Quick Look extension, sandboxed, no web view).
+  Long files show their first 200,000 characters with a note.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

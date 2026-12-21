@@ -1,11 +1,38 @@
 import AppKit
-import MarkdownKit
 
 /// Draws characters marked `.markdownHidden` as nothing (decision 0004 chose
 /// TextKit 1 for this), and list
 /// markers marked `.markdownBullet` as a bullet. The text and its offsets are
 /// untouched.
-enum HiddenGlyphs {
+public final class RichLayoutDelegate: NSObject, NSLayoutManagerDelegate {
+    public func layoutManager( // swiftlint:disable:this function_parameter_count
+        _ layoutManager: NSLayoutManager,
+        shouldGenerateGlyphs glyphs: UnsafePointer<CGGlyph>,
+        properties: UnsafePointer<NSLayoutManager.GlyphProperty>,
+        characterIndexes: UnsafePointer<Int>,
+        font: NSFont,
+        forGlyphRange glyphRange: NSRange
+    ) -> Int {
+        RichGlyphs.generate(
+            layoutManager,
+            glyphs: glyphs,
+            properties: properties,
+            characterIndexes: characterIndexes,
+            font: font,
+            glyphRange: glyphRange
+        )
+    }
+
+    public func layoutManager(
+        _ layoutManager: NSLayoutManager,
+        shouldUse action: NSLayoutManager.ControlCharacterAction,
+        forControlCharacterAt charIndex: Int
+    ) -> NSLayoutManager.ControlCharacterAction {
+        RichGlyphs.controlCharacterAction(layoutManager, proposed: action, at: charIndex)
+    }
+}
+
+enum RichGlyphs {
     /// Returns the number of glyphs set, or 0 to let the layout manager use
     /// its default glyphs when nothing in the run is hidden.
     static func generate( // swiftlint:disable:this function_parameter_count

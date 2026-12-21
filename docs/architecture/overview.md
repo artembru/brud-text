@@ -59,6 +59,14 @@ document window's sidebar mirrors it, so native tabs never show different
 sidebars. A single FSEvents stream (`FolderWatcher`) refreshes only folders
 that changed and were already loaded.
 
+## Finder preview
+
+`QuickLook/` is a sandboxed Quick Look preview extension embedded in the app.
+It renders with `MarkdownKit.MarkdownPreview` into a read-only TextKit 1 text
+view whose layout delegate is `MarkdownKit.RichLayoutDelegate`, the same
+marker hiding rich mode uses. It links MarkdownKit, ThemeKit and WorkspaceKit
+(for decoding), never EditorKit.
+
 ## Engine boundary
 
 `EditorKit` exposes an `EditorEngine` protocol (see `editor-api.md`). The first
