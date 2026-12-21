@@ -69,8 +69,22 @@ enum MainMenu {
             "s",
             [.command, .shift]
         ))
+        menu.addItem(exportItem())
         menu.addItem(item(String(localized: "Revert to Saved"), #selector(NSDocument.revertToSaved(_:))))
         return menu
+    }
+
+    /// Each item's tag is its format's index in `ExportFormat.allCases`.
+    private static func exportItem() -> NSMenuItem {
+        let submenu = NSMenu(title: String(localized: "Export As"))
+        for (index, format) in ExportFormat.allCases.enumerated() {
+            let formatItem = item(format.title, #selector(TextDocument.exportDocument(_:)))
+            formatItem.tag = index
+            submenu.addItem(formatItem)
+        }
+        let export = NSMenuItem(title: String(localized: "Export As"), action: nil, keyEquivalent: "")
+        export.submenu = submenu
+        return export
     }
 
     /// NSDocumentController fills the submenu that holds the Clear Menu item

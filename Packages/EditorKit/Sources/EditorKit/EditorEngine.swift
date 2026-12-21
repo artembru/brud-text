@@ -42,4 +42,7 @@ public protocol EditorEngine: AnyObject {
     func focus()
     /// Shows the beginning of the document.
     func scrollToTop()
+    /// The document for File ▸ Export As: Markdown as rich text without its
+    /// markers, other text in the source font with its highlight colours.
+    func exportDocument() throws -> NSAttributedString
 }

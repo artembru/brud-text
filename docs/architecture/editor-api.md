@@ -33,6 +33,8 @@ public protocol EditorEngine: AnyObject {
 
     func apply(_ theme: Theme)
     func focus()
+    func scrollToTop()
+    func exportDocument() throws -> NSAttributedString
 }
 ```
 
@@ -55,6 +57,14 @@ public protocol EditorEngine: AnyObject {
 | `language` | `EditorLanguage.plainText` or `.markdown`. Markdown is highlighted with tree-sitter (decision 0005); files over 5,000,000 UTF-16 units are not. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |
 | `focus()` | Makes the editor its window's first responder. |
+| `scrollToTop()` | Shows the start of the document. |
+| `exportDocument()` | The document as it should look on paper, for File ▸ Export As: Markdown as rich mode shows it, with markers removed and pipe tables as text tables; other text in the source font with its highlighting. Light colours whatever the appearance. Never changes the text. |
+
+`DocumentExport.write(_:as:to:)` writes that document as PDF (laid out on
+the system's paper size), Word `.docx` (EditorKit's own writer, because the
+system writer drops tables), Word 97 `.doc`, RTF or HTML (the system
+writers). Formats other than PDF get Helvetica Neue and Menlo in place of
+the system fonts, which other computers don't have.
 
 Undo uses the window's undo manager, which for a document window is the
 document's, so the edited state and Undo menu work without extra wiring.

@@ -48,6 +48,12 @@ final class TextDocument: NSDocument {
         engine.indentUnit = settings.indentUnit
     }
 
+    /// Writes the rendered document; the file itself is not touched.
+    func export(as format: ExportFormat, to url: URL) throws {
+        guard let engine else { throw ExportError.writeFailed(format) }
+        try DocumentExport.write(engine.exportDocument(), as: format, to: url)
+    }
+
     var editorModeForTesting: EditorMode? { engine?.mode }
 
     func setEditorModeForTesting(_ mode: EditorMode) {

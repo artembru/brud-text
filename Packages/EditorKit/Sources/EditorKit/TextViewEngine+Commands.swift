@@ -65,6 +65,24 @@ extension TextViewEngine {
     }
 }
 
+public extension TextViewEngine {
+    func exportDocument() throws -> NSAttributedString {
+        let text = textView.string
+        if highlighter?.markdownTree != nil {
+            return try RichExport.document(fromMarkdown: text, theme: theme)
+        }
+        let document = NSMutableAttributedString(
+            string: text,
+            attributes: [.font: theme.editorFont, .foregroundColor: theme.textColor]
+        )
+        let all = NSRange(location: 0, length: document.length)
+        for capture in highlighter?.styledCaptures(in: all, text: text) ?? [] {
+            document.addAttribute(.foregroundColor, value: capture.style.color(in: theme), range: capture.range)
+        }
+        return RichExport.printable(document)
+    }
+}
+
 /// Hooks for tests, which run without a visible window.
 extension TextViewEngine {
     var isHighlighting: Bool { highlighter != nil }

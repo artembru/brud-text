@@ -116,6 +116,10 @@ All notable changes are recorded here, in the format of
 - The Finder preview is a light, look-only view: no minimap, no caret,
   selection, current-line band, drag handles or checkbox clicks; Markdown
   shows rich from the first line and opens at the top of the document.
+- File ▸ Export As: PDF, Word (.docx), Word 97 (.doc), Rich Text (.rtf) and
+  Web Page (.html). Markdown exports as rich mode shows it, without markers,
+  with checkboxes, bullets and real tables; code exports with its
+  highlighting. The file itself is never changed.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 
