@@ -24,7 +24,7 @@ struct SlashMenuTests {
         window.contentView = engine.view
         engine.text = text
         engine.language = .markdown
-        let scrollView = try #require(engine.view as? NSScrollView)
+        let scrollView = engine.scrollView
         let view = try #require(scrollView.documentView as? EditorTextView)
         let undo = UndoManager()
         let host = UndoHostForSlash(undo)
@@ -83,10 +83,10 @@ struct SlashMenuTests {
         #expect(test.engine.text == "/")
     }
 
-    @Test func plainTextHasNoSlashMenu() throws {
+    @Test func plainTextHasNoSlashMenu() {
         let engine = TextViewEngine(theme: .standard())
         engine.language = .python
-        let view = try #require((engine.view as? NSScrollView)?.documentView as? EditorTextView)
+        let view = engine.textView
         #expect(view.slashMenu == nil)
     }
 }

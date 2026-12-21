@@ -6,7 +6,9 @@ import ThemeKit
 /// layout, chosen in decision 0004 for large-file speed and marker hiding.
 @MainActor
 public final class TextViewEngine: NSObject, EditorEngine {
-    private let scrollView = NSScrollView()
+    private(set) var scrollView = NSScrollView()
+    let minimap = MinimapView()
+    private(set) lazy var container = EditorContainerView(scrollView: scrollView, minimap: minimap)
     let textView = EditorTextView(usingTextLayoutManager: false)
     private(set) var lineIndex = LineIndex(text: "")
     /// Views can outlive the engine (a window may still hold them), so the
@@ -22,7 +24,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
     /// Hides marked characters and draws bullets; shared with the Quick Look preview.
     private let richLayout = RichLayoutDelegate()
     /// Whether line numbers were showing before rich mode hid them.
-    private var rulersVisibleInSource = true
+    var rulersVisibleInSource = true
 
     public var onTextChange: (() -> Void)?
     public var onModeChange: (() -> Void)?
@@ -32,10 +34,11 @@ public final class TextViewEngine: NSObject, EditorEngine {
         super.init()
         configureTextView()
         configureScrollView()
+        configureMinimap()
         apply(theme)
     }
 
-    public var view: NSView { scrollView }
+    public var view: NSView { container }
 
     public var text: String {
         get { textView.string }
@@ -62,34 +65,6 @@ public final class TextViewEngine: NSObject, EditorEngine {
             resetHighlighter()
             onModeChange?()
         }
-    }
-
-    public var documentFolder: URL? {
-        get { richMode.images.documentFolder }
-        set { richMode.images.documentFolder = newValue }
-    }
-
-    public var showsLineNumbers: Bool {
-        get { mode == .rich ? rulersVisibleInSource : scrollView.rulersVisible }
-        set {
-            rulersVisibleInSource = newValue
-            if mode == .source { scrollView.rulersVisible = newValue }
-        }
-    }
-
-    public var wrapsLines: Bool {
-        get { textView.wrapsLines }
-        set { textView.wrapsLines = newValue }
-    }
-
-    public var indentUnit: String {
-        get { textView.indentUnit }
-        set { textView.indentUnit = newValue }
-    }
-
-    public var lineEnding: String {
-        get { textView.lineEnding }
-        set { textView.lineEnding = newValue }
     }
 
     public var selectedRange: NSRange {
@@ -119,8 +94,12 @@ public final class TextViewEngine: NSObject, EditorEngine {
             ofSize: theme.editorFont.pointSize * EditorLayout.gutterFontScale,
             weight: .regular
         )
+        minimap.barColor = theme.syntaxMarkerColor.withAlphaComponent(0.6)
+        minimap.headingColor = theme.syntaxCodeColor
+        minimap.viewportColor = theme.textColor.withAlphaComponent(0.08)
         textView.needsDisplay = true
         ruler.needsDisplay = true
+        minimap.needsDisplay = true
     }
 
     public func focus() {
@@ -189,8 +168,14 @@ public final class TextViewEngine: NSObject, EditorEngine {
         )
     }
 
+    private func configureMinimap() {
+        minimap.textView = textView
+        minimap.lineIndex = { [weak self] in self?.lineIndex ?? LineIndex(text: "") }
+    }
+
     @objc private func visibleTextChanged(_: Notification) {
         scheduleHighlight()
+        container.contentChanged()
     }
 
     /// Keeps the line index and the syntax tree in step with every edit,
@@ -201,6 +186,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         let oldEnd = position(at: range.upperBound - changeInLength)
         lineIndex.update(editedRange: range, changeInLength: changeInLength, in: textView.string as NSString)
         richMode.textDidChange()
+        container.contentChanged()
         ruler.updateThickness()
         ruler.needsDisplay = true
 

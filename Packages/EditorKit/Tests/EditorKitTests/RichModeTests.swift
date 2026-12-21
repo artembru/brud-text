@@ -24,7 +24,7 @@ struct RichModeTests {
         window.contentView = engine.view
         engine.text = text
         engine.language = .markdown
-        let scrollView = try #require(engine.view as? NSScrollView)
+        let scrollView = engine.scrollView
         return try Harness(engine: engine, view: #require(scrollView.documentView as? NSTextView), window: window)
     }
 

@@ -5,32 +5,32 @@ import ThemeKit
 
 @MainActor
 struct MoveBlockTests {
-    @Test func moveBlockUpSwapsAndKeepsTheCaretInTheBlock() throws {
+    @Test func moveBlockUpSwapsAndKeepsTheCaretInTheBlock() {
         let engine = TextViewEngine(theme: .standard())
         engine.text = "First.\n\nSecond line.\n"
         engine.language = .markdown
-        let view = try #require((engine.view as? NSScrollView)?.documentView as? EditorTextView)
+        let view = engine.textView
         view.setSelectedRange(NSRange(location: 11, length: 0)) // inside "Second"
         view.moveBlockUp(nil)
         #expect(engine.text == "Second line.\n\nFirst.\n")
         #expect(view.selectedRange().location == 3)
     }
 
-    @Test func moveBlockIsOnlyForMarkdown() throws {
+    @Test func moveBlockIsOnlyForMarkdown() {
         let engine = TextViewEngine(theme: .standard())
         engine.language = .python
-        let view = try #require((engine.view as? NSScrollView)?.documentView as? EditorTextView)
+        let view = engine.textView
         #expect(view.onMoveBlock == nil)
     }
 }
 
 @MainActor
 struct DragHandleTests {
-    @Test func richModeHasAHandleAndAMarginForIt() throws {
+    @Test func richModeHasAHandleAndAMarginForIt() {
         let engine = TextViewEngine(theme: .standard())
         engine.text = "One.\n\nTwo.\n\nThree.\n"
         engine.language = .markdown
-        let view = try #require((engine.view as? NSScrollView)?.documentView as? EditorTextView)
+        let view = engine.textView
         #expect(view.dragHandle == nil)
         engine.mode = .rich
         #expect(view.dragHandle != nil)
@@ -44,7 +44,7 @@ struct DragHandleTests {
         let engine = TextViewEngine(theme: theme)
         engine.text = "One.\n\nTwo.\n"
         engine.language = .markdown
-        let scrollView = try #require(engine.view as? NSScrollView)
+        let scrollView = engine.scrollView
         let view = try #require(scrollView.documentView as? EditorTextView)
         engine.mode = .rich
         view.setFrameSize(NSSize(width: 1600, height: 400))
@@ -57,11 +57,11 @@ struct DragHandleTests {
         #expect(view.textContainerInset.width == EditorLayout.textInset.width)
     }
 
-    @Test func dropMovesTheBlockSeveralPlacesInOneUndoStep() throws {
+    @Test func dropMovesTheBlockSeveralPlacesInOneUndoStep() {
         let engine = TextViewEngine(theme: .standard())
         engine.text = "One.\n\nTwo.\n\nThree.\n"
         engine.language = .markdown
-        let view = try #require((engine.view as? NSScrollView)?.documentView as? EditorTextView)
+        let view = engine.textView
         let undo = UndoManager()
         undo.groupsByEvent = false
         let host = UndoHostForSlash(undo)

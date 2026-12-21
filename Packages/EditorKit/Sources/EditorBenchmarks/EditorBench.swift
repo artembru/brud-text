@@ -21,7 +21,7 @@ final class EditorBench {
     }
 
     private var textView: NSTextView? {
-        (engine.view as? NSScrollView)?.documentView as? NSTextView
+        firstTextView(in: engine.view)
     }
 
     /// Loads `text` and returns the time until the first screen is drawn.
@@ -74,6 +74,11 @@ final class EditorBench {
 
     /// Includes the deferred highlighting pass, which runs on the next turn of
     /// the main run loop after an edit or scroll.
+    private func firstTextView(in view: NSView) -> NSTextView? {
+        if let textView = view as? NSTextView { return textView }
+        return view.subviews.lazy.compactMap { self.firstTextView(in: $0) }.first
+    }
+
     private func measure(_ work: () -> Void) -> Double {
         let start = CACurrentMediaTime()
         work()

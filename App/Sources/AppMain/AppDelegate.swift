@@ -36,6 +36,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         !restoreSessionOnce()
     }
 
+    /// View ▸ Show Minimap changes the setting, so it holds for every document.
+    @objc func toggleMinimap(_: Any?) {
+        SettingsController.shared.settings.showsMinimap.toggle()
+    }
+
     @objc func showSettings(_: Any?) {
         SettingsController.shared.showWindow()
     }
@@ -68,6 +73,9 @@ extension AppDelegate: NSMenuItemValidation {
         switch menuItem.action {
         case #selector(makeDefaultForMarkdown(_:)):
             menuItem.state = DefaultAppCommand.isDefaultForMarkdown ? .on : .off
+            return true
+        case #selector(toggleMinimap(_:)):
+            menuItem.state = SettingsController.shared.settings.showsMinimap ? .on : .off
             return true
         case #selector(quickOpen(_:)):
             return WorkspaceController.shared.index != nil

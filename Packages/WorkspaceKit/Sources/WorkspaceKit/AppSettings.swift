@@ -16,6 +16,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var richFontSize: Double = 16
     public var showsLineNumbers = true
     public var wrapsLines = true
+    public var showsMinimap = true
     public var markdownOpensInRichMode = false
     public var indentsWithTabs = true
     public var indentWidth = 4
@@ -51,6 +52,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         showsLineNumbers = try container.decodeIfPresent(Bool.self, forKey: .showsLineNumbers) ?? defaults
             .showsLineNumbers
         wrapsLines = try container.decodeIfPresent(Bool.self, forKey: .wrapsLines) ?? defaults.wrapsLines
+        showsMinimap = try container.decodeIfPresent(Bool.self, forKey: .showsMinimap) ?? defaults.showsMinimap
         markdownOpensInRichMode = try container.decodeIfPresent(Bool.self, forKey: .markdownOpensInRichMode)
             ?? defaults.markdownOpensInRichMode
         indentsWithTabs = try container.decodeIfPresent(Bool.self, forKey: .indentsWithTabs) ?? defaults.indentsWithTabs

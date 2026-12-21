@@ -29,8 +29,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             engine.showsLineNumbers = false
             engine.mode = .rich
         }
-        // Read-only: the preview never edits the file.
-        ((engine.view as? NSScrollView)?.documentView as? NSTextView)?.isEditable = false
+        engine.isEditable = false // the preview never edits the file
     }
 }
 

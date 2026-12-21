@@ -9,7 +9,7 @@ struct SyntaxHighlighterTests {
         let engine = TextViewEngine(theme: .standard())
         engine.text = text
         engine.language = .markdown
-        let scrollView = try #require(engine.view as? NSScrollView)
+        let scrollView = engine.scrollView
         return try (engine, #require(scrollView.documentView as? NSTextView))
     }
 

@@ -21,6 +21,10 @@ struct SettingsView: View {
                 )
                 Toggle(String(localized: "Show line numbers"), isOn: $controller.settings.showsLineNumbers)
                 Toggle(String(localized: "Wrap lines"), isOn: $controller.settings.wrapsLines)
+                Toggle(
+                    String(localized: "Show minimap (hidden when a document fits the window)"),
+                    isOn: $controller.settings.showsMinimap
+                )
                 Picker(String(localized: "Indent with"), selection: $controller.settings.indentsWithTabs) {
                     Text(String(localized: "Tabs")).tag(true)
                     Text(String(localized: "Spaces")).tag(false)

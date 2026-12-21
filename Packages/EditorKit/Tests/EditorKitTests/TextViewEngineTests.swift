@@ -19,16 +19,16 @@ struct TextViewEngineTests {
         #expect(engine.selectedRange == NSRange(location: 6, length: 5))
     }
 
-    @Test func lineIndexFollowsLoadingAndEditing() throws {
+    @Test func lineIndexFollowsLoadingAndEditing() {
         let engine = TextViewEngine(theme: .standard())
         engine.text = "one\ntwo\r\nthree"
-        let textView = try #require(engine.view as? NSScrollView).documentView as? NSTextView
+        let textView = engine.textView as NSTextView?
         textView?.insertText("\n", replacementRange: NSRange(location: 0, length: 0))
         #expect(engine.lineIndex.lineCount == 4)
     }
 
     private func textView(of engine: TextViewEngine) throws -> EditorTextView {
-        let scrollView = try #require(engine.view as? NSScrollView)
+        let scrollView = engine.scrollView
         return try #require(scrollView.documentView as? EditorTextView)
     }
 
@@ -73,7 +73,7 @@ struct TextViewEngineTests {
 
     @Test func lineNumbersCanBeHidden() throws {
         let engine = TextViewEngine(theme: .standard())
-        let scrollView = try #require(engine.view as? NSScrollView)
+        let scrollView = engine.scrollView
         #expect(scrollView.rulersVisible)
         try textView(of: engine).toggleLineNumbers(nil)
         #expect(!scrollView.rulersVisible)
@@ -84,7 +84,7 @@ struct TextViewEngineTests {
 struct EngineSettingsTests {
     @Test func settingsPropertiesReachTheView() throws {
         let engine = TextViewEngine(theme: .standard(editorFontSize: 16))
-        let scrollView = try #require(engine.view as? NSScrollView)
+        let scrollView = engine.scrollView
         engine.showsLineNumbers = false
         #expect(!scrollView.rulersVisible)
         engine.wrapsLines = false

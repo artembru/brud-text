@@ -44,6 +44,7 @@ final class TextDocument: NSDocument {
         engine.apply(theme)
         engine.showsLineNumbers = settings.showsLineNumbers
         engine.wrapsLines = settings.wrapsLines
+        engine.showsMinimap = settings.showsMinimap
         engine.indentUnit = settings.indentUnit
     }
 

@@ -23,6 +23,8 @@ public protocol EditorEngine: AnyObject {
     var documentFolder: URL? { get set }
     var showsLineNumbers: Bool { get set }
     var wrapsLines: Bool { get set }
+    var showsMinimap: Bool { get set }
+    var isEditable: Bool { get set }
     var indentUnit: String { get set }
     var lineEnding: String { get set }
     var mode: EditorMode { get set }
@@ -46,6 +48,8 @@ public protocol EditorEngine: AnyObject {
 | `documentFolder` | The open file's folder; rich mode resolves relative image paths against it. |
 | `showsLineNumbers` | Line numbers in source mode; kept while rich mode hides them. |
 | `wrapsLines` | Soft wrap on or off. |
+| `showsMinimap` | The overview beside the text; hidden anyway when the document fits the window. |
+| `isEditable` | False for read-only views such as the Finder preview. |
 | `indentUnit` | What Shift Right inserts: a tab or spaces. |
 | `lineEnding` | The break Return inserts (`"\n"`, `"\r\n"` or `"\r"`), set from the file so new lines match it. |
 | `language` | `EditorLanguage.plainText` or `.markdown`. Markdown is highlighted with tree-sitter (decision 0005); files over 5,000,000 UTF-16 units are not. |

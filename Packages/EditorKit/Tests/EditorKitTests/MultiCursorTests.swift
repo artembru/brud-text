@@ -23,7 +23,7 @@ struct MultiCursorTests {
         )
         window.contentView = engine.view
         engine.text = text
-        let view = try #require((engine.view as? NSScrollView)?.documentView as? EditorTextView)
+        let view = engine.textView
         let undo = UndoManager()
         undo.groupsByEvent = false
         let host = UndoHostForSlash(undo)

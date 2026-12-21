@@ -28,6 +28,10 @@ public protocol EditorEngine: AnyObject {
     /// Line numbers in source mode (rich mode never shows them).
     var showsLineNumbers: Bool { get set }
     var wrapsLines: Bool { get set }
+    /// The overview beside the text; it hides itself when the document fits.
+    var showsMinimap: Bool { get set }
+    /// False for read-only views such as the Finder preview.
+    var isEditable: Bool { get set }
     /// What Shift Right inserts: a tab or a number of spaces.
     var indentUnit: String { get set }
     /// The line break Return inserts: "\n", "\r\n" or "\r".

@@ -140,6 +140,12 @@ enum MainMenu {
             [.command, .option]
         ))
         menu.addItem(item(String(localized: "Wrap Lines"), EditorCommand.toggleSoftWrap, "w", [.command, .option]))
+        menu.addItem(item(
+            String(localized: "Show Minimap"),
+            #selector(AppDelegate.toggleMinimap(_:)),
+            "m",
+            [.command, .option]
+        ))
         menu.addItem(.separator())
         menu.addItem(item(
             String(localized: "Show All Tabs"),
