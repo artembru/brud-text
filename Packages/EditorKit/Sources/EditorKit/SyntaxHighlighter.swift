@@ -12,6 +12,8 @@ final class SyntaxHighlighter {
     let markdownTree: MarkdownSyntaxTree?
     private weak var layoutManager: NSLayoutManager?
     private var theme: Theme
+    /// One parser per language used in code fences, made on first use.
+    private var fenceParsers: [EditorLanguage: CodeSyntaxTree] = [:]
 
     init(language: EditorLanguage, layoutManager: NSLayoutManager, theme: Theme) throws {
         switch language {
@@ -45,14 +47,53 @@ final class SyntaxHighlighter {
         self.theme = theme
     }
 
-    /// The styled captures overlapping `range`, widest first.
+    /// The styled captures overlapping `range`, widest first; code fences
+    /// in Markdown add their own language's captures.
     func styledCaptures(in range: NSRange, text: String) -> [(range: NSRange, style: SyntaxStyle)] {
-        tree.highlightCaptures(in: range, text: text)
+        (tree.highlightCaptures(in: range, text: text) + fenceCaptures(in: range, text: text))
             .compactMap { capture in
                 SyntaxStyle(captureName: capture.name)
                     .map { (NSRange(location: capture.location, length: capture.length), $0) }
             }
             .sorted { $0.range.length > $1.range.length }
+    }
+
+    /// Captures from the code inside Markdown fences that name a language.
+    private func fenceCaptures(in range: NSRange, text: String) -> [SyntaxCapture] {
+        guard let markdownTree else { return [] }
+        return markdownTree.codeFences(in: range, text: text).flatMap { fence -> [SyntaxCapture] in
+            guard let language = EditorLanguage(fenceName: fence.language), language != .markdown,
+                  let parser = fenceParser(for: language)
+            else { return [] }
+            return parser.captures(
+                ofSnippet: NSRange(location: fence.contentLocation, length: fence.contentLength),
+                text: text
+            )
+        }
+    }
+
+    private func fenceParser(for language: EditorLanguage) -> CodeSyntaxTree? {
+        if let parser = fenceParsers[language] { return parser }
+        let parser = try? CodeSyntaxTree(language: language)
+        fenceParsers[language] = parser
+        return parser
+    }
+
+    /// Rich mode styles Markdown itself; this colours only the code inside
+    /// fences, as temporary attributes over the rich styling.
+    func highlightCodeFences(_ range: NSRange, in text: String) {
+        guard let layoutManager, range.length > 0 else { return }
+        layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: range)
+        for capture in fenceCaptures(in: range, text: text) {
+            guard let style = SyntaxStyle(captureName: capture.name) else { continue }
+            let clipped = NSIntersectionRange(NSRange(location: capture.location, length: capture.length), range)
+            guard clipped.length > 0 else { continue }
+            layoutManager.addTemporaryAttribute(
+                .foregroundColor,
+                value: style.color(in: theme),
+                forCharacterRange: clipped
+            )
+        }
     }
 
     /// Recolours `range`, normally the visible text.

@@ -48,6 +48,38 @@ final class CodeSyntaxTree: HighlightingTree {
         tree = parser.parse(tree: tree, string: text)
     }
 
+    /// Parses only `included` (a code fence's content) and returns its
+    /// captures; the result is not kept, since fences are small.
+    func captures(ofSnippet included: NSRange, text: String) -> [SyntaxCapture] {
+        let nsText = text as NSString
+        let start = rowAndColumn(of: included.location, in: nsText)
+        let end = rowAndColumn(of: included.upperBound, in: nsText)
+        parser.includedRanges = [TSRange(
+            points: Point(row: start.row, column: start.column * 2) ..< Point(row: end.row, column: end.column * 2),
+            bytes: UInt32(included.location * 2) ..< UInt32(included.upperBound * 2)
+        )]
+        defer { parser.includedRanges = [] }
+        guard let snippet = parser.parse(tree: nil as Tree?, string: text) else { return [] }
+        let cursor = highlights.execute(in: snippet)
+        cursor.setRange(included)
+        return cursor.resolve(with: Predicate.Context(string: text)).highlights()
+            .map { SyntaxCapture(name: $0.name, location: $0.range.location, length: $0.range.length) }
+    }
+
+    private func rowAndColumn(of offset: Int, in text: NSString) -> (row: Int, column: Int) {
+        var row = 0, lineStart = 0
+        text.enumerateSubstrings(
+            in: NSRange(location: 0, length: offset),
+            options: [.byLines, .substringNotRequired]
+        ) { _, _, enclosing, _ in
+            if enclosing.upperBound <= offset {
+                row += 1
+                lineStart = enclosing.upperBound
+            }
+        }
+        return (row, offset - lineStart)
+    }
+
     func highlightCaptures(in range: NSRange, text: String) -> [SyntaxCapture] {
         guard let tree else { return [] }
         let cursor = highlights.execute(in: tree)

@@ -75,4 +75,22 @@ struct CodeHighlightingTests {
     func languageComesFromTheFileName(name: String, expected: EditorLanguage) {
         #expect(EditorLanguage(fileName: name) == expected)
     }
+
+    @Test func codeFencesAreHighlightedInTheirLanguage() {
+        let text = "Intro\n\n```python\n# note\nx = 'hi'\n```\n\n```\n# plain fence\n```\n"
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = text
+        engine.language = .markdown
+        let comment = (text as NSString).range(of: "# note")
+        let plain = (text as NSString).range(of: "# plain fence")
+        let styles = engine.styledCapturesForTesting()
+        #expect(styles.contains("\(comment.location)+\(comment.length):marker"), "\(styles)")
+        #expect(!styles.contains("\(plain.location)+\(plain.length):marker"))
+    }
+
+    @Test(arguments: [("py", EditorLanguage.python), ("bash", .shell), ("ts", .typescript), ("swift", .swift)])
+    func fenceNamesMapToLanguages(name: String, expected: EditorLanguage) {
+        #expect(EditorLanguage(fenceName: name) == expected)
+        #expect(EditorLanguage(fenceName: "brainfuck") == nil)
+    }
 }

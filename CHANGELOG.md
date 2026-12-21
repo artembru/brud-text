@@ -71,7 +71,8 @@ All notable changes are recorded here, in the format of
   Long files show their first 200,000 characters with a note. Task lists
   show the same drawn checkboxes as the editor (`RichTextView`, shared).
 - Highlighting for JSON, HTML, TOML, CSS, YAML, JavaScript, TypeScript and
-  TSX, Python, Shell, Swift and SQL, chosen by file name (decision 0007).
+  TSX, Python, Shell, Swift and SQL, chosen by file name (decision 0007),
+  and inside Markdown code fences that name one of them, in both modes.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

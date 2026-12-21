@@ -247,6 +247,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         case .rich:
             guard let markdown = highlighter.markdownTree else { return }
             richMode.style(characters, tree: markdown, theme: theme)
+            highlighter.highlightCodeFences(characters, in: textView.string)
         }
     }
 

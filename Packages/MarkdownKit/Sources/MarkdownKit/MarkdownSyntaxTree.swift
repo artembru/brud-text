@@ -21,6 +21,7 @@ public final class MarkdownSyntaxTree {
     private let blockQueries: [QueryKind: Query]
     private let inlineQueries: [QueryKind: Query]
     private let inlineBlocks: Query
+    private let codeFences: Query
 
     public init() throws {
         let grammars = try GrammarLoader.markdown()
@@ -38,6 +39,10 @@ public final class MarkdownSyntaxTree {
             .richElements: Query(language: grammars.inline.language, data: Data(RichQueries.inline.utf8)),
         ]
         inlineBlocks = try Query(language: grammars.block.language, data: Data("(inline) @inline".utf8))
+        codeFences = try Query(
+            language: grammars.block.language,
+            data: Data("(fenced_code_block (info_string (language) @language) (code_fence_content) @content)".utf8)
+        )
     }
 
     public func load(_ text: String) {
@@ -76,6 +81,31 @@ public final class MarkdownSyntaxTree {
             }
         }
         return captures
+    }
+
+    /// A fenced code block that names its language, e.g. ```swift.
+    public struct CodeFence: Sendable, Equatable {
+        public let language: String
+        public let contentLocation: Int
+        public let contentLength: Int
+    }
+
+    /// Fenced code blocks with a language that overlap `range`.
+    public func codeFences(in range: NSRange, text: String) -> [CodeFence] {
+        guard let blockTree else { return [] }
+        let cursor = codeFences.execute(in: blockTree)
+        cursor.setRange(range)
+        let nsText = text as NSString
+        return cursor.compactMap { match -> CodeFence? in
+            guard let language = match.captures(named: "language").first?.node.range,
+                  let content = match.captures(named: "content").first?.node.range
+            else { return nil }
+            return CodeFence(
+                language: nsText.substring(with: language).lowercased(),
+                contentLocation: content.location,
+                contentLength: content.length
+            )
+        }
     }
 
     private func run(_ query: Query, on tree: MutableTree, in range: NSRange, text: String) -> [SyntaxCapture] {
