@@ -22,6 +22,7 @@ public final class MarkdownSyntaxTree {
     private let inlineQueries: [QueryKind: Query]
     private let inlineBlocks: Query
     private let codeFences: Query
+    private let blockNodes: Query
 
     public init() throws {
         let grammars = try GrammarLoader.markdown()
@@ -39,6 +40,7 @@ public final class MarkdownSyntaxTree {
             .richElements: Query(language: grammars.inline.language, data: Data(RichQueries.inline.utf8)),
         ]
         inlineBlocks = try Query(language: grammars.block.language, data: Data("(inline) @inline".utf8))
+        blockNodes = try Query(language: grammars.block.language, data: Data(Self.blockQuery.utf8))
         codeFences = try Query(
             language: grammars.block.language,
             data: Data("(fenced_code_block (info_string (language) @language) (code_fence_content) @content)".utf8)
@@ -81,6 +83,49 @@ public final class MarkdownSyntaxTree {
             }
         }
         return captures
+    }
+
+    private static let blockQuery = """
+    [(paragraph) (atx_heading) (setext_heading) (fenced_code_block) (indented_code_block)
+     (block_quote) (pipe_table) (thematic_break) (html_block) (list) (list_item)] @block
+    """
+
+    /// The movable blocks in document order: elements not inside another
+    /// block (a whole list counts as one), and the items of those lists,
+    /// each spanning its lines plus the blank lines after it. List items are
+    /// grouped by their list; top-level blocks share group 0. A list comes
+    /// before its own items, so the last block containing an offset is the
+    /// innermost.
+    public func blocks(in text: String) -> [MarkdownBlock] {
+        guard let blockTree else { return [] }
+        let blockTypes: Set = [
+            "paragraph", "atx_heading", "setext_heading", "fenced_code_block", "indented_code_block",
+            "block_quote", "pipe_table", "thematic_break", "html_block", "list_item",
+        ]
+        let nsText = text as NSString
+        var blocks: [MarkdownBlock] = []
+        for match in blockNodes.execute(in: blockTree) {
+            guard let node = match.captures.first?.node else { continue }
+            var ancestor = node.parent
+            var insideBlock = false
+            while let current = ancestor {
+                if let type = current.nodeType, blockTypes.contains(type) { insideBlock = true; break }
+                ancestor = current.parent
+            }
+            guard !insideBlock else { continue }
+            let group = node.nodeType == "list_item" ? Int(truncatingIfNeeded: node.parent?.id ?? 0) : 0
+            let start = nsText.lineRange(for: NSRange(location: node.range.location, length: 0)).location
+            var end = NSMaxRange(node.range)
+            // Trailing blank lines travel with the block.
+            while end < nsText.length, let line = Optional(nsText.lineRange(for: NSRange(location: end, length: 0))),
+                  nsText.substring(with: line).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  line.length > 0
+            {
+                end = NSMaxRange(line)
+            }
+            blocks.append(MarkdownBlock(location: start, length: end - start, group: group))
+        }
+        return blocks
     }
 
     /// A fenced code block that names its language, e.g. ```swift.

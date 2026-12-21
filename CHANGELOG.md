@@ -77,6 +77,10 @@ All notable changes are recorded here, in the format of
   lists blocks to insert (headings, lists, task, quote, code block, table,
   divider, link, image, today's date); typing filters, arrows pick, Return
   or Tab inserts plain Markdown as one undoable edit, Escape closes.
+- Edit ▸ Move Block Up / Move Block Down (⌃⌘↑ / ⌃⌘↓) in Markdown: swaps the
+  block at the cursor (paragraph, heading, code block, quote, table, a whole
+  list, or a list item among its siblings) with its neighbour, keeping the
+  spacing, as one undoable edit.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

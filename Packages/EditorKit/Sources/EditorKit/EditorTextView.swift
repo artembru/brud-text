@@ -14,6 +14,8 @@ final class EditorTextView: RichTextView {
     var onToggleLineNumbers: (() -> Void)?
     var lineNumbersVisible: () -> Bool = { false }
     var onToggleRichMode: (() -> Void)?
+    /// Moves the Markdown block at the caret; nil for other languages.
+    var onMoveBlock: ((MoveDirection) -> Void)?
     var richModeState: () -> (available: Bool, isOn: Bool) = { (false, false) }
 
     var wrapsLines = true {
@@ -179,6 +181,14 @@ final class EditorTextView: RichTextView {
         onToggleRichMode?()
     }
 
+    @objc func moveBlockUp(_: Any?) {
+        onMoveBlock?(.up)
+    }
+
+    @objc func moveBlockDown(_: Any?) {
+        onMoveBlock?(.down)
+    }
+
     override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
         case EditorCommand.toggleSoftWrap:
@@ -187,6 +197,8 @@ final class EditorTextView: RichTextView {
         case EditorCommand.toggleLineNumbers:
             menuItem.state = lineNumbersVisible() ? .on : .off
             return !richModeState().isOn // rich mode has no gutter
+        case EditorCommand.moveBlockUp, EditorCommand.moveBlockDown:
+            return onMoveBlock != nil
         case EditorCommand.toggleRichMode:
             let state = richModeState()
             menuItem.state = state.isOn ? .on : .off

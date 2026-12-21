@@ -205,6 +205,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         highlighter = nil
         textView.slashMenu?.close()
         textView.slashMenu = language == .markdown ? SlashMenu(textView: textView, theme: theme) : nil
+        textView.onMoveBlock = language == .markdown ? { [weak self] direction in self?.moveBlock(direction) } : nil
         if mode == .rich { mode = .source }
         guard language != .plainText, wholeText.length <= EditorLayout.highlightingLimit,
               let layoutManager = textView.layoutManager
@@ -262,6 +263,24 @@ public final class TextViewEngine: NSObject, EditorEngine {
             richMode.style(characters, tree: markdown, theme: theme)
             highlighter.highlightCodeFences(characters, in: textView.string)
         }
+    }
+
+    /// Swaps the block at the caret with its neighbour as one undoable edit,
+    /// keeping the caret at the same place inside the moved block.
+    private func moveBlock(_ direction: MoveDirection) {
+        guard let tree = highlighter?.markdownTree else { return }
+        let text = textView.string
+        let caret = textView.selectedRange().location
+        let blocks = tree.blocks(in: text)
+        guard let move = BlockMover.move(blockAt: caret, direction, in: text, blocks: blocks),
+              let block = blocks.last(where: { $0.location <= caret && caret <= NSMaxRange($0.range) }),
+              textView.shouldChangeText(in: move.range, replacementString: move.replacement)
+        else { return NSSound.beep() }
+        textView.replaceCharacters(in: move.range, with: move.replacement)
+        textView.didChangeText()
+        let caretInBlock = caret - block.location
+        textView.setSelectedRange(NSRange(location: move.movedBlockLocation + caretInBlock, length: 0))
+        textView.scrollRangeToVisible(textView.selectedRange())
     }
 
     /// The visible text, widened to whole lines.

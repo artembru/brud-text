@@ -8,4 +8,6 @@ public enum EditorCommand {
     public static let shiftRight = #selector(EditorTextView.shiftRight(_:))
     public static let shiftLeft = #selector(EditorTextView.shiftLeft(_:))
     public static let toggleRichMode = #selector(EditorTextView.toggleRichMode(_:))
+    public static let moveBlockUp = #selector(EditorTextView.moveBlockUp(_:))
+    public static let moveBlockDown = #selector(EditorTextView.moveBlockDown(_:))
 }

@@ -100,6 +100,18 @@ enum MainMenu {
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Shift Right"), EditorCommand.shiftRight, "]"))
         menu.addItem(item(String(localized: "Shift Left"), EditorCommand.shiftLeft, "["))
+        menu.addItem(item(
+            String(localized: "Move Block Up"),
+            EditorCommand.moveBlockUp,
+            String(UnicodeScalar(NSUpArrowFunctionKey).map(Character.init) ?? " "),
+            [.command, .control]
+        ))
+        menu.addItem(item(
+            String(localized: "Move Block Down"),
+            EditorCommand.moveBlockDown,
+            String(UnicodeScalar(NSDownArrowFunctionKey).map(Character.init) ?? " "),
+            [.command, .control]
+        ))
         menu.addItem(.separator())
         let find = NSMenuItem(title: String(localized: "Find"), action: nil, keyEquivalent: "")
         find.submenu = findMenu()
