@@ -6,7 +6,7 @@ import AppKit
 enum MainMenu {
     static func make() -> NSMenu {
         let menu = NSMenu()
-        for submenu in [appMenu(), fileMenu(), editMenu(), viewMenu(), windowMenu()] {
+        for submenu in [appMenu(), fileMenu(), editMenu(), viewMenu(), windowMenu(), helpMenu()] {
             let item = NSMenuItem()
             item.submenu = submenu
             menu.addItem(item)
@@ -43,7 +43,9 @@ enum MainMenu {
     private static func fileMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "File"))
         menu.addItem(item(String(localized: "New"), #selector(NSDocumentController.newDocument(_:)), "n"))
+        menu.addItem(item(String(localized: "New Tab"), #selector(NSResponder.newWindowForTab(_:)), "t"))
         menu.addItem(item(String(localized: "Open…"), #selector(NSDocumentController.openDocument(_:)), "o"))
+        menu.addItem(openRecentItem())
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"))
         menu.addItem(item(String(localized: "Save"), #selector(NSDocument.save(_:)), "s"))
@@ -57,6 +59,21 @@ enum MainMenu {
         return menu
     }
 
+    /// NSDocumentController fills the submenu that holds the Clear Menu item
+    /// (action `clearRecentDocuments:`) with recent files; no nib is needed.
+    private static func openRecentItem() -> NSMenuItem {
+        let submenu = NSMenu(title: String(localized: "Open Recent"))
+        submenu.addItem(item(
+            String(localized: "Clear Menu"),
+            #selector(NSDocumentController.clearRecentDocuments(_:)),
+            "",
+            []
+        ))
+        let openRecent = NSMenuItem(title: String(localized: "Open Recent"), action: nil, keyEquivalent: "")
+        openRecent.submenu = submenu
+        return openRecent
+    }
+
     private static func editMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "Edit"))
         menu.addItem(item(String(localized: "Undo"), Selector(("undo:")), "z"))
@@ -65,6 +82,7 @@ enum MainMenu {
         menu.addItem(item(String(localized: "Cut"), #selector(NSText.cut(_:)), "x"))
         menu.addItem(item(String(localized: "Copy"), #selector(NSText.copy(_:)), "c"))
         menu.addItem(item(String(localized: "Paste"), #selector(NSText.paste(_:)), "v"))
+        menu.addItem(item(String(localized: "Delete"), #selector(NSText.delete(_:)), "", []))
         menu.addItem(item(String(localized: "Select All"), #selector(NSText.selectAll(_:)), "a"))
         menu.addItem(.separator())
         let find = NSMenuItem(title: String(localized: "Find"), action: nil, keyEquivalent: "")
@@ -115,6 +133,19 @@ enum MainMenu {
     private static func viewMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "View"))
         menu.addItem(item(
+            String(localized: "Show Tab Bar"),
+            #selector(NSWindow.toggleTabBar(_:)),
+            "t",
+            [.command, .shift]
+        ))
+        menu.addItem(item(
+            String(localized: "Show All Tabs"),
+            #selector(NSWindow.toggleTabOverview(_:)),
+            "\\",
+            [.command, .shift]
+        ))
+        menu.addItem(.separator())
+        menu.addItem(item(
             String(localized: "Enter Full Screen"),
             #selector(NSWindow.toggleFullScreen(_:)),
             "f",
@@ -128,8 +159,25 @@ enum MainMenu {
         menu.addItem(item(String(localized: "Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"))
         menu.addItem(item(String(localized: "Zoom"), #selector(NSWindow.performZoom(_:))))
         menu.addItem(.separator())
+        menu.addItem(item(
+            String(localized: "Show Previous Tab"),
+            #selector(NSWindow.selectPreviousTab(_:)),
+            "\t",
+            [.control, .shift]
+        ))
+        menu.addItem(item(String(localized: "Show Next Tab"), #selector(NSWindow.selectNextTab(_:)), "\t", [.control]))
+        menu.addItem(item(String(localized: "Move Tab to New Window"), #selector(NSWindow.moveTabToNewWindow(_:))))
+        menu.addItem(item(String(localized: "Merge All Windows"), #selector(NSWindow.mergeAllWindows(_:))))
+        menu.addItem(.separator())
         menu.addItem(item(String(localized: "Bring All to Front"), #selector(NSApplication.arrangeInFront(_:))))
         NSApp.windowsMenu = menu
+        return menu
+    }
+
+    /// An empty Help menu still gets the system menu search field.
+    private static func helpMenu() -> NSMenu {
+        let menu = NSMenu(title: String(localized: "Help"))
+        NSApp.helpMenu = menu
         return menu
     }
 

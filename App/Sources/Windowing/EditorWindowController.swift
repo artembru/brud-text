@@ -14,7 +14,9 @@ final class EditorWindowController: NSWindowController {
             defer: false
         )
         window.minSize = WindowLayout.minimumSize
+        // Always tab, whatever the system "prefer tabs" setting says.
         window.tabbingMode = .preferred
+        window.tabbingIdentifier = WindowLayout.tabbingIdentifier
         window.contentView = engine.view
         super.init(window: window)
         window.delegate = self
@@ -30,6 +32,12 @@ final class EditorWindowController: NSWindowController {
     override func windowDidLoad() {
         super.windowDidLoad()
         engine.focus()
+    }
+
+    /// New Tab and the tab bar's "+" button. The new document's window joins
+    /// this tab group because every document window prefers tabbing.
+    override func newWindowForTab(_ sender: Any?) {
+        NSDocumentController.shared.newDocument(sender)
     }
 
     override func showWindow(_ sender: Any?) {
@@ -50,4 +58,5 @@ extension EditorWindowController: NSWindowDelegate {
 private enum WindowLayout {
     static let defaultFrame = NSRect(x: 0, y: 0, width: 760, height: 560)
     static let minimumSize = NSSize(width: 360, height: 240)
+    static let tabbingIdentifier = "BrudTextDocumentWindow"
 }
