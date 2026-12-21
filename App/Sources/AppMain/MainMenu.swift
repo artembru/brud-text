@@ -24,6 +24,7 @@ enum MainMenu {
             String(localized: "About \(appName)"),
             #selector(NSApplication.orderFrontStandardAboutPanel(_:))
         ))
+        menu.addItem(item(String(localized: "Check for Updates…"), #selector(AppDelegate.checkForUpdates(_:))))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Settings…"), #selector(AppDelegate.showSettings(_:)), ","))
         menu.addItem(item(

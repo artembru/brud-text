@@ -99,7 +99,7 @@ Design checklist for the gate (from the gap analysis):
 - [x] P12. Auto-indent on Return and auto-close of brackets and quotes, each with a toggle (auto-indent exists; auto-close and toggles to add)
 - [x] P13. Language, encoding and line-ending choice per document, and Reopen with Encoding
 - [x] P14. Acknowledgements window listing third-party licenses, and an About panel with version and build
-- [ ] P15. Update settings: check automatically toggle, Check for Updates command
+- [x] P15. Update check: at launch the app asks GitHub for the latest release and offers Update Now (runs the install script), Later, Skip This Version and What's New; Check for Updates… in the app menu; a Settings toggle. No auto-updater.
 - [x] P16. Help menu: keyboard shortcuts list, link to the README, Report an Issue (Keyboard Shortcuts is generated from the menus; GitHub page; Report an Issue; Acknowledgements moved here)
 - [x] P17. Print (File ▸ Print, ⇧⌘P; ⌘P stays Quick Open) and Export As PDF, Word, RTF and HTML
 - [x] P18. Show invisible characters toggle

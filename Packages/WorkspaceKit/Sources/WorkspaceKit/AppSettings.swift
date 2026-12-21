@@ -44,6 +44,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// Saves an edited file a moment after typing stops. New notes stay in
     /// the session until they are saved with a name.
     public var savesAutomatically = false
+    /// At launch, ask GitHub whether a newer release exists.
+    public var checksForUpdates = true
+    /// A release the person chose to skip; no reminder for it again.
+    public var skippedUpdateVersion = ""
 
     public init() {}
 
@@ -102,6 +106,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         zoom = try container.decodeIfPresent(Double.self, forKey: .zoom) ?? defaults.zoom
         showsInvisibles = try flag(.showsInvisibles, defaults.showsInvisibles)
         savesAutomatically = try flag(.savesAutomatically, defaults.savesAutomatically)
+        checksForUpdates = try flag(.checksForUpdates, defaults.checksForUpdates)
+        skippedUpdateVersion = try container.decodeIfPresent(String.self, forKey: .skippedUpdateVersion) ?? ""
         sourceFontFamily = try container.decodeIfPresent(String.self, forKey: .sourceFontFamily) ?? ""
         richFontFamily = try container.decodeIfPresent(String.self, forKey: .richFontFamily) ?? ""
         richLineHeight = try container.decodeIfPresent(Double.self, forKey: .richLineHeight) ?? defaults.richLineHeight

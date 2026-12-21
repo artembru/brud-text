@@ -6,6 +6,20 @@ All notable changes are recorded here, in the format of
 
 ## [Unreleased]
 
+### Added
+
+- Update check: when Brud Text opens it asks GitHub whether a newer release
+  is out and offers Update Now, which installs it and reopens the app with
+  your tabs. Brud Text ▸ Check for Updates… does the same on demand; Settings
+  ▸ General turns the check off. This is the app's only network request.
+
+### Fixed
+
+- An emptied new note, or a file back to its saved text, no longer shows the
+  unsaved dot on the window's close button.
+- Highlighting grammars are found on every toolchain (older Xcode keeps
+  resource files in a different place inside their bundles).
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

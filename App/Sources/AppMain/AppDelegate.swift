@@ -36,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if SingleInstance.isHandingOver { return SingleInstance.finishHandOver() }
         SettingsController.shared.apply()
         _ = restoreSessionOnce()
+        UpdateController.checkAtLaunch()
     }
 
     func applicationShouldOpenUntitledFile(_: NSApplication) -> Bool {
@@ -65,6 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
               let text = try? String(contentsOf: url, encoding: .utf8)
         else { return NSLog("Brud Text: Acknowledgements.txt is missing from the app") }
         ReadOnlyTextWindow.show(title: String(localized: "Acknowledgements"), text: text)
+    }
+
+    @objc func checkForUpdates(_: Any?) {
+        UpdateController.check(userAsked: true)
     }
 
     @objc func showKeyboardShortcuts(_: Any?) {
