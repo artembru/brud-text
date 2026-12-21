@@ -37,6 +37,8 @@ Gate: quitting and relaunching restores every open tab and unsaved buffer.
 - [x] E1. Document model with encoding and line-ending detection
 - [x] E2. Autosave and recovery
 - [x] E3. Session restore
+- [x] B4. Markdown document type, imported type declaration, "Make Default for Markdown Files" command (first-launch question and Settings button arrive with F3)
+- [ ] Q1. Spike: an ad-hoc signed Quick Look preview extension loads (decides Q2)
 - [ ] E4. Folder sidebar with file watching and external-change handling
 - [ ] E5. Quick open
 
@@ -52,12 +54,14 @@ Gate: switching modes keeps cursor and scroll position and never changes the fil
 - [ ] D7. Tables as aligned monospace text
 - [ ] D8. Mode switch command, state kept across the switch, round-trip tests
 - [ ] F2. Rich-mode typography in both themes
+- [ ] D9-QL. `MarkdownKit.renderPreview` entry point with no app dependencies, for the Quick Look preview
 
 ## Phase 4: Polish and release
 
 Gate: a notarized v0.1.0 DMG is published and installs on a fresh Mac without warnings.
 
 - [ ] F3. Settings window
+- [ ] Q2. Quick Look preview extension (Space in Finder), signing order in the release script, Settings button; only if Q1 passes
 - [ ] F4. App icon and final window chrome (icon done; window chrome open)
 - [ ] G1. Signing, notarization and DMG in `scripts/release.sh`
 - [ ] G2. `release.yml` on version tags

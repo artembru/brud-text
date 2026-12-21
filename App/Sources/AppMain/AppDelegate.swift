@@ -35,6 +35,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         !restoreSessionOnce()
     }
 
+    @objc func makeDefaultForMarkdown(_: Any?) {
+        DefaultAppCommand.makeDefaultForMarkdown()
+    }
+
     func applicationShouldTerminate(_: NSApplication) -> NSApplication.TerminateReply {
         SessionController.shared.prepareToTerminate()
         return .terminateNow
@@ -42,5 +46,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationSupportsSecureRestorableState(_: NSApplication) -> Bool {
         true
+    }
+}
+
+extension AppDelegate: NSMenuItemValidation {
+    /// Shows a check mark once Brud Text already opens Markdown files.
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(makeDefaultForMarkdown(_:)) {
+            menuItem.state = DefaultAppCommand.isDefaultForMarkdown ? .on : .off
+        }
+        return true
     }
 }

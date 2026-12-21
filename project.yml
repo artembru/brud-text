@@ -45,15 +45,35 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.productivity
         NSHumanReadableCopyright: Copyright 2026 Artem Brudastov. Apache License 2.0.
+        # Markdown is claimed as the default; other text only as an alternative.
         CFBundleDocumentTypes:
+          - CFBundleTypeName: Markdown Document
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Default
+            LSItemContentTypes:
+              - net.daringfireball.markdown
+            NSDocumentClass: BrudTextDocument
           - CFBundleTypeName: Text Document
             CFBundleTypeRole: Editor
             LSHandlerRank: Alternate
             LSItemContentTypes:
               - public.plain-text
-              - net.daringfireball.markdown
               - public.text
             NSDocumentClass: BrudTextDocument
+        # So the Markdown type resolves on Macs where no other app declares it.
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: net.daringfireball.markdown
+            UTTypeDescription: Markdown Document
+            UTTypeConformsTo:
+              - public.plain-text
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - md
+                - markdown
+                - mdown
+                - mkd
+              public.mime-type:
+                - text/markdown
     settings:
       base:
         PRODUCT_NAME: Brud Text

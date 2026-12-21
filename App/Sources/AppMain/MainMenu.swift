@@ -23,6 +23,11 @@ enum MainMenu {
             #selector(NSApplication.orderFrontStandardAboutPanel(_:))
         ))
         menu.addItem(.separator())
+        menu.addItem(item(
+            String(localized: "Make Default for Markdown Files"),
+            #selector(AppDelegate.makeDefaultForMarkdown(_:))
+        ))
+        menu.addItem(.separator())
         let services = NSMenuItem(title: String(localized: "Services"), action: nil, keyEquivalent: "")
         services.submenu = NSMenu()
         NSApp.servicesMenu = services.submenu

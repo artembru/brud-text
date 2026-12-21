@@ -39,6 +39,9 @@ All notable changes are recorded here, in the format of
   saved a second after each change and on quit. Quitting no longer asks to
   save; everything comes back at the next launch, also after a crash.
   Closing a single window still asks.
+- Brud Text registers as an app for Markdown files (default rank) and for
+  other text (alternative rank). Brud Text ▸ Make Default for Markdown Files
+  asks macOS to open `.md` files with it.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 
