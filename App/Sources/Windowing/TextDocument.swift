@@ -83,8 +83,11 @@ final class TextDocument: NSDocument {
                   .contentModificationDate,
               modified != fileModificationDate
         else { return }
+        let selection = engine?.selectedRange
         do {
             try revert(toContentsOf: fileURL, ofType: fileType)
+            // Keep the caret where it was rather than jumping to the top.
+            if let selection { restoreSelection(location: selection.location, length: selection.length) }
         } catch {
             presentError(error)
         }

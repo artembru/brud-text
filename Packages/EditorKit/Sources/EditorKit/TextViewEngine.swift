@@ -31,7 +31,11 @@ public final class TextViewEngine: NSObject, EditorEngine {
 
     public var text: String {
         get { textView.string }
-        set { textView.string = newValue }
+        set {
+            textView.string = newValue
+            // A newly loaded text starts at the top, not with the caret at its end.
+            textView.setSelectedRange(NSRange(location: 0, length: 0))
+        }
     }
 
     public var mode: EditorMode = .source {
