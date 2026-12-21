@@ -68,7 +68,8 @@ All notable changes are recorded here, in the format of
   never fetched. Tables are set in the monospaced font so columns align.
 - Finder preview: pressing Space on a Markdown file in Finder shows it the
   way rich mode draws it (a Quick Look extension, sandboxed, no web view).
-  Long files show their first 200,000 characters with a note.
+  Long files show their first 200,000 characters with a note. Task lists
+  show the same drawn checkboxes as the editor (`RichTextView`, shared).
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

@@ -7,7 +7,7 @@ import WorkspaceKit
 /// The Finder preview (Space on a Markdown file): the file drawn the way rich
 /// mode draws it, read-only, in a TextKit 1 text view. No web view.
 final class PreviewViewController: NSViewController, QLPreviewingController {
-    private let textView = NSTextView(usingTextLayoutManager: false)
+    private let textView = RichTextView(usingTextLayoutManager: false)
     private let layoutDelegate = RichLayoutDelegate()
 
     override func loadView() {
@@ -20,6 +20,9 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
         textView.layoutManager?.delegate = layoutDelegate
+        let theme = Theme.standard()
+        textView.taskCheckboxColor = theme.syntaxCodeColor
+        textView.quoteBarColor = theme.syntaxMarkerColor
 
         let scrollView = NSScrollView()
         scrollView.hasVerticalScroller = true

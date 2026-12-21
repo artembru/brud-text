@@ -3,7 +3,7 @@ import MarkdownKit
 
 /// The text view: plain text editing plus the current-line highlight,
 /// auto-indent and the editor commands in `EditorCommand`.
-final class EditorTextView: NSTextView {
+final class EditorTextView: RichTextView {
     var currentLineBackground: NSColor = .clear
     /// Inserted by Shift Right; a tab until indentation settings arrive.
     var indentUnit = "\t"
@@ -24,7 +24,6 @@ final class EditorTextView: NSTextView {
 
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
-        drawQuoteBars(in: rect)
         guard let lineRect = currentLineRect(), lineRect.intersects(rect) else { return }
         currentLineBackground.setFill()
         lineRect.fill()
@@ -63,25 +62,6 @@ final class EditorTextView: NSTextView {
         return lineRect
     }
 
-    var quoteBarColor: NSColor = .tertiaryLabelColor
-
-    /// A thin bar beside every line of a block quote in rich mode.
-    private func drawQuoteBars(in rect: NSRect) {
-        guard let layoutManager, let textContainer, let storage = textStorage else { return }
-        let glyphs = layoutManager.glyphRange(forBoundingRect: rect, in: textContainer)
-        let characters = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
-        quoteBarColor.setFill()
-        storage.enumerateAttribute(.markdownQuote, in: characters) { value, range, _ in
-            guard value != nil else { return }
-            let quoteGlyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-            var bar = layoutManager.boundingRect(forGlyphRange: quoteGlyphs, in: textContainer)
-            bar.origin.x = textContainerOrigin.x + EditorLayout.quoteBarInset
-            bar.origin.y += textContainerOrigin.y
-            bar.size.width = EditorLayout.quoteBarWidth
-            bar.fill()
-        }
-    }
-
     /// Draws each image in the space its line reserved below itself.
     private func drawImages(in dirtyRect: NSRect) {
         guard let layoutManager, let textContainer, let storage = textStorage, let imageCache else { return }
@@ -104,25 +84,11 @@ final class EditorTextView: NSTextView {
 
     // MARK: Task checkboxes
 
-    /// Draws a checkbox over each task marker on screen; the marker's own
-    /// characters are clear, so the checkbox replaces them visually.
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         drawImages(in: dirtyRect)
-        forEachVisibleTask { rect, isChecked in
-            guard rect.intersects(dirtyRect) else { return }
-            let symbol = isChecked ? "checkmark.square" : "square"
-            let configuration = NSImage.SymbolConfiguration(pointSize: rect.height * 0.8, weight: .regular)
-                .applying(.init(paletteColors: [taskCheckboxColor]))
-            guard let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
-                .withSymbolConfiguration(configuration)
-            else { return }
-            let origin = NSPoint(x: rect.midX - image.size.width / 2, y: rect.midY - image.size.height / 2)
-            image.draw(in: NSRect(origin: origin, size: image.size))
-        }
     }
 
-    var taskCheckboxColor: NSColor = .secondaryLabelColor
     weak var imageCache: ImageCache?
 
     /// A click on a checkbox toggles "[ ]" and "[x]" as an ordinary, undoable edit.
@@ -142,24 +108,6 @@ final class EditorTextView: NSTextView {
         guard shouldChangeText(in: range, replacementString: replacement) else { return }
         replaceCharacters(in: range, with: replacement)
         didChangeText()
-    }
-
-    private func forEachVisibleTask(_ body: (NSRect, Bool) -> Void) {
-        forEachVisibleTask { rect, isChecked, _ in body(rect, isChecked) }
-    }
-
-    private func forEachVisibleTask(_ body: (NSRect, Bool, NSRange) -> Void) {
-        guard let layoutManager, let textContainer, let storage = textStorage else { return }
-        let glyphs = layoutManager.glyphRange(forBoundingRect: visibleRect, in: textContainer)
-        let characters = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
-        storage.enumerateAttribute(.markdownTask, in: characters) { value, range, _ in
-            guard let isChecked = value as? Bool else { return }
-            let markerGlyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-            var rect = layoutManager.boundingRect(forGlyphRange: markerGlyphs, in: textContainer)
-            rect.origin.x += textContainerOrigin.x
-            rect.origin.y += textContainerOrigin.y
-            body(rect, isChecked, range)
-        }
     }
 
     // MARK: Indentation

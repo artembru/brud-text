@@ -133,13 +133,13 @@ struct RichStylerTests {
 
 @MainActor
 struct MarkdownPreviewTests {
-    @Test func rendersRichTextAndKeepsTaskMarkersReadable() throws {
+    @Test func rendersRichTextWithTaskCheckboxes() throws {
         let rendering = try MarkdownPreview.render("# Title\n\n- [ ] task\n", theme: .standard())
         let text = rendering.text
         #expect(text.string == "# Title\n\n- [ ] task\n")
         #expect(text.attribute(.markdownHidden, at: 0, effectiveRange: nil) != nil)
         let marker = (text.string as NSString).range(of: "[ ]").location
-        #expect(text.attribute(.markdownTask, at: marker, effectiveRange: nil) == nil)
+        #expect(text.attribute(.markdownTask, at: marker, effectiveRange: nil) as? Bool == false)
         #expect(!rendering.isTruncated)
     }
 

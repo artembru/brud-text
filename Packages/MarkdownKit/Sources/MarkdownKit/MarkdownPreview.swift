@@ -2,8 +2,9 @@ import AppKit
 import ThemeKit
 
 /// Rich rendering of a whole Markdown text for read-only display, such as the
-/// Finder preview. Needs no editor: show the result in a TextKit 1 text view
-/// whose layout manager delegate is a `RichLayoutDelegate`.
+/// Finder preview. Needs no editor: show the result in a `RichTextView` (it
+/// draws the checkboxes and quote bars) whose layout manager delegate is a
+/// `RichLayoutDelegate`.
 @MainActor
 public enum MarkdownPreview {
     /// Longer texts are cut here so previews stay fast and small.
@@ -32,8 +33,7 @@ public enum MarkdownPreview {
             range: all,
             captures: tree.captures(.richElements, in: all, text: text),
             theme: theme,
-            revealed: NSRange(location: NSNotFound, length: 0),
-            taskMarkersAsText: true
+            revealed: NSRange(location: NSNotFound, length: 0)
         )
         return Rendering(text: storage, isTruncated: isTruncated)
     }

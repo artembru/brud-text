@@ -28,16 +28,14 @@ public enum RichStyler {
     /// `revealed` (the caret or selection) stay visible, so what is being
     /// edited is always shown as typed.
     /// `imageHeight` gives the height to reserve below a line for an image
-    /// source, or nil when the image cannot be shown. `taskMarkersAsText`
-    /// leaves "[ ]" and "[x]" visible for views that draw no checkboxes.
+    /// source, or nil when the image cannot be shown.
     public static func style(
         _ storage: NSTextStorage,
         range: NSRange,
         captures: [SyntaxCapture],
         theme: Theme,
         revealed: NSRange,
-        imageHeight: (String) -> CGFloat? = { _ in nil },
-        taskMarkersAsText: Bool = false
+        imageHeight: (String) -> CGFloat? = { _ in nil }
     ) {
         guard range.length > 0 else { return }
         let text = storage.string as NSString
@@ -56,9 +54,7 @@ public enum RichStyler {
         for (name, part) in ranged { applyBlock(name, part, storage, theme) }
         for (name, part) in ranged { applyInline(name, part, storage, theme) }
         for (name, part) in ranged where name.hasPrefix("list.") || name.hasPrefix("task.") {
-            // Without an editor to draw checkboxes, task markers stay as text.
-            let keepMarker = overlaps(part, revealedLines) || (taskMarkersAsText && name.hasPrefix("task."))
-            applyList(name, part, storage, theme, onRevealedLine: keepMarker)
+            applyList(name, part, storage, theme, onRevealedLine: overlaps(part, revealedLines))
         }
         for (name, part) in ranged where name == "image.source" {
             reserveImage(source: part, storage, imageHeight: imageHeight)
@@ -120,7 +116,7 @@ public enum RichStyler {
     ) {
         switch name {
         case "list.item":
-            hangIndent(item: part, storage, theme)
+            hangIndent(item: part, storage, theme, bulletHidden: !onRevealedLine)
         case "list.bullet" where !onRevealedLine:
             if isTaskItem(bullet: part, storage) {
                 // A task shows only its checkbox, as in note apps.
@@ -144,7 +140,7 @@ public enum RichStyler {
 
     /// Wrapped lines of a list item line up under its text, not its marker:
     /// the indent is the width of the line's prefix up to the text.
-    private static func hangIndent(item: NSRange, _ storage: NSTextStorage, _ theme: Theme) {
+    private static func hangIndent(item: NSRange, _ storage: NSTextStorage, _ theme: Theme, bulletHidden: Bool) {
         let text = storage.string as NSString
         let firstLine = text.lineRange(for: NSRange(location: item.location, length: 0))
         let line = text.substring(with: firstLine) as NSString
@@ -153,7 +149,11 @@ public enum RichStyler {
             options: .regularExpression
         )
         guard contentStart.location != NSNotFound else { return }
-        let prefix = line.substring(with: contentStart)
+        var prefix = line.substring(with: contentStart)
+        if bulletHidden, prefix.contains("[") {
+            // A task's bullet is hidden, so only its indentation and checkbox take space.
+            prefix = prefix.replacingOccurrences(of: #"^(\s*)[-*+]\s+"#, with: "$1", options: .regularExpression)
+        }
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = ThemeDefaults.richLineSpacing
         paragraph.headIndent = (prefix as NSString).size(withAttributes: [.font: theme.richBodyFont]).width
