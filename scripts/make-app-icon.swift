@@ -1,13 +1,18 @@
 // Draws the app icon from docs/brand/logo-b-transparent.png: the B mark with
-// the word "text" under it, on white, following docs/brand/README.md.
+// "TEXT" in wide-spaced capitals under it, on a dark plate, following
+// docs/brand/README.md.
 // Usage: swift scripts/make-app-icon.swift  (run from the repository root)
 import AppKit
 
 let logoPath = "docs/brand/logo-b-transparent.png"
 let iconSet = "App/Resources/Assets.xcassets/AppIcon.appiconset"
-let ink = NSColor(srgbRed: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255, alpha: 1)
-let rule = NSColor(srgbRed: 0xE8 / 255, green: 0xE8 / 255, blue: 0xE8 / 255, alpha: 1)
-let wordFontName = "Quicksand-Medium" // falls back to the system rounded font
+let plate = NSColor(srgbRed: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255, alpha: 1) // brand ink
+let markColor = NSColor.white
+let wordColor = NSColor(srgbRed: 0x9A / 255, green: 0x9A / 255, blue: 0xA0 / 255, alpha: 1)
+let wordFontName = "Quicksand-Regular" // falls back to the system rounded font
+// The slab stem carries more weight than the round bowls, so the B is moved right
+// of the geometric centre to look centred.
+let opticalShift: CGFloat = 16
 
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))
@@ -41,7 +46,7 @@ guard let mark = logoCG.cropping(to: opaqueBounds(of: logoCG)) else { fail("Cann
 
 func wordFont(size: CGFloat) -> NSFont {
     if let font = NSFont(name: wordFontName, size: size) { return font }
-    let base = NSFont.systemFont(ofSize: size, weight: .medium)
+    let base = NSFont.systemFont(ofSize: size, weight: .regular)
     let rounded = base.fontDescriptor.withDesign(.rounded) ?? base.fontDescriptor
     return NSFont(descriptor: rounded, size: size) ?? base
 }
@@ -59,23 +64,33 @@ func renderIcon(pixels: Int) -> Data {
     NSGraphicsContext.current?.cgContext.scaleBy(x: scale, y: scale)
 
     let body = NSRect(x: 100, y: 100, width: 824, height: 824)
-    let shape = NSBezierPath(roundedRect: body, xRadius: 185, yRadius: 185)
-    NSColor.white.setFill()
-    shape.fill()
-    rule.setStroke()
-    shape.lineWidth = 4
-    shape.stroke()
+    plate.setFill()
+    NSBezierPath(roundedRect: body, xRadius: 185, yRadius: 185).fill()
 
     let markWidth: CGFloat = 470
     let markHeight = markWidth * CGFloat(mark.height) / CGFloat(mark.width)
-    let markRect = NSRect(x: 512 - markWidth / 2, y: 430, width: markWidth, height: markHeight)
-    NSGraphicsContext.current?.cgContext.draw(mark, in: markRect)
+    let markRect = NSRect(x: 512 - markWidth / 2 + opticalShift, y: 430, width: markWidth, height: markHeight)
+    if let context = NSGraphicsContext.current?.cgContext {
+        // Paint the black mark white: draw it, then fill its shape with the mark colour.
+        context.saveGState()
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        context.draw(mark, in: markRect)
+        context.setBlendMode(.sourceIn)
+        context.setFillColor(markColor.cgColor)
+        context.fill(markRect)
+        context.endTransparencyLayer()
+        context.restoreGState()
+    }
 
-    let word = NSAttributedString(string: "text", attributes: [
-        .font: wordFont(size: 150), .foregroundColor: ink,
+    // Capitals tracked out so the word spans exactly the width of the B.
+    let font = wordFont(size: 78)
+    let plainWidth = NSAttributedString(string: "TEXT", attributes: [.font: font]).size().width
+    let kern = (markWidth - plainWidth) / 3
+    let word = NSAttributedString(string: "TEXT", attributes: [
+        .font: font, .foregroundColor: wordColor, .kern: kern,
     ])
-    let wordSize = word.size()
-    word.draw(at: NSPoint(x: 512 - wordSize.width / 2, y: 225))
+    let wordWidth = word.size().width - kern // no tracking after the last letter
+    word.draw(at: NSPoint(x: markRect.midX - wordWidth / 2, y: 270))
 
     NSGraphicsContext.restoreGraphicsState()
     guard let png = bitmap.representation(using: .png, properties: [:]) else { fail("Cannot encode PNG") }

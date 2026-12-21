@@ -7,7 +7,9 @@ Brud Text is part of the Brud family of projects: "Brud" plus one word.
 - `logo-b-transparent.png`: the B mark on a transparent background.
 - `logo-b-white.png`: the B mark on white.
 
-The app icon is the B mark with the word "text" set under the letter, on white.
+The app icon is the white B mark on a dark (`#1f1f1f`) plate, moved slightly right
+so it looks centred, with "TEXT" in light grey, wide-spaced capitals under it,
+spanning the width of the B.
 
 The Brud name and the B mark identify Artem Brudastov's projects. The Apache 2.0
 license covers the source code, not the name or the mark. Forks should use their
@@ -33,5 +35,5 @@ bundles no fonts; Quicksand is used only in the icon and wordmark.
 `scripts/make-app-icon.swift` draws every size of the icon into
 `App/Resources/Assets.xcassets/AppIcon.appiconset` from the transparent B mark.
 Run it from the repository root after changing the mark or the layout. It sets
-"text" in Quicksand Medium when that font is installed and in the system
+"TEXT" in Quicksand Regular when that font is installed and in the system
 rounded font otherwise.
