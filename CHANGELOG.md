@@ -81,6 +81,10 @@ All notable changes are recorded here, in the format of
   block at the cursor (paragraph, heading, code block, quote, table, a whole
   list, or a list item among its siblings) with its neighbour, keeping the
   spacing, as one undoable edit.
+- Rich mode drag handles: a grip appears left of the block under the
+  pointer; drag it to move the block among its siblings (an insertion line
+  shows where, Escape cancels), click it to select the block. One undo
+  reverts the whole move.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

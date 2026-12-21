@@ -23,3 +23,35 @@ struct MoveBlockTests {
         #expect(view.onMoveBlock == nil)
     }
 }
+
+@MainActor
+struct DragHandleTests {
+    @Test func richModeHasAHandleAndAMarginForIt() throws {
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = "One.\n\nTwo.\n\nThree.\n"
+        engine.language = .markdown
+        let view = try #require((engine.view as? NSScrollView)?.documentView as? EditorTextView)
+        #expect(view.dragHandle == nil)
+        engine.mode = .rich
+        #expect(view.dragHandle != nil)
+        #expect(view.textContainerInset.width == DragHandleLayout.gutter)
+        engine.mode = .source
+        #expect(view.dragHandle == nil)
+    }
+
+    @Test func dropMovesTheBlockSeveralPlacesInOneUndoStep() throws {
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = "One.\n\nTwo.\n\nThree.\n"
+        engine.language = .markdown
+        let view = try #require((engine.view as? NSScrollView)?.documentView as? EditorTextView)
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        let host = UndoHostForSlash(undo)
+        view.delegate = host
+        engine.moveBlock(at: 0, by: 2)
+        #expect(engine.text == "Two.\n\nThree.\n\nOne.\n")
+        undo.undo()
+        #expect(engine.text == "One.\n\nTwo.\n\nThree.\n")
+        withExtendedLifetime(host) {}
+    }
+}

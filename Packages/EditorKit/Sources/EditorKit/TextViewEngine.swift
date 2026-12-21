@@ -266,6 +266,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
             richMode.leave(theme: theme)
             scrollView.rulersVisible = rulersVisibleInSource
         }
+        updateDragHandle()
         highlightVisibleText()
         scrollToLine(at: anchor)
     }

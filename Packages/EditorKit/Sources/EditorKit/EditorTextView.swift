@@ -89,11 +89,41 @@ final class EditorTextView: RichTextView {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         drawImages(in: dirtyRect)
+        dragHandle?.draw()
     }
 
     weak var imageCache: ImageCache?
     /// Set for Markdown documents; nil elsewhere.
     var slashMenu: SlashMenu?
+    /// Set in rich mode only.
+    var dragHandle: BlockDragHandle? {
+        didSet { needsDisplay = true }
+    }
+
+    // MARK: Drag handle
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for area in trackingAreas where area.owner === self && area.userInfo?["dragHandle"] != nil {
+            removeTrackingArea(area)
+        }
+        addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+            owner: self,
+            userInfo: ["dragHandle": true]
+        ))
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        dragHandle?.pointerMoved(to: convert(event.locationInWindow, from: nil))
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        dragHandle?.pointerExited()
+    }
 
     // MARK: Slash menu
 
@@ -119,6 +149,7 @@ final class EditorTextView: RichTextView {
 
     /// A click on a checkbox toggles "[ ]" and "[x]" as an ordinary, undoable edit.
     override func mouseDown(with event: NSEvent) {
+        if dragHandle?.mouseDown(event) == true { return }
         let point = convert(event.locationInWindow, from: nil)
         var toggled = false
         forEachVisibleTask { rect, isChecked, range in

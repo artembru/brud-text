@@ -2,6 +2,38 @@ import AppKit
 import MarkdownKit
 
 extension TextViewEngine {
+    /// Moves the block at `offset` by `positions` among its siblings (a drag
+    /// of its handle) as a single undo step.
+    func moveBlock(at offset: Int, by positions: Int) {
+        guard positions != 0 else { return }
+        let undo = textView.undoManager
+        undo?.beginUndoGrouping()
+        textView.setSelectedRange(NSRange(location: offset, length: 0))
+        for _ in 0 ..< abs(positions) {
+            moveBlock(positions > 0 ? .down : .up)
+        }
+        undo?.endUndoGrouping()
+    }
+
+    /// Rich mode shows a drag handle in a left margin; source mode has
+    /// neither.
+    func updateDragHandle() {
+        guard mode == .rich, let tree = highlighter?.markdownTree else {
+            textView.dragHandle = nil
+            textView.textContainerInset = EditorLayout.textInset
+            return
+        }
+        let handle = BlockDragHandle(textView: textView)
+        handle.blocks = { [weak self] in
+            guard let self else { return [] }
+            return tree.blocks(in: textView.string)
+        }
+        handle.move = { [weak self] offset, positions in self?.moveBlock(at: offset, by: positions) }
+        handle.color = theme.syntaxMarkerColor
+        textView.dragHandle = handle
+        textView.textContainerInset = NSSize(width: DragHandleLayout.gutter, height: EditorLayout.textInset.height)
+    }
+
     /// Swaps the block at the caret with its neighbour as one undoable edit,
     /// keeping the caret at the same place inside the moved block.
     func moveBlock(_ direction: MoveDirection) {
