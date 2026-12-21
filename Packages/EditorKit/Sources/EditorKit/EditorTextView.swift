@@ -40,6 +40,7 @@ final class EditorTextView: RichTextView {
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)
         if let before { setNeedsDisplay(before) }
         if let after = currentLineRect() { setNeedsDisplay(after) }
+        multiCursor.selectionChanged()
         onSelectionChange?()
     }
 
@@ -88,11 +89,33 @@ final class EditorTextView: RichTextView {
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
+        multiCursor.draw(
+            in: dirtyRect,
+            insertionColor: insertionPointColor,
+            selectionColor: (selectedTextAttributes[.backgroundColor] as? NSColor) ?? .selectedTextBackgroundColor
+        )
         drawImages(in: dirtyRect)
         dragHandle?.draw()
     }
 
     weak var imageCache: ImageCache?
+    private(set) lazy var multiCursor = MultiCursor(textView: self)
+
+    // MARK: Multiple cursors
+
+    /// Editing and movement keys while several cursors exist.
+    private func handleMultiCursorCommand(_ selector: Selector) -> Bool {
+        switch selector {
+        case #selector(deleteBackward(_:)): multiCursor.deleteBackward()
+        case #selector(deleteForward(_:)): multiCursor.deleteForward()
+        case #selector(insertNewline(_:)): multiCursor.insert(lineEnding)
+        case #selector(insertTab(_:)): multiCursor.insert("\t")
+        case #selector(cancelOperation(_:)): multiCursor.clear()
+        default: return multiCursor.move(selector)
+        }
+        return true
+    }
+
     /// Set for Markdown documents; nil elsewhere.
     var slashMenu: SlashMenu?
     /// Set in rich mode only.
@@ -128,6 +151,11 @@ final class EditorTextView: RichTextView {
     // MARK: Slash menu
 
     override func insertText(_ string: Any, replacementRange: NSRange) {
+        if multiCursor.isActive, !hasMarkedText() {
+            // Input methods compose at one place only; plain typing goes to every cursor.
+            multiCursor.insert((string as? String) ?? (string as? NSAttributedString)?.string ?? "")
+            return
+        }
         super.insertText(string, replacementRange: replacementRange)
         if (string as? String) == "/" || (string as? NSAttributedString)?.string == "/" {
             slashMenu?.slashTyped(at: selectedRange().location - 1)
@@ -137,6 +165,7 @@ final class EditorTextView: RichTextView {
     }
 
     override func doCommand(by selector: Selector) {
+        if multiCursor.isActive, handleMultiCursorCommand(selector) { return }
         if slashMenu?.handle(selector) == true { return }
         super.doCommand(by: selector)
         slashMenu?.textOrSelectionChanged()
@@ -150,6 +179,12 @@ final class EditorTextView: RichTextView {
     /// A click on a checkbox toggles "[ ]" and "[x]" as an ordinary, undoable edit.
     override func mouseDown(with event: NSEvent) {
         if dragHandle?.mouseDown(event) == true { return }
+        if event.modifierFlags.contains(.option), !event.modifierFlags.contains(.command) {
+            // Option-click adds a cursor (Option-drag keeps its rectangular selection).
+            let location = characterIndexForInsertion(at: convert(event.locationInWindow, from: nil))
+            multiCursor.add(NSRange(location: location, length: 0))
+            return
+        }
         let point = convert(event.locationInWindow, from: nil)
         var toggled = false
         forEachVisibleTask { rect, isChecked, range in

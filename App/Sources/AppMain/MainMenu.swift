@@ -113,6 +113,9 @@ enum MainMenu {
             [.command, .control]
         ))
         menu.addItem(.separator())
+        let cursors = NSMenuItem(title: String(localized: "Multiple Cursors"), action: nil, keyEquivalent: "")
+        cursors.submenu = multipleCursorsMenu()
+        menu.addItem(cursors)
         let find = NSMenuItem(title: String(localized: "Find"), action: nil, keyEquivalent: "")
         find.submenu = findMenu()
         menu.addItem(find)
@@ -124,6 +127,38 @@ enum MainMenu {
         let key: String
         let action: NSTextFinder.Action
         var modifiers: NSEvent.ModifierFlags = [.command]
+    }
+
+    /// Option-click also adds a cursor; Escape returns to one.
+    private static func multipleCursorsMenu() -> NSMenu {
+        let menu = NSMenu(title: String(localized: "Multiple Cursors"))
+        let arrow = { (key: Int) in String(UnicodeScalar(key).map(Character.init) ?? " ") }
+        menu.addItem(item(String(localized: "Add Next Occurrence"), EditorCommand.addNextOccurrence, "d"))
+        menu.addItem(item(
+            String(localized: "Select All Occurrences"),
+            EditorCommand.selectAllOccurrences,
+            "g",
+            [.command, .control]
+        ))
+        menu.addItem(item(
+            String(localized: "Add Cursor Above"),
+            EditorCommand.addCursorAbove,
+            arrow(NSUpArrowFunctionKey),
+            [.control, .shift]
+        ))
+        menu.addItem(item(
+            String(localized: "Add Cursor Below"),
+            EditorCommand.addCursorBelow,
+            arrow(NSDownArrowFunctionKey),
+            [.control, .shift]
+        ))
+        menu.addItem(item(
+            String(localized: "Split Selection into Lines"),
+            EditorCommand.splitSelectionIntoLines,
+            "l",
+            [.command, .shift]
+        ))
+        return menu
     }
 
     private static func findMenu() -> NSMenu {

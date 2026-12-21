@@ -85,6 +85,11 @@ All notable changes are recorded here, in the format of
   pointer; drag it to move the block among its siblings (an insertion line
   shows where, Escape cancels), click it to select the block. One undo
   reverts the whole move.
+- Multiple cursors (Edit ▸ Multiple Cursors): Option-click adds a cursor,
+  ⌃⇧↑/↓ adds one above or below, ⌘D adds the next occurrence of the
+  selection, ⌃⌘G selects every occurrence, ⇧⌘L puts a cursor at the end of
+  each selected line. Typing, Delete, Return, Tab and the arrow keys act at
+  every cursor as one undo step; Escape returns to one cursor.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

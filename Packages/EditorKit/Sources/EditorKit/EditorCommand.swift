@@ -10,4 +10,9 @@ public enum EditorCommand {
     public static let toggleRichMode = #selector(EditorTextView.toggleRichMode(_:))
     public static let moveBlockUp = #selector(EditorTextView.moveBlockUp(_:))
     public static let moveBlockDown = #selector(EditorTextView.moveBlockDown(_:))
+    public static let addCursorAbove = #selector(EditorTextView.addCursorAbove(_:))
+    public static let addCursorBelow = #selector(EditorTextView.addCursorBelow(_:))
+    public static let addNextOccurrence = #selector(EditorTextView.addNextOccurrence(_:))
+    public static let selectAllOccurrences = #selector(EditorTextView.selectAllOccurrences(_:))
+    public static let splitSelectionIntoLines = #selector(EditorTextView.splitSelectionIntoLines(_:))
 }

@@ -62,7 +62,7 @@ Moved into v0.1 at the owner's request (2026-12-21).
 
 - [x] D10. Slash menu for inserting blocks
 - [x] D11. Block drag handles
-- [ ] C8. Multi-cursor editing
+- [x] C8. Multi-cursor editing
 
 ## Phase 4: Polish and release
 
