@@ -14,3 +14,5 @@ All notable changes are recorded here, in the format of
 - `EditorEngine` protocol v1 with an `NSTextView` (TextKit 1) implementation.
 - A document window that opens, edits and saves UTF-8 text files without
   changing bytes the user did not edit, with native tabs and the find bar.
+- Test fixtures for every Markdown block type and for byte-exact edge cases,
+  plus `scripts/make-fixtures.sh` for the 10,000-line and 10 MB benchmark files.
