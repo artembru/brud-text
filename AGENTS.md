@@ -34,7 +34,9 @@ a source mode and a rich mode over the same plain text. Read
 - **Describe the product on its own terms.** No file in this repository names
   or compares against a commercial editor.
 - **Light is a requirement.** The budgets in `docs/architecture/overview.md` are
-  tested in CI. A change that breaks a budget is not done.
+  measured in CI (report only: shared runners are much slower) and enforced on
+  the reference Mac with `scripts/benchmark.sh` before each release. A change
+  that breaks a budget there is not done.
 - **No copyleft.** GPL, LGPL and AGPL dependencies or copied code are not
   accepted. Reused permissive code keeps its notice and is listed in
   `docs/THIRD_PARTY_LICENSES.md`.

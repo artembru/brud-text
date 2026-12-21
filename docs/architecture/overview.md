@@ -94,7 +94,9 @@ without touching the rest of the app.
 ## Performance budgets
 
 `scripts/benchmark.sh` measures the editor-side budgets and fails when one is
-exceeded; CI runs it on every push. First measurements on an Apple M2
+exceeded. CI runs it on every push and reports the numbers without failing (shared
+runners are 5 to 10 times slower); the budgets are enforced on the reference
+Mac before each release. First measurements on an Apple M2
 (2026-12-21): opening the 10 MB file takes 70 ms to the first screen, and
 p95 keystroke and page-down times stay under 5 ms in both large fixtures.
 Download size, launch time, memory and idle CPU need the built app and are
