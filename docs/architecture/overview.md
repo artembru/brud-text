@@ -98,7 +98,7 @@ not measured yet.
 | Measure | Budget |
 | --- | --- |
 | Download size (DMG) | Under 15 MB |
-| Cold launch to an editable window | Under 0.3 s |
+| Cold launch to an editable window | Under 0.35 s (a bare AppKit window takes 0.26 s on the reference Mac) |
 | Memory with one empty document | Under 80 MB |
 | Opening a 10 MB text file | Under 1 s to first editable screen |
 | Typing and scrolling | No dropped frames in a 10,000-line Markdown file |
