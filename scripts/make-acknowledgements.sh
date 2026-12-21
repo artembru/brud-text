@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Writes App/Resources/Acknowledgements.txt from the license files of the
 # resolved packages, for the Acknowledgements window. Run after a dependency
-# changes (and list it in THIRD_PARTY_LICENSES.md).
+# changes (and list it in docs/THIRD_PARTY_LICENSES.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 (cd Packages/EditorKit && swift package resolve >/dev/null)

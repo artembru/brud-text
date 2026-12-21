@@ -76,7 +76,9 @@ prefer Xcode.
 | [docs/workstreams/](docs/workstreams/) | One brief per workstream |
 | [docs/roadmap.md](docs/roadmap.md) | Phases, gates and the task queue per workstream |
 | [CLAUDE.md](CLAUDE.md) | Coding rules for AI coding sessions |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+| [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) | How to contribute |
+| [.github/SECURITY.md](.github/SECURITY.md) | How to report a security problem |
+| [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md) | Open-source parts and their licenses |
 
 ## License
 

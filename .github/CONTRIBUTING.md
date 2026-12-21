@@ -15,7 +15,7 @@ sync, collaboration, web views, other platforms.
 
 1. Open an issue first for anything bigger than a small fix.
 2. Branch from `main`. One change per pull request, in one workstream.
-3. Follow [CLAUDE.md](CLAUDE.md); the rules apply to people as well as AI sessions.
+3. Follow [CLAUDE.md](../CLAUDE.md); the rules apply to people as well as AI sessions.
 4. Run the checks listed in the workstream brief you are touching.
 5. Fill in the pull request template, including what you did and did not check.
 

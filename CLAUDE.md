@@ -37,7 +37,7 @@ a source mode and a rich mode over the same plain text. Read
   tested in CI. A change that breaks a budget is not done.
 - **No copyleft.** GPL, LGPL and AGPL dependencies or copied code are not
   accepted. Reused permissive code keeps its notice and is listed in
-  `THIRD_PARTY_LICENSES.md`.
+  `docs/THIRD_PARTY_LICENSES.md`.
 
 ### Structure
 
