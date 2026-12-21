@@ -51,6 +51,14 @@ and when quitting (from `DocumentController.reviewUnsavedDocuments`, before
 any window closes), and restores it at launch. System window restoration is
 off for document windows so tabs never open twice.
 
+## Sidebar
+
+One `Workspace` (WorkspaceKit) holds the open folder's lazily loaded tree,
+the expanded folders, the selected file and the sidebar width. Every
+document window's sidebar mirrors it, so native tabs never show different
+sidebars. A single FSEvents stream (`FolderWatcher`) refreshes only folders
+that changed and were already loaded.
+
 ## Engine boundary
 
 `EditorKit` exposes an `EditorEngine` protocol (see `editor-api.md`). The first

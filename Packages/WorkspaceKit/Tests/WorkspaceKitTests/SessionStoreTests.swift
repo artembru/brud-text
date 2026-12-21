@@ -46,6 +46,29 @@ struct SessionStoreTests {
         #expect(store.unsavedText(for: second) == nil)
     }
 
+    @Test func formatOneSessionStillLoads() throws {
+        defer { try? FileManager.default.removeItem(at: store.folder) }
+        try FileManager.default.createDirectory(at: store.folder, withIntermediateDirectories: true)
+        let id = UUID()
+        let formatOne = """
+        {"formatVersion": 1, "documents": [{"id": "\(id.uuidString)", "filePath": "/tmp/a.md",
+        "hasUnsavedText": false, "selectionLocation": 2, "selectionLength": 0}]}
+        """
+        try Data(formatOne.utf8).write(to: store.folder.appending(path: "session.json"))
+
+        let session = try #require(try store.load())
+
+        #expect(session.formatVersion == Session.currentFormatVersion)
+        #expect(session.folderPath == nil)
+        #expect(session.documents.first?.id == id)
+    }
+
+    @Test func folderPathIsKept() throws {
+        defer { try? FileManager.default.removeItem(at: store.folder) }
+        try store.save(Session(documents: [], folderPath: "/tmp/notes"), unsavedTexts: [:])
+        #expect(try store.load()?.folderPath == "/tmp/notes")
+    }
+
     @Test func aSessionFromANewerAppIsRefusedNotMisread() throws {
         defer { try? FileManager.default.removeItem(at: store.folder) }
         try FileManager.default.createDirectory(at: store.folder, withIntermediateDirectories: true)

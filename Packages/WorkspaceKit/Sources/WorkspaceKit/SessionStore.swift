@@ -54,7 +54,11 @@ public struct SessionStore: Sendable {
         }
         guard version <= Session.currentFormatVersion else { throw .unsupportedFormat(version: version) }
         do {
-            return try JSONDecoder().decode(Session.self, from: data)
+            // Format 1 lacks `folderPath`, which decodes as nil; saving
+            // writes the current format.
+            var session = try JSONDecoder().decode(Session.self, from: data)
+            session.formatVersion = Session.currentFormatVersion
+            return session
         } catch {
             throw .unreadable(String(describing: error))
         }

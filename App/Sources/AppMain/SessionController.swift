@@ -26,7 +26,10 @@ final class SessionController {
         guard !isTerminating else { return }
         // An empty new note nobody typed in is not worth bringing back.
         let documents = documentsInTabOrder().filter { $0.fileURL != nil || $0.isDocumentEdited }
-        let session = Session(documents: documents.map(\.sessionDocument))
+        let session = Session(
+            documents: documents.map(\.sessionDocument),
+            folderPath: WorkspaceController.shared.folder?.path
+        )
         let unsaved = Dictionary(
             documents.filter(\.isDocumentEdited).map { ($0.sessionID, $0.currentText) },
             uniquingKeysWith: { first, _ in first }
@@ -57,6 +60,9 @@ final class SessionController {
         } catch {
             NSLog("Brud Text: could not read the session: %@", "\(error)")
             return false
+        }
+        if let folderPath = session?.folderPath, FileManager.default.fileExists(atPath: folderPath) {
+            WorkspaceController.shared.open(folder: URL(fileURLWithPath: folderPath))
         }
         var restoredAny = false
         for saved in session?.documents ?? [] {

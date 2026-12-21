@@ -4,13 +4,17 @@ import Foundation
 /// with unsaved text, so nothing typed is lost between launches.
 public struct Session: Codable, Equatable, Sendable {
     /// Bumped on every change to this format, with a tested migration.
-    public static let currentFormatVersion = 1
+    /// History: 1 = tabs only; 2 = adds `folderPath`, the sidebar's folder.
+    public static let currentFormatVersion = 2
 
     public var formatVersion = Session.currentFormatVersion
     public var documents: [SessionDocument]
+    /// The folder open in the sidebar, if any. Absent in format 1.
+    public var folderPath: String?
 
-    public init(documents: [SessionDocument]) {
+    public init(documents: [SessionDocument], folderPath: String? = nil) {
         self.documents = documents
+        self.folderPath = folderPath
     }
 }
 

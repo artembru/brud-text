@@ -35,6 +35,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         !restoreSessionOnce()
     }
 
+    @objc func openFolder(_: Any?) {
+        WorkspaceController.shared.chooseFolder()
+    }
+
     @objc func makeDefaultForMarkdown(_: Any?) {
         DefaultAppCommand.makeDefaultForMarkdown()
     }

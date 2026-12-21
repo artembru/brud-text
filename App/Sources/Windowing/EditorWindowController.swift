@@ -17,7 +17,13 @@ final class EditorWindowController: NSWindowController {
         // Always tab, whatever the system "prefer tabs" setting says.
         window.tabbingMode = .preferred
         window.tabbingIdentifier = WindowLayout.tabbingIdentifier
-        window.contentView = engine.view
+        let split = EditorSplitViewController(
+            editorView: engine.view,
+            workspace: WorkspaceController.shared.workspace
+        )
+        split.view.frame = WindowLayout.defaultFrame
+        window.contentViewController = split
+        window.setContentSize(WindowLayout.defaultFrame.size)
         // The session restores tabs; system window restoration would open
         // every document a second time after a crash.
         window.isRestorable = false
@@ -55,6 +61,11 @@ extension EditorWindowController: NSWindowDelegate {
     /// edited window asks to save instead of dropping the text.
     func windowWillReturnUndoManager(_: NSWindow) -> UndoManager? {
         document?.undoManager
+    }
+
+    /// The sidebar highlights the file of the tab in front.
+    func windowDidBecomeKey(_: Notification) {
+        WorkspaceController.shared.workspace.selectedFile = (document as? NSDocument)?.fileURL
     }
 }
 

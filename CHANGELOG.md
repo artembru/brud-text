@@ -42,6 +42,13 @@ All notable changes are recorded here, in the format of
 - Brud Text registers as an app for Markdown files (default rank) and for
   other text (alternative rank). Brud Text ▸ Make Default for Markdown Files
   asks macOS to open `.md` files with it.
+- Folder sidebar: File ▸ Open Folder… (⇧⌘O) shows a folder beside every
+  tab, identical in all windows (expanded folders, selection and width are
+  shared). Selecting a file opens it as a tab; the active tab's file is
+  highlighted; files added, removed or renamed outside the app appear within
+  a second; View ▸ Show Sidebar (⌃⌘S). An open tab without unsaved edits
+  reloads when another app changes its file. The folder is part of the
+  session.
 - Versioning: `VERSION` is the single source, the build number is the commit
   count, and `scripts/version.sh` bumps, records and tags a version.
 

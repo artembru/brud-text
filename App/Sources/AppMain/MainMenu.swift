@@ -51,6 +51,12 @@ enum MainMenu {
         menu.addItem(item(String(localized: "New"), #selector(NSDocumentController.newDocument(_:)), "n"))
         menu.addItem(item(String(localized: "New Tab"), #selector(NSResponder.newWindowForTab(_:)), "t"))
         menu.addItem(item(String(localized: "Open…"), #selector(NSDocumentController.openDocument(_:)), "o"))
+        menu.addItem(item(
+            String(localized: "Open Folder…"),
+            #selector(AppDelegate.openFolder(_:)),
+            "o",
+            [.command, .shift]
+        ))
         menu.addItem(openRecentItem())
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"))
@@ -141,6 +147,12 @@ enum MainMenu {
 
     private static func viewMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "View"))
+        menu.addItem(item(
+            String(localized: "Show Sidebar"),
+            #selector(NSSplitViewController.toggleSidebar(_:)),
+            "s",
+            [.command, .control]
+        ))
         menu.addItem(item(
             String(localized: "Show Line Numbers"),
             EditorCommand.toggleLineNumbers,

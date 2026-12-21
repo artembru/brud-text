@@ -70,6 +70,26 @@ final class TextDocument: NSDocument {
         SessionController.shared.scheduleSave()
     }
 
+    /// Another app changed the file. A tab without unsaved edits reloads it;
+    /// a tab with edits keeps them, and saving later asks which to keep.
+    override nonisolated func presentedItemDidChange() {
+        super.presentedItemDidChange()
+        Task { @MainActor in reloadFromDiskIfUnchanged() }
+    }
+
+    private func reloadFromDiskIfUnchanged() {
+        guard !isDocumentEdited, let fileURL, let fileType,
+              let modified = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey])
+                  .contentModificationDate,
+              modified != fileModificationDate
+        else { return }
+        do {
+            try revert(toContentsOf: fileURL, ofType: fileType)
+        } catch {
+            presentError(error)
+        }
+    }
+
     override func close() {
         super.close()
         SessionController.shared.scheduleSave()
