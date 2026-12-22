@@ -120,5 +120,16 @@ struct TitleBarSwitchTests {
         expectEverywhere(false)
         shared.settings.usesSyntaxColors = true // as the Settings switch does
         expectEverywhere(true)
+
+        // Through the app's own menu bar, as a person does.
+        let view = try #require(NSApp.mainMenu?.items.compactMap(\.submenu).first { $0.title == "View" })
+        view.performActionForItem(at: view.indexOfItem(withTitle: "Syntax Colors"))
+        expectEverywhere(false)
+        let shortcut = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [.command, .control], timestamp: 0, windowNumber: 0,
+            context: nil, characters: "c", charactersIgnoringModifiers: "c", isARepeat: false, keyCode: 8
+        ))
+        #expect(NSApp.mainMenu?.performKeyEquivalent(with: shortcut) == true)
+        expectEverywhere(true)
     }
 }
