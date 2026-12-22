@@ -119,6 +119,8 @@ final class EditorTextView: RichTextView {
     }
 
     weak var imageCache: ImageCache?
+    /// Gets the files dragged over the text (`EditorTextView+FileDrop`).
+    weak var fileDropDestination: NSDraggingDestination?
     private(set) lazy var multiCursor = MultiCursor(textView: self)
 
     // MARK: Multiple cursors

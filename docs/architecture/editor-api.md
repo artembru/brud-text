@@ -41,6 +41,7 @@ public protocol EditorEngine: AnyObject {
     var lineCount: Int { get }
     func goToLine(_ line: Int)
     func lineAndColumn(at offset: Int) -> (line: Int, column: Int)
+    var fileDropDestination: NSDraggingDestination? { get set }
     func keepFirstVisibleLine(during change: () -> Void)
     func scrollToTop()
     func exportDocument() throws -> NSAttributedString
@@ -68,6 +69,7 @@ public protocol EditorEngine: AnyObject {
 | `isHighlighting` | True while the text is highlighted; false for plain text and files over the size limit. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |
 | `focus()` | Makes the editor its window's first responder. |
+| `fileDropDestination` | Gets drags of files over the text, which would otherwise insert their paths; dragged text stays with the editor. Held weakly. |
 | `keepFirstVisibleLine(during:)` | Runs a change of the view's size, such as a move to another window, and keeps the first line on screen in place. |
 | `scrollToTop()` | Shows the start of the document. |
 | `onSelectionChange` | Called after the caret or selection moves (the status bar). |

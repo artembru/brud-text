@@ -51,6 +51,26 @@ final class DocumentController: NSDocumentController {
         completionHandler(nil, false, CocoaError(.userCancelled))
     }
 
+    /// Opens files as tabs of one window, after its tab in front and in the
+    /// order given. A file that is already open is shown where it is.
+    func open(_ files: [URL], asTabsOf window: NSWindow?) async {
+        var neighbour = window
+        for file in files {
+            do {
+                let (document, _) = try await openDocument(withContentsOf: file, display: false)
+                if document.windowControllers.isEmpty {
+                    document.makeWindowControllers()
+                    let controller = document.windowControllers.first as? EditorWindowController
+                    controller?.tabNeighbour = neighbour
+                    neighbour = controller?.window ?? neighbour
+                }
+                document.showWindows()
+            } catch {
+                NSApp.presentError(error)
+            }
+        }
+    }
+
     /// Files whose opening has started but not finished. Launch opens can
     /// still be reading when the session restores.
     private(set) var opening: Set<URL> = []

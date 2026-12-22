@@ -11,6 +11,9 @@ All notable changes are recorded here, in the format of
 - Drag a tab out of the tab bar to give it a window of its own, or onto another
   window's tab bar to move it there. Unsaved text, undo and the place in the text
   come along, and Escape cancels.
+- Drop files from Finder anywhere on a window to open them as its tabs, and a
+  folder to open it in the sidebar. Files dropped on the text used to insert
+  their path.
 
 ### Changed
 

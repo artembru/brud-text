@@ -4,11 +4,13 @@ import ThemeKit
 
 /// A document window that hosts the editor view.
 final class EditorWindowController: NSWindowController {
-    private let engine: EditorEngine
+    let engine: EditorEngine
     private(set) var tabStrip: TabStripView?
     private let titleBarSwitch = TitleBarSwitch()
 
     let pane: EditorPaneView
+    /// The window a new document opens in as a tab; nil for the front one.
+    weak var tabNeighbour: NSWindow?
 
     /// The Syntax Colors setting, shown by the title-bar switch for code.
     var usesSyntaxColors = true {
@@ -53,6 +55,7 @@ final class EditorWindowController: NSWindowController {
         shouldCascadeWindows = true
         window.centerOnScreen()
         installTabStrip(in: window)
+        acceptFileDrops(in: window)
     }
 
     /// Puts the tab strip in the title bar row, after the window buttons.
@@ -132,15 +135,17 @@ final class EditorWindowController: NSWindowController {
         engine.focus()
     }
 
-    /// A new document opens as a tab of the front document window. The system
+    /// A new document opens as a tab of the front document window, or of
+    /// the one its file was dropped on. The system
     /// does this only while the app is active, so it is done here explicitly.
     private func joinFrontTabGroup() {
-        guard let window, !window.isVisible,
-              let front = NSApp.orderedWindows.first(where: {
-                  $0 !== window && $0.isVisible && $0.windowController is EditorWindowController
-              })
-        else { return }
-        front.addTabbedWindow(window, ordered: .above)
+        guard let window, !window.isVisible else { return }
+        // A closed window has no document any more.
+        let neighbour = tabNeighbour?.windowController?.document == nil ? nil : tabNeighbour
+        let front = neighbour ?? NSApp.orderedWindows.first {
+            $0 !== window && $0.isVisible && $0.windowController is EditorWindowController
+        }
+        front?.addTabbedWindow(window, ordered: .above)
     }
 }
 

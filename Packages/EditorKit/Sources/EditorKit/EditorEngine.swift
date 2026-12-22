@@ -55,6 +55,9 @@ public protocol EditorEngine: AnyObject {
     func lineAndColumn(at offset: Int) -> (line: Int, column: Int)
     /// Makes the editor the window's first responder.
     func focus()
+    /// Gets drags of files over the text, which would otherwise insert their
+    /// paths. Held weakly.
+    var fileDropDestination: NSDraggingDestination? { get set }
     /// Runs a change of the view's size and keeps the first line on screen in place.
     func keepFirstVisibleLine(during change: () -> Void)
     /// Shows the beginning of the document.

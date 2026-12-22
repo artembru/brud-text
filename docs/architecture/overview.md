@@ -75,6 +75,13 @@ tabs, or in a window of its own once it is clearly above or below the strip.
 `TabMover` then moves the window as it is, so its document is never closed. The
 session keeps one list of tabs, so after a relaunch they are all in one window.
 
+## Files dropped on a window
+
+Windows accept files anywhere and open them as their own tabs
+(`EditorWindowController+FileDrop`); `WorkspaceKit.DroppedItems` sorts files from
+folders. The text view would insert the paths, so it hands drags of files to
+`EditorEngine.fileDropDestination` and keeps drags of text.
+
 ## Sidebar
 
 One `Workspace` (WorkspaceKit) holds the open folder's lazily loaded tree,

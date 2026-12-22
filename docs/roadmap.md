@@ -120,6 +120,7 @@ Design checklist for the gate (from the gap analysis):
 ### After v0.1.2
 
 - [x] P29. Drag a tab out into its own window, and onto another window's tabs
+- [x] P30. Drop files and folders from Finder anywhere on a window to open them
 
 ### Release
 
