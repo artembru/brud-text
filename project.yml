@@ -185,7 +185,8 @@ targets:
           NSExtensionAttributes:
             # Markdown in rich mode; code with highlighting. Quick Look matches
             # exact types, not types they conform to, so each is listed. HTML
-            # is left to the system, which previews it as a page.
+            # is left to the system, which previews it as a page, and ".ts" is
+            # a video type (com.microsoft.typescript is ".tsx").
             QLSupportedContentTypes:
               - net.daringfireball.markdown
               - public.swift-source
@@ -199,6 +200,8 @@ targets:
               - public.css
               - public.toml
               - com.microsoft.typescript
+              - com.apple.terminal.shell-script
+              - public.geojson
               - org.tug.tex
               - org.tug.ltx
               - org.tug.sty

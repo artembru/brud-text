@@ -46,6 +46,7 @@ close_copies() {
 trap close_copies EXIT
 scripts/check-launch.sh "$unpacked/zip/Brud Text.app"
 scripts/check-launch.sh "$unpacked/dmg/Brud Text.app"
+scripts/check-preview.sh "$unpacked/zip/Brud Text.app"
 
 # A loose app here would show up in Finder as a second Brud Text. Its symbols
 # (dSYM) stay, for reading crash reports.

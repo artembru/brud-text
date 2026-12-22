@@ -38,6 +38,22 @@ The real extension (`QuickLook/`, rendering through
 `MarkdownKit.MarkdownPreview`) was shown by Finder's Quick Look on a Markdown
 file on this Mac, with Obsidian installed as the default Markdown app.
 
+## Code files (2026-12-22)
+
+- The preview is the editor itself, read-only (`TextViewEngine.showPreview`), so
+  code has the editor's colours. They are always on: the sandbox can't read the
+  Syntax Colors setting, and no entitlement is added for it.
+- `QLSupportedContentTypes` lists exact types, because Quick Look ignores what a
+  type conforms to. HTML and SVG stay with the system, `.ts` is a video type, and
+  broad types such as `public.text` are never claimed. `.jsx`, `.cjs`, `.mts`,
+  `.pyi` and `.jsonc` have no type of their own in macOS, so they have no preview.
+- When several apps preview a type, macOS chooses; there is no supported way to
+  ask for priority. On the owner's Mac it chose Brud Text for Markdown, Swift,
+  Python, JavaScript, shell, YAML, JSON, CSS and LaTeX, and itself for plain text.
+- Only the first 200,000 characters are read and shown, with a note.
+- `scripts/check-preview.sh` runs a packed app's preview in Quick Look under
+  another identity, because the installed copy wins for the usual types.
+
 ## Still to check
 
 - A second Mac that installs the build the way friends will (the developer's

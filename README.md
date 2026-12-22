@@ -36,7 +36,8 @@ drawn in place, still editable). The file on disk is always plain Markdown.
   them, multiple cursors, and line and formatting commands.
 - **Files.** Tabs, a folder sidebar and Quick Open. Open tabs and unsaved text
   come back at the next launch.
-- **Finder preview.** Press Space on a Markdown or code file to see it formatted.
+- **Finder preview.** Press Space on a Markdown or code file to see it formatted,
+  with code always in colour.
 - **Export** to PDF, Word, RTF and HTML.
 
 ## Principles
@@ -96,6 +97,7 @@ brew install xcodegen swiftlint swiftformat
 | `scripts/test.sh` | Runs the unit tests of every package and the app tests |
 | `scripts/make-dmg.sh` | Packs the app into a disk image with a drag-to-Applications window (part of `scripts/release.sh`) |
 | `scripts/check-launch.sh` | Checks that a built app opens (part of `scripts/release.sh`) |
+| `scripts/check-preview.sh` | Checks that its Finder preview shows code in colour (part of `scripts/release.sh`) |
 | `scripts/lint.sh` | Runs SwiftLint and the SwiftFormat check |
 | `scripts/make-fixtures.sh` | Generates the large benchmark files |
 | `scripts/benchmark.sh` | Measures the editor against the performance budgets |

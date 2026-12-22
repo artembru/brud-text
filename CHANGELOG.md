@@ -23,6 +23,8 @@ All notable changes are recorded here, in the format of
 ### Changed
 
 - Typing is faster in long code files.
+- The Finder preview reads only the start of a very large file, so it opens at
+  once, and also covers `.command` and `.geojson` files.
 - Builds made from source are a separate app, Brud Text Dev, with their own tabs
   and settings, so they no longer show up as a second Brud Text.
 - The disk image opens with a clear drag-to-Applications window.
@@ -39,6 +41,8 @@ All notable changes are recorded here, in the format of
 - The unsaved dot goes away when typing is deleted again, and comes back when the
   text differs from the file.
 - A line cut off by the top edge of the window has its colours after a jump.
+- Long lines no longer run under the minimap after a setting changes.
+- Lines indented with tabs have their colours in the minimap.
 - A save that fails (a read-only folder, a full disk) leaves the document
   marked as unsaved, so closing still asks and the text is still kept for the
   next launch. Saving a copy no longer marks the original as saved.

@@ -113,6 +113,12 @@ drawing the gutter never counts lines from the top of the file.
 | Find and replace commands beyond the system find bar | C5 |
 | Save and restore cursor and scroll state | E3 |
 
+## Preview
+
+`TextViewEngine.showPreview(of:language:)` sets an engine up for looking only, as
+the Finder preview does: Markdown in rich mode, code with its colours and line
+numbers. `WorkspaceKit.PreviewText` reads the start of the file for it.
+
 ## Parsing
 
 `MarkdownKit` adds `Parser.parse(tree:text:)`, which both packages use in place
