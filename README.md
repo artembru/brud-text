@@ -91,6 +91,7 @@ brew install xcodegen swiftlint swiftformat
 | `scripts/bootstrap.sh` | Generates the Xcode project from `project.yml` and builds the app |
 | `scripts/run.sh` | Builds and opens the app |
 | `scripts/test.sh` | Runs the unit tests of every package and the app tests |
+| `scripts/make-dmg.sh` | Packs the app into a disk image with a drag-to-Applications window (part of `scripts/release.sh`) |
 | `scripts/check-launch.sh` | Checks that a built app opens (part of `scripts/release.sh`) |
 | `scripts/lint.sh` | Runs SwiftLint and the SwiftFormat check |
 | `scripts/make-fixtures.sh` | Generates the large benchmark files |

@@ -29,13 +29,7 @@ lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchSe
 "$lsregister" -u "$app" || true
 
 ditto -c -k --keepParent "$app" "$out/Brud-Text.zip"
-staging=$(mktemp -d)
-ditto "$app" "$staging/Brud Text.app"
-ln -s /Applications "$staging/Applications"
-# LZMA: about a fifth smaller than the default zlib.
-hdiutil create -quiet -volname "Brud Text $BRUD_VERSION" -srcfolder "$staging" -format ULMO \
-    "$out/Brud-Text-$BRUD_VERSION.dmg"
-rm -rf "$staging"
+scripts/make-dmg.sh "$app" "$out/Brud-Text-$BRUD_VERSION.dmg" "Brud Text $BRUD_VERSION"
 
 # Open what people will download, as they will get it.
 unpacked=$(mktemp -d)

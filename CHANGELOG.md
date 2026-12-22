@@ -16,6 +16,7 @@ All notable changes are recorded here, in the format of
 
 - Builds made from source are a separate app, Brud Text Dev, with their own tabs
   and settings, so they no longer show up as a second Brud Text.
+- The disk image opens with a clear drag-to-Applications window.
 
 ### Fixed
 
