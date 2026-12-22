@@ -10,9 +10,17 @@ final class SessionController {
     private let store: SessionStore
     private var saveScheduled = false
     private var isTerminating = false
+    /// Set while the last session is unreadable and still in the store's
+    /// folder, where saving would overwrite it.
+    private var unreadableSessionInPlace = false
+    private let report: @MainActor (SessionProblem) -> Void
 
-    init(store: SessionStore = .standard()) {
+    init(
+        store: SessionStore = .standard(),
+        report: @escaping @MainActor (SessionProblem) -> Void = SessionAlert.show
+    ) {
         self.store = store
+        self.report = report
     }
 
     /// Saves a moment after the last change, so typing is not slowed by disk writes.
@@ -42,6 +50,7 @@ final class SessionController {
             uniquingKeysWith: { first, _ in first }
         )
         do {
+            if unreadableSessionInPlace { try moveUnreadableSessionAside() }
             try store.save(session, unsavedTexts: unsaved)
             return true
         } catch {
@@ -64,6 +73,24 @@ final class SessionController {
         return true
     }
 
+    private func moveUnreadableSessionAside() throws {
+        let backup = try store.moveAside()
+        unreadableSessionInPlace = false
+        report(.movedAside(backup: backup))
+    }
+
+    /// Keeps the files of a session that can't be read: they may hold the
+    /// only copy of unsaved text.
+    private func keepUnreadableSession() {
+        unreadableSessionInPlace = true
+        do {
+            try moveUnreadableSessionAside()
+        } catch {
+            NSLog("Brud Text: could not move the unreadable session: %@", "\(error)")
+            report(.leftInPlace(folder: store.folder))
+        }
+    }
+
     /// Reopens the saved session. Returns false when there was nothing to restore.
     func restore() -> Bool {
         guard !SingleInstance.isHandingOver else { return false }
@@ -72,6 +99,7 @@ final class SessionController {
             session = try store.load()
         } catch {
             NSLog("Brud Text: could not read the session: %@", "\(error)")
+            keepUnreadableSession()
             return false
         }
         if let folderPath = session?.folderPath, FileManager.default.fileExists(atPath: folderPath) {

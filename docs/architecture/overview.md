@@ -51,6 +51,11 @@ and when quitting (from `DocumentController.reviewUnsavedDocuments`, before
 any window closes), and restores it at launch. System window restoration is
 off for document windows so tabs never open twice.
 
+Unsaved text is never dropped silently. If the session can't be saved when
+quitting, documents stay edited and AppKit's review asks about each. A session
+that can't be read is moved to `Session (unreadable, <date>)` beside the
+session folder; until that move succeeds, nothing is saved over it.
+
 ## Tabs
 
 Tabs are the system's window tabs, one document window per tab, so ordering,

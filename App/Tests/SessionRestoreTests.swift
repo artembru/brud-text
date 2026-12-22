@@ -92,4 +92,70 @@ struct SessionRestoreTests {
         #expect(!note.isDocumentEdited)
         #expect(store.unsavedText(for: note.sessionID) == "only copy\n")
     }
+
+    /// Every file below `folder`, by content.
+    private func contents(of folder: URL) -> [String] {
+        let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL } ?? []
+        return files.compactMap { try? String(contentsOf: $0, encoding: .utf8) }
+    }
+
+    @Test(arguments: ["not json", #"{"formatVersion": 99, "documents": []}"#])
+    func anUnreadableSessionIsKeptWhenANewOneIsSaved(sessionFile: String) throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SessionStore(folder: folder.appending(path: "Session"))
+        let buffers = store.folder.appending(path: "buffers")
+        try FileManager.default.createDirectory(at: buffers, withIntermediateDirectories: true)
+        try Data(sessionFile.utf8).write(to: store.folder.appending(path: "session.json"))
+        try Data("old draft".utf8).write(to: buffers.appending(path: "\(UUID().uuidString).txt"))
+        var backup: URL?
+        let controller = SessionController(store: store) { problem in
+            if case let .movedAside(url) = problem { backup = url }
+        }
+
+        #expect(!controller.restore())
+        #expect(try contents(of: #require(backup)).contains("old draft")) // the person is told where it is
+        let note = editedNote("new draft")
+        defer { discard(note) }
+        controller.saveNow()
+
+        #expect(contents(of: folder).contains(sessionFile))
+        #expect(contents(of: folder).contains("old draft"))
+        #expect(store.unsavedText(for: note.sessionID) == "new draft")
+    }
+
+    @Test func anUnreadableSessionThatCannotBeMovedIsNotOverwritten() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SessionStore(folder: folder.appending(path: "Session"))
+        let buffers = store.folder.appending(path: "buffers")
+        try FileManager.default.createDirectory(at: buffers, withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: store.folder.appending(path: "session.json"))
+        try Data("old draft".utf8).write(to: buffers.appending(path: "\(UUID().uuidString).txt"))
+        func setMovable(_ movable: Bool) throws {
+            try FileManager.default.setAttributes(
+                [.posixPermissions: movable ? 0o755 : 0o555], ofItemAtPath: folder.path
+            )
+        }
+        try setMovable(false)
+        defer { try? setMovable(true) }
+        var leftInPlace = false
+        let controller = SessionController(store: store) { problem in
+            if case .leftInPlace = problem { leftInPlace = true }
+        }
+
+        #expect(!controller.restore())
+        #expect(leftInPlace)
+        let note = editedNote("new draft")
+        defer { discard(note) }
+        #expect(!controller.prepareToTerminate())
+        #expect(note.isDocumentEdited)
+        #expect(contents(of: store.folder).sorted() == ["not json", "old draft"])
+
+        try setMovable(true)
+        #expect(controller.saveNow())
+        #expect(contents(of: folder).contains("old draft"))
+        #expect(store.unsavedText(for: note.sessionID) == "new draft")
+    }
 }

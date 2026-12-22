@@ -53,9 +53,30 @@ public struct SessionStore: Sendable {
         try removeBuffers(except: Set(session.documents.filter(\.hasUnsavedText).map(\.id)))
     }
 
+    /// Moves the whole session, buffers included, to a dated folder beside it
+    /// and returns that folder. For a session that can't be read: the next
+    /// save would overwrite it and remove its buffers.
+    public func moveAside(date: Date = .now) throws -> URL {
+        let time = date.formatted(
+            Date.ISO8601FormatStyle(timeSeparator: .omitted, timeZone: .current)
+                .year().month().day().dateTimeSeparator(.space).time(includingFractionalSeconds: false)
+        )
+        let backup = folder.deletingLastPathComponent()
+            .appending(path: "\(folder.lastPathComponent) (unreadable, \(time))")
+        try FileManager.default.moveItem(at: folder, to: backup)
+        return backup
+    }
+
     /// The saved session, or nil when there is none.
     public func load() throws(SessionStoreError) -> Session? {
-        guard let data = try? Data(contentsOf: sessionFile) else { return nil }
+        let data: Data
+        do {
+            data = try Data(contentsOf: sessionFile)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch {
+            throw .unreadable(error.localizedDescription)
+        }
         struct VersionOnly: Decodable { let formatVersion: Int }
         guard let version = try? JSONDecoder().decode(VersionOnly.self, from: data).formatVersion else {
             throw .unreadable("session.json is not a session file")

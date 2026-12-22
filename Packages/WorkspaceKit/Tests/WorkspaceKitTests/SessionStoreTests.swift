@@ -94,4 +94,13 @@ struct SessionStoreTests {
 
         #expect(throws: SessionStoreError.self) { try store.load() }
     }
+
+    @Test func anExistingFileThatCannotBeReadIsReportedNotTakenForNoSession() throws {
+        defer { try? FileManager.default.removeItem(at: store.folder) }
+        try store.save(Session(documents: []), unsavedTexts: [:])
+        let file = store.folder.appending(path: "session.json")
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
+
+        #expect(throws: SessionStoreError.self) { try store.load() }
+    }
 }

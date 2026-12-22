@@ -13,6 +13,9 @@ All notable changes are recorded here, in the format of
   next launch. Saving a copy no longer marks the original as saved.
 - Quitting when the open tabs can't be kept for the next launch now says so and
   asks about each unsaved document, instead of quitting and losing the text.
+- A saved session that can't be read (damaged, or from a newer version) is moved
+  to a dated folder beside the session folder instead of being overwritten, and
+  Brud Text says where it is.
 
 ## [0.1.1] - 2026-12-21
 
