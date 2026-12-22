@@ -14,7 +14,7 @@ seconds_to_stay_open=3
 work=$(mktemp -d)
 pid=
 # Waiting for the app keeps the shell from reporting that it was killed.
-trap 'if [ -n "$pid" ]; then kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; fi; rm -rf "$work"' EXIT
+trap 'if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi; rm -rf "$work"' EXIT
 
 fail() {
     echo "FAIL $app: $1" >&2
