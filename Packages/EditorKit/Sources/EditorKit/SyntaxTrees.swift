@@ -37,7 +37,7 @@ final class CodeSyntaxTree: HighlightingTree, SnippetHighlighting {
     }
 
     func load(_ text: String) {
-        tree = parser.parse(tree: nil as Tree?, string: text)
+        tree = parser.parse(tree: nil, text: text)
     }
 
     func apply(_ edit: TextEdit, text: String) {
@@ -52,7 +52,7 @@ final class CodeSyntaxTree: HighlightingTree, SnippetHighlighting {
             oldEndPoint: point(edit.oldEnd),
             newEndPoint: point(edit.newEnd)
         ))
-        tree = parser.parse(tree: tree, string: text)
+        tree = parser.parse(tree: tree, text: text)
     }
 
     /// Parses only `included` (a code fence's content) and returns its
@@ -61,7 +61,7 @@ final class CodeSyntaxTree: HighlightingTree, SnippetHighlighting {
     /// whole document copied all of it for every fence drawn.
     func captures(ofSnippet included: NSRange, text: String) -> [SyntaxCapture] {
         let snippet = (text as NSString).substring(with: included)
-        guard let tree = parser.parse(tree: nil as Tree?, string: snippet) else { return [] }
+        guard let tree = parser.parse(tree: nil, text: snippet) else { return [] }
         let cursor = highlights.execute(in: tree)
         return cursor.resolve(with: Predicate.Context(string: snippet)).highlights()
             .map {

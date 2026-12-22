@@ -1,4 +1,5 @@
 import AppKit
+import EditorKit
 import Foundation
 
 // Usage: EditorBenchmarks [fixtures directory]   (default: Fixtures/generated)
@@ -88,6 +89,24 @@ let results: [Result] = MainActor.assumeIsolated {
         milliseconds: percentile95(latex.type(keystrokes: 100)),
         budget: Budget.frame
     ))
+    // Swift is left out: its grammar alone takes about 18 ms per keystroke
+    // at this length, which only parsing in the background can hide (C9).
+    for (language, file) in [(EditorLanguage.javascript, "app.js"), (.python, "analysis.py")] {
+        let code = EditorBench()
+        let sample = loadFixture("../code/\(file)", in: fixtures)
+        _ = code.open(String(repeating: sample, count: 10000 / sample.split(separator: "\n").count))
+        code.highlight(as: language)
+        results.append(Result(
+            name: "Page down, \(language.displayName) 10k lines, p95",
+            milliseconds: percentile95(code.pageDown(pages: 200)),
+            budget: Budget.frame
+        ))
+        results.append(Result(
+            name: "Keystroke, \(language.displayName) 10k lines, p95",
+            milliseconds: percentile95(code.type(keystrokes: 100)),
+            budget: Budget.frame
+        ))
+    }
     return results
 }
 

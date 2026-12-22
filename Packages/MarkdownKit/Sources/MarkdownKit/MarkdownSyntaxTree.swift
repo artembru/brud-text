@@ -36,7 +36,7 @@ public final class MarkdownSyntaxTree {
     }
 
     public func load(_ text: String) {
-        blockTree = blockParser.parse(tree: nil as Tree?, string: text)
+        blockTree = blockParser.parse(tree: nil, text: text)
     }
 
     /// Tells the parser about one edit, then reparses only what it touched.
@@ -52,7 +52,7 @@ public final class MarkdownSyntaxTree {
             oldEndPoint: point(edit.oldEnd),
             newEndPoint: point(edit.newEnd)
         ))
-        blockTree = blockParser.parse(tree: blockTree, string: text)
+        blockTree = blockParser.parse(tree: blockTree, text: text)
     }
 
     /// Captures overlapping `range` from both grammars.
@@ -66,7 +66,7 @@ public final class MarkdownSyntaxTree {
             .sorted { $0.bytes.lowerBound < $1.bytes.lowerBound }
         if !inlineRanges.isEmpty {
             inlineParser.includedRanges = inlineRanges
-            if let inlineTree = inlineParser.parse(tree: nil as Tree?, string: text) {
+            if let inlineTree = inlineParser.parse(tree: nil, text: text) {
                 captures += run(inlineQuery, on: inlineTree, in: range, text: text)
             }
         }

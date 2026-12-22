@@ -1,0 +1,38 @@
+% A small complete document
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+
+\title{Notes on a Falling Ball}
+\author{Sample Author}
+\date{January 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+A ball dropped from rest moves \textbf{faster and faster}, and its speed grows
+\emph{evenly} with time. % air is ignored here
+Close to the ground we take $g = 9.81$ metres per second squared.
+
+\section{Model}\label{sec:model}
+After a time $t$ the speed is $v(t) = g t$, and the distance fallen is
+\begin{equation}
+  d(t) = \int_0^t g s \, ds = \frac{1}{2} g t^2 .
+\end{equation}
+Solving for the time gives
+\[
+  t = \sqrt{\frac{2d}{g}} .
+\]
+
+\subsection{Assumptions}
+\begin{itemize}
+  \item The ball starts at rest.
+  \item Air resistance is ignored, a loss of about 5\% here.
+  \item The height is small.
+\end{itemize}
+
+\section{Result}
+Section~\ref{sec:model} gives $t \approx 1.43$ seconds for a drop of 10 metres.
+
+\end{document}

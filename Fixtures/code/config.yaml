@@ -1,0 +1,26 @@
+# Settings for a small library catalogue
+name: town-library
+version: 2
+debug: false
+
+opening_hours:
+  weekdays: "09:00-18:00"
+  saturday: "10:00-16:00"
+  sunday: null
+
+loans:
+  days: 21
+  renewals: 2
+  fine_per_day: 0.15 # in the local currency
+
+shelves:
+  - code: A1
+    topic: History
+    books: 420
+  - code: B3
+    topic: Science
+    books: 385
+
+welcome: |
+  Welcome to the library.
+  Please keep your voice down.

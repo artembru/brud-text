@@ -1,0 +1,13 @@
+# Settings for a small library catalogue
+title = "Town library"
+version = 2
+open = true
+founded = 1987-05-14
+
+[loans]
+days = 21
+"fine per day" = 0.15
+
+[[shelves]]
+code = "A1"
+topics = ["History", "Maps"]

@@ -1,0 +1,23 @@
+{
+  "name": "weather-station",
+  "version": "1.4.0",
+  "enabled": true,
+  "updateEverySeconds": 300,
+  "calibration": -0.75,
+  "lastError": null,
+  "units": {
+    "temperature": "celsius",
+    "wind": "m/s",
+    "pressure": "hPa"
+  },
+  "sensors": [
+    { "id": 1, "kind": "thermometer", "active": true },
+    { "id": 2, "kind": "barometer", "active": true },
+    { "id": 3, "kind": "anemometer", "active": false }
+  ],
+  "alerts": {
+    "minimum": -10,
+    "maximum": 35.5,
+    "message": "Outside the \"normal\" range"
+  }
+}

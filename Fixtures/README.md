@@ -10,6 +10,7 @@ Sample files for tests and benchmarks.
 | `markdown/no-final-newline.md` | No line break at the end |
 | `markdown/empty.md` | An empty file |
 | `latex/article.tex` | Every LaTeX construct the highlighter knows |
+| `code/` | A short sample in every other highlighted language, for the colour tests and the benchmark |
 | `generated/` | Large files made by `scripts/make-fixtures.sh` (not committed) |
 
 The large files are generated so the repository stays small:

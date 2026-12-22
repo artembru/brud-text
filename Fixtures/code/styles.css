@@ -1,0 +1,31 @@
+/* A simple card layout */
+:root {
+  --ink: #1f1f1f;
+  --paper: #ffffff;
+  --gap: 16px;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Helvetica Neue", sans-serif;
+  line-height: 1.5;
+}
+
+.card {
+  padding: var(--gap);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+}
+
+.card:hover > .title {
+  text-decoration: underline;
+}
+
+/* One column on small screens */
+@media (max-width: 600px) {
+  .card {
+    padding: calc(var(--gap) / 2);
+  }
+}
