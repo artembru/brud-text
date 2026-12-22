@@ -41,6 +41,7 @@ public protocol EditorEngine: AnyObject {
     var lineCount: Int { get }
     func goToLine(_ line: Int)
     func lineAndColumn(at offset: Int) -> (line: Int, column: Int)
+    func keepFirstVisibleLine(during change: () -> Void)
     func scrollToTop()
     func exportDocument() throws -> NSAttributedString
 }
@@ -67,6 +68,7 @@ public protocol EditorEngine: AnyObject {
 | `isHighlighting` | True while the text is highlighted; false for plain text and files over the size limit. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |
 | `focus()` | Makes the editor its window's first responder. |
+| `keepFirstVisibleLine(during:)` | Runs a change of the view's size, such as a move to another window, and keeps the first line on screen in place. |
 | `scrollToTop()` | Shows the start of the document. |
 | `onSelectionChange` | Called after the caret or selection moves (the status bar). |
 | `typingOptions` | Smart quotes, dashes, text replacement, closing brackets and quotes, spelling and grammar. Everything that rewrites text is off by default; spelling is checked in Markdown and plain text only. |

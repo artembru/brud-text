@@ -6,6 +6,16 @@ All notable changes are recorded here, in the format of
 
 ## [Unreleased]
 
+### Added
+
+- Drag a tab out of the tab bar to give it a window of its own, or onto another
+  window's tab bar to move it there. Unsaved text, undo and the place in the text
+  come along, and Escape cancels.
+
+### Changed
+
+- Tabs of a window in the background can be selected and dragged with one press.
+
 ## [0.1.2] - 2026-12-22
 
 ### Added

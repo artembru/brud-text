@@ -8,7 +8,11 @@ import ThemeKit
 /// showing the same tabs.
 final class TabStripView: NSView {
     private weak var hostWindow: NSWindow?
-    private var items: [TabItemView] = []
+    private(set) var items: [TabItemView] = []
+    /// The line that shows where a dragged tab would go.
+    let marker = TabDropMarker()
+    /// Where the tab being dragged is held, from its left edge.
+    var grabOffset: CGFloat = 0
     private let newTabButton = NSButton()
     private var observations: [NSKeyValueObservation] = []
 
@@ -25,6 +29,9 @@ final class TabStripView: NSView {
         newTabButton.action = #selector(NSResponder.newWindowForTab(_:))
         newTabButton.toolTip = String(localized: "New tab (⌘T)")
         addSubview(newTabButton)
+        marker.isHidden = true
+        addSubview(marker)
+        registerForDraggedTypes([TabDrag.pasteboardType])
         NotificationCenter.default.addObserver(
             self, selector: #selector(tabsChanged), name: .editorTabsChanged, object: nil
         )
@@ -68,7 +75,7 @@ final class TabStripView: NSView {
         observeTabGroup()
     }
 
-    private var tabWindows: [NSWindow] {
+    var tabWindows: [NSWindow] {
         guard let hostWindow else { return [] }
         return hostWindow.tabGroup?.windows ?? [hostWindow]
     }
@@ -78,7 +85,7 @@ final class TabStripView: NSView {
         let selected = hostWindow?.tabGroup?.selectedWindow ?? hostWindow
         while items.count < windows.count {
             let item = TabItemView()
-            addSubview(item)
+            addSubview(item, positioned: .below, relativeTo: marker)
             items.append(item)
         }
         while items.count > windows.count {
@@ -125,24 +132,13 @@ final class TabStripView: NSView {
             NSApp.sendAction(#selector(NSResponder.newWindowForTab(_:)), to: nil, from: self)
         }
     }
+}
 
-    /// Dragging a tab sideways moves it; the order changes when the button is released.
-    private func trackDrag(of index: Int, from event: NSEvent) {
-        guard let window, tabWindows.count > 1 else { return }
-        let start = convert(event.locationInWindow, from: nil)
-        var target = index
-        while let next = window.nextEvent(matching: [.leftMouseDragged, .leftMouseUp]) {
-            let point = convert(next.locationInWindow, from: nil)
-            if next.type == .leftMouseUp { break }
-            guard abs(point.x - start.x) > TabBarLayout.dragThreshold else { continue }
-            let width = items.first?.frame.width ?? 1
-            target = min(max(Int(point.x / width), 0), items.count - 1)
-        }
-        guard target != index, let group = hostWindow?.tabGroup else { return }
-        let moving = tabWindows[index]
-        group.removeWindow(moving)
-        group.insertWindow(moving, at: target)
-        group.selectedWindow = moving
+/// Ink, like the underline of the tab in front.
+final class TabDropMarker: NSView {
+    override func draw(_: NSRect) {
+        ColorToken.ink.color.setFill()
+        bounds.fill()
     }
 }
 

@@ -82,6 +82,36 @@ final class TabItemView: NSView {
     override func mouseEntered(with _: NSEvent) { isHovered = true }
     override func mouseExited(with _: NSEvent) { isHovered = false }
 
+    override var mouseDownCanMoveWindow: Bool { false }
+
+    /// A tab of a window behind can be selected or dragged with one press.
+    override func acceptsFirstMouse(for _: NSEvent?) -> Bool { true }
+
+    /// The tab as it looks now on a small raised surface, to drag around.
+    func dragImage() -> NSImage {
+        let image = NSImage(size: bounds.size)
+        guard let tab = bitmapImageRepForCachingDisplay(in: bounds) else { return image }
+        cacheDisplay(in: bounds, to: tab)
+        image.lockFocus()
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let surface = NSBezierPath(
+                roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5),
+                xRadius: TabDragLayout.imageCornerRadius,
+                yRadius: TabDragLayout.imageCornerRadius
+            )
+            ColorToken.background.color.setFill()
+            surface.fill()
+            ColorToken.selection.color.setStroke()
+            surface.stroke()
+            // Over the surface; the plain draw(in:) would replace it.
+            tab.draw(
+                in: bounds, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil
+            )
+        }
+        image.unlockFocus()
+        return image
+    }
+
     override func mouseDown(with event: NSEvent) {
         // A click selects at once; a drag is handled by the strip.
         if event.clickCount == 1 { onSelect?() }

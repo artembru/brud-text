@@ -69,6 +69,12 @@ bar accessory; the strip hides it, because the system refuses to hide it once a
 window has two tabs. New documents join the front window's tabs explicitly,
 since the system only does that while the app is active.
 
+A tab is dragged with the system's drag and drop, under a private pasteboard
+type that only our strips accept. `TabDrag` decides where it lands: beside other
+tabs, or in a window of its own once it is clearly above or below the strip.
+`TabMover` then moves the window as it is, so its document is never closed. The
+session keeps one list of tabs, so after a relaunch they are all in one window.
+
 ## Sidebar
 
 One `Workspace` (WorkspaceKit) holds the open folder's lazily loaded tree,

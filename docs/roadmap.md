@@ -117,6 +117,10 @@ Design checklist for the gate (from the gap analysis):
 - [x] P28. The Finder preview shows code in colour and stays fast on large files (decision 0006)
 - [x] P27. The session, automatic save and the unsaved dot follow every keystroke, not only the first of a run
 
+### After v0.1.2
+
+- [x] P29. Drag a tab out into its own window, and onto another window's tabs
+
 ### Release
 
 - [x] G1. `scripts/release.sh`: universal build, LZMA DMG and the zip for the install script; ad-hoc signed for v0.1 (Developer ID signing and notarization wait for an Apple developer account)

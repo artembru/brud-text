@@ -5,7 +5,7 @@ import ThemeKit
 /// A document window that hosts the editor view.
 final class EditorWindowController: NSWindowController {
     private let engine: EditorEngine
-    private var tabStrip: TabStripView?
+    private(set) var tabStrip: TabStripView?
     private let titleBarSwitch = TitleBarSwitch()
 
     let pane: EditorPaneView

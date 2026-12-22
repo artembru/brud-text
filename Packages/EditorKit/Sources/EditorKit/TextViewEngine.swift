@@ -264,7 +264,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
     }
 
     /// The visible text, widened to whole lines.
-    private func visibleLines() -> NSRange? {
+    func visibleLines() -> NSRange? {
         guard let layoutManager = textView.layoutManager, let textContainer = textView.textContainer else {
             return nil
         }
@@ -295,7 +295,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         scrollToLine(at: anchor)
     }
 
-    private func scrollToLine(at offset: Int) {
+    func scrollToLine(at offset: Int) {
         guard let layoutManager = textView.layoutManager, offset < (textView.string as NSString).length else { return }
         let glyph = layoutManager.glyphIndexForCharacter(at: offset)
         let line = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)

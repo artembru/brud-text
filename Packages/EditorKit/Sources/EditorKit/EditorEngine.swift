@@ -55,6 +55,8 @@ public protocol EditorEngine: AnyObject {
     func lineAndColumn(at offset: Int) -> (line: Int, column: Int)
     /// Makes the editor the window's first responder.
     func focus()
+    /// Runs a change of the view's size and keeps the first line on screen in place.
+    func keepFirstVisibleLine(during change: () -> Void)
     /// Shows the beginning of the document.
     func scrollToTop()
     /// The document for File ▸ Export As: Markdown as rich text without its
