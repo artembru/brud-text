@@ -8,6 +8,9 @@ All notable changes are recorded here, in the format of
 
 ### Fixed
 
+- Finder suggests Brud Text for LaTeX files under Open With. Another app that
+  already opens them stays the default.
+
 - A save that fails (a read-only folder, a full disk) leaves the document
   marked as unsaved, so closing still asks and the text is still kept for the
   next launch. Saving a copy no longer marks the original as saved.

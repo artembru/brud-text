@@ -85,7 +85,11 @@ targets:
             LSItemContentTypes:
               - public.data
             NSDocumentClass: BrudTextDocument
-        # So the Markdown type resolves on Macs where no other app declares it.
+        # So these types resolve on Macs where no other app declares them;
+        # without them macOS takes a .tex file for unknown data, not text. The
+        # TeX identifiers are the ones TeX apps use. TeX files are opened as
+        # "Text Document": listing their types above would make Brud Text
+        # their default app.
         UTImportedTypeDeclarations:
           - UTTypeIdentifier: net.daringfireball.markdown
             UTTypeDescription: Markdown Document
@@ -99,6 +103,34 @@ targets:
                 - mkd
               public.mime-type:
                 - text/markdown
+          - UTTypeIdentifier: org.tug.tex
+            UTTypeDescription: TeX Document
+            UTTypeConformsTo:
+              - public.plain-text
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - tex
+          - UTTypeIdentifier: org.tug.ltx
+            UTTypeDescription: LaTeX Document
+            UTTypeConformsTo:
+              - public.plain-text
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - ltx
+          - UTTypeIdentifier: org.tug.sty
+            UTTypeDescription: LaTeX Style File
+            UTTypeConformsTo:
+              - public.plain-text
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - sty
+          - UTTypeIdentifier: org.tug.cls
+            UTTypeDescription: LaTeX Class File
+            UTTypeConformsTo:
+              - public.plain-text
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - cls
     settings:
       base:
         PRODUCT_NAME: Brud Text
@@ -150,6 +182,10 @@ targets:
               - public.css
               - public.toml
               - com.microsoft.typescript
+              - org.tug.tex
+              - org.tug.ltx
+              - org.tug.sty
+              - org.tug.cls
             QLSupportsSearchableItems: false
     settings:
       base:
