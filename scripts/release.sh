@@ -41,7 +41,15 @@ rm -rf "$staging"
 unpacked=$(mktemp -d)
 ditto -x -k "$out/Brud-Text.zip" "$unpacked/zip"
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$unpacked/dmg" "$out/Brud-Text-$BRUD_VERSION.dmg"
-trap 'hdiutil detach -quiet "$unpacked/dmg" || true; rm -rf "$unpacked/zip"' EXIT
+# Opening a copy registers it with macOS, which would then offer it for files.
+lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+close_copies() {
+    "$lsregister" -u "$unpacked/zip/Brud Text.app" || true
+    "$lsregister" -u "$unpacked/dmg/Brud Text.app" || true
+    hdiutil detach -quiet "$unpacked/dmg" || true
+    rm -rf "$unpacked/zip"
+}
+trap close_copies EXIT
 scripts/check-launch.sh "$unpacked/zip/Brud Text.app"
 scripts/check-launch.sh "$unpacked/dmg/Brud Text.app"
 
