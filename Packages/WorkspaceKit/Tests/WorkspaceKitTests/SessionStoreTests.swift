@@ -20,7 +20,7 @@ struct SessionStoreTests {
         #expect(development.folder.path.hasSuffix("Application Support/Brud Text Dev/Session"))
     }
 
-    @Test func hostsNeverUseTheRealSession() {
+    @Test func aTestRunGetsATemporarySession() {
         let underTest = SessionStore
             .standard(appName: "Brud Text", environment: ["XCTestConfigurationFilePath": "/tmp/x.xctestconfiguration"])
         #expect(underTest.folder.path.hasPrefix(FileManager.default.temporaryDirectory.path))

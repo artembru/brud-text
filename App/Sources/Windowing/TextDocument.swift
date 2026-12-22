@@ -7,10 +7,8 @@ import WorkspaceKit
 /// project.yml, which cannot use the module-qualified Swift name.
 @objc(BrudTextDocument)
 final class TextDocument: NSDocument {
-    /// The file as read, kept until the window (and so the engine) exists.
-    /// New documents are UTF-8 with LF line breaks.
-    /// The file's text as read, with its encoding and line endings; the
-    /// format extension changes the last two.
+    /// The file's text as read, with its encoding and line endings; new
+    /// documents are UTF-8 with LF. The format extension changes the last two.
     var loaded = DecodedText(text: "", encoding: .utf8, lineEnding: .lf)
     /// What the file on disk holds, as last read or written; nil for a
     /// note never saved.
@@ -35,7 +33,8 @@ final class TextDocument: NSDocument {
     private var pendingUnsavedText: String?
 
     override nonisolated static var autosavesInPlace: Bool {
-        // Autosave and recovery arrive with E2; until then closing asks to save.
+        // The session keeps unsaved text (SessionController), and Save
+        // Automatically writes files (TextDocument+Saving); closing a tab asks.
         false
     }
 
