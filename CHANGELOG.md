@@ -6,6 +6,8 @@ All notable changes are recorded here, in the format of
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-22
+
 ### Added
 
 - LaTeX: colours for commands, math, comments and verbatim text in `.tex`,
