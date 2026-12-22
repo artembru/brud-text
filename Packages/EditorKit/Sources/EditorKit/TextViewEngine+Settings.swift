@@ -59,6 +59,8 @@ public extension TextViewEngine {
         set { textView.showsInvisibles = newValue }
     }
 
+    var textLength: Int { textView.textStorage?.length ?? 0 }
+
     var lineCount: Int { lineIndex.lineCount }
 
     /// Puts the caret at the start of a 1-based line and shows it.

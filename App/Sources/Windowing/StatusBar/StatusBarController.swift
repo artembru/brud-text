@@ -17,11 +17,11 @@ final class StatusBarController {
     init(engine: EditorEngine, fileFormat: @escaping () -> (encoding: TextEncoding, lineEnding: LineEnding)) {
         self.engine = engine
         self.fileFormat = fileFormat
-        engine.onTextChange = { [weak self] in self?.textChanged() }
         engine.onSelectionChange = { [weak self] in self?.update() }
         recount()
     }
 
+    /// The document calls this after every edit.
     func textChanged() {
         guard !countScheduled else { return }
         countScheduled = true

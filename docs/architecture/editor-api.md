@@ -17,6 +17,7 @@ system. Declared in `Packages/EditorKit/Sources/EditorKit/EditorEngine.swift`.
 public protocol EditorEngine: AnyObject {
     var view: NSView { get }
     var text: String { get set }
+    var textLength: Int { get }
     var selectedRange: NSRange { get set }
     var onTextChange: (() -> Void)? { get set }
     var onSelectionChange: (() -> Void)? { get set }
@@ -48,6 +49,7 @@ public protocol EditorEngine: AnyObject {
 | --- | --- |
 | `view` | The view to place in a window. |
 | `text` | The full raw text. Setting it replaces the text without an undo step (used when loading). |
+| `textLength` | The length of `text` in UTF-16 units. Cheap at any size, unlike reading `text`. |
 | `selectedRange` | The selection as a UTF-16 range into `text`. Setting it scrolls the range into view. |
 | `onTextChange` | Called after every edit the user makes. |
 | `mode` | `EditorMode.source` or `.rich`. Rich is available only for highlighted Markdown; setting it otherwise keeps source. Switching keeps the caret and the first visible line and never changes the text. |

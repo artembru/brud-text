@@ -9,6 +9,8 @@ public protocol EditorEngine: AnyObject {
     var view: NSView { get }
     /// The full raw text. Setting it replaces the text without an undo step.
     var text: String { get set }
+    /// The length of `text` in UTF-16 units, without copying it.
+    var textLength: Int { get }
     /// The selection as a UTF-16 range into `text`.
     var selectedRange: NSRange { get set }
     /// Called after every edit the user makes.

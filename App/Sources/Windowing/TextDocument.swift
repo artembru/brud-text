@@ -16,6 +16,9 @@ final class TextDocument: NSDocument {
     /// What the save in progress is writing; becomes `onDisk` if it succeeds.
     private var beingWritten: DecodedText?
     private var engine: EditorEngine?
+    /// What the window and tabs show now, so typing updates them only when
+    /// the answer changes.
+    private var shownAsEdited = false
     /// Set while an automatic save is waiting, so typing schedules only one.
     var automaticSaveScheduled = false
 
@@ -56,6 +59,7 @@ final class TextDocument: NSDocument {
             (self?.loaded.encoding ?? .utf8, self?.loaded.lineEnding ?? .lf)
         }
         self.statusBar = statusBar
+        engine.onTextChange = { [weak self] in self?.textEdited() }
         let windowController = EditorWindowController(engine: engine, statusBar: statusBar.view)
         windowController.pane.showsStatusBar = settings.settings.showsStatusBar
         addWindowController(windowController)
@@ -144,15 +148,28 @@ final class TextDocument: NSDocument {
         engine?.selectedRange = NSRange(location: start, length: min(length, textLength - start))
     }
 
-    /// Every edit, save, undo and revert passes through here, so the session
-    /// follows the document without hooks elsewhere.
+    /// Saves, undo, reverts and the start of each run of typing pass through
+    /// here. AppKit counts the rest of the run as the same change, so every
+    /// keystroke also comes through `textEdited`.
     override func updateChangeCount(_ change: NSDocument.ChangeType) {
         super.updateChangeCount(change)
         SessionController.shared.scheduleSave()
         if change == .changeDone || change == .changeUndone || change == .changeRedone { scheduleAutomaticSave() }
-        // The close button's dot follows this document's own answer, so an
-        // emptied new note or a file back to its saved text shows no dot.
+        showEditedState(isDocumentEdited)
+    }
+
+    private func textEdited() {
+        statusBar?.textChanged()
+        SessionController.shared.scheduleSave()
+        scheduleAutomaticSave()
         let edited = isDocumentEdited
+        if edited != shownAsEdited { showEditedState(edited) }
+    }
+
+    /// The close button's dot follows this document's own answer, so an
+    /// emptied new note or a file back to its saved text shows no dot.
+    private func showEditedState(_ edited: Bool) {
+        shownAsEdited = edited
         for controller in windowControllers {
             controller.window?.isDocumentEdited = edited
         }
@@ -210,6 +227,9 @@ final class TextDocument: NSDocument {
     }
 
     private var matchesSavedState: Bool {
+        // Asked at every keystroke: a different length settles it cheaply.
+        let savedLength = onDisk.map(\.text.utf16.count) ?? 0
+        if let engine, engine.textLength != savedLength { return false }
         guard let onDisk else { return currentText.isEmpty }
         return loaded.encoding == onDisk.encoding && loaded.lineEnding == onDisk.lineEnding && currentText == onDisk
             .text
