@@ -11,6 +11,8 @@ All notable changes are recorded here, in the format of
 - LaTeX: colours for commands, math, comments and verbatim text in `.tex`,
   `.ltx`, `.sty` and `.cls` files and in Markdown code blocks, and Toggle
   Comment with `%`. The Finder preview shows these files too.
+- After an install from the disk image, Brud Text offers once to move it to the
+  Trash.
 
 ### Changed
 

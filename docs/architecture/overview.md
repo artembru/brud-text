@@ -131,6 +131,8 @@ not been measured. The 0.1.2 disk image is 2.8 MB.
 
 ## Distribution
 
+- After an install from the DMG, the app offers once to move it to the Trash
+  (`InstallerCleanup`, decision 0010).
 - Universal build for Apple silicon and Intel, for macOS 15 or later.
 - Published on GitHub Releases as a DMG, and as a zip for the install script.
 - Signed ad hoc and not notarized, so macOS asks before the first open of a copy

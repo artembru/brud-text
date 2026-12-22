@@ -25,4 +25,6 @@ ditto "$work/Brud Text.app" "$target"
 xattr -dr com.apple.quarantine "$target" 2>/dev/null || true
 
 echo "Installed $(defaults read "$target/Contents/Info" CFBundleShortVersionString) in /Applications."
-open "$target"
+# Tells the app it came from the zip, so it doesn't offer to clean up a disk
+# image (InstallerCleanup.installScriptArgument).
+open "$target" --args -BrudInstalledByScript YES

@@ -1,6 +1,7 @@
 import AppKit
 @testable import Brud_Text
 import Testing
+import WorkspaceKit
 
 @MainActor
 @Suite(.serialized)
@@ -31,5 +32,29 @@ struct UpdateCheckTests {
     @Test func aTestRunNeverAsksForUpdates() {
         // Returns at once under a test run; nothing is requested.
         UpdateController.checkAtLaunch(environment: ["XCTestConfigurationFilePath": "/tmp/x"])
+    }
+}
+
+@MainActor
+struct InstallerCleanupOfferTests {
+    private func mayAsk(
+        environment: [String: String] = [:], isDevelopment: Bool = false, asked: String = ""
+    ) -> Bool {
+        var settings = AppSettings()
+        settings.installerCleanupAskedBuild = asked
+        return InstallerCleanupController.mayAsk(
+            environment: environment, isDevelopment: isDevelopment, build: "1.0.0 (7)", settings: settings
+        )
+    }
+
+    @Test func eachBuildAsksOnce() {
+        #expect(mayAsk())
+        #expect(mayAsk(asked: "1.0.0 (6)"))
+        #expect(!mayAsk(asked: "1.0.0 (7)"))
+    }
+
+    @Test func runsAndDevelopmentBuildsNeverAsk() {
+        #expect(!mayAsk(environment: ["XCTestConfigurationFilePath": "/tmp/x"]))
+        #expect(!mayAsk(isDevelopment: true))
     }
 }

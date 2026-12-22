@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SettingsController.shared.apply()
         _ = restoreSessionOnce()
         UpdateController.checkAtLaunch()
+        InstallerCleanupController.offerAtLaunch()
     }
 
     func applicationShouldOpenUntitledFile(_: NSApplication) -> Bool {
