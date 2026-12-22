@@ -64,8 +64,8 @@ final class EditorBench {
         }
     }
 
-    func highlightAsMarkdown() {
-        engine.language = .markdown
+    func highlight(as language: EditorLanguage) {
+        engine.language = language
     }
 
     func switchToRichMode() {

@@ -13,6 +13,7 @@ public enum EditorLanguage: String, Sendable, Equatable, CaseIterable {
     case python
     case shell
     case swift
+    case latex
 
     /// The language a Markdown code fence names ("swift", "py", "sh"), if
     /// any is highlighted.
@@ -26,6 +27,7 @@ public enum EditorLanguage: String, Sendable, Equatable, CaseIterable {
     private static let byFenceName: [String: EditorLanguage] = [
         "javascript": .javascript, "typescript": .typescript, "python": .python,
         "shell": .shell, "bash": .shell, "zsh": .shell, "console": .shell, "markdown": .markdown,
+        "latex": .latex,
     ]
 
     /// Picks the language from a file name: exact names first, then the
@@ -52,6 +54,7 @@ public enum EditorLanguage: String, Sendable, Equatable, CaseIterable {
         "py": .python, "pyi": .python, "pyw": .python,
         "sh": .shell, "bash": .shell, "zsh": .shell, "command": .shell,
         "swift": .swift,
+        "tex": .latex, "ltx": .latex, "sty": .latex, "cls": .latex,
     ]
 
     private static let byFileName: [String: EditorLanguage] = [
@@ -78,6 +81,7 @@ public extension EditorLanguage {
         case .python: "Python"
         case .shell: String(localized: "Shell")
         case .swift: "Swift"
+        case .latex: "LaTeX"
         }
     }
 }
@@ -88,6 +92,7 @@ public extension EditorLanguage {
         switch self {
         case .javascript, .typescript, .tsx, .swift: CommentSyntax(prefix: "//")
         case .python, .shell, .yaml, .toml: CommentSyntax(prefix: "#")
+        case .latex: CommentSyntax(prefix: "%")
         case .css: CommentSyntax(prefix: "/*", suffix: "*/")
         case .html, .markdown: CommentSyntax(prefix: "<!--", suffix: "-->")
         case .json, .plainText: nil

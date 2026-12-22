@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Generates the large benchmark files in Fixtures/generated from blocks.md.
+# Generates the large benchmark files in Fixtures/generated from the samples.
 # The output is deterministic, so benchmark runs compare like with like.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-source_file=Fixtures/markdown/blocks.md
+markdown=Fixtures/markdown/blocks.md
+latex=Fixtures/latex/article.tex
 out_dir=Fixtures/generated
 ten_k_lines=10000
 ten_mb=$((10 * 1024 * 1024))
@@ -12,7 +13,7 @@ mkdir -p "$out_dir"
 
 # Repeats the source file until the output has at least the given bytes or lines.
 repeat_source() {
-    local limit_kind=$1 limit=$2 output=$3
+    local source_file=$1 limit_kind=$2 limit=$3 output=$4
     : > "$output"
     while true; do
         if [ "$limit_kind" = lines ] && [ "$(wc -l < "$output")" -ge "$limit" ]; then break; fi
@@ -21,10 +22,16 @@ repeat_source() {
     done
 }
 
-repeat_source lines "$ten_k_lines" "$out_dir/large-10k-lines.tmp"
-head -n "$ten_k_lines" "$out_dir/large-10k-lines.tmp" > "$out_dir/large-10k-lines.md"
-rm "$out_dir/large-10k-lines.tmp"
+# Repeats a sample to exactly 10,000 lines.
+ten_k_line_file() {
+    repeat_source "$1" lines "$ten_k_lines" "$2.tmp"
+    head -n "$ten_k_lines" "$2.tmp" > "$2"
+    rm "$2.tmp"
+}
 
-repeat_source bytes "$ten_mb" "$out_dir/large-10mb.md"
+ten_k_line_file "$markdown" "$out_dir/large-10k-lines.md"
+ten_k_line_file "$latex" "$out_dir/large-10k-lines.tex"
 
-wc -l -c "$out_dir"/*.md
+repeat_source "$markdown" bytes "$ten_mb" "$out_dir/large-10mb.md"
+
+wc -l -c "$out_dir"/*.md "$out_dir"/*.tex

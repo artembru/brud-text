@@ -1,0 +1,26 @@
+% Sample LaTeX with every construct the highlighter knows.
+\documentclass[11pt]{article}
+\usepackage{amsmath, listings}
+
+\section{Measuring drift} % a note after a command
+The balance loses 3\% a day, about \$2 of reagent, so we model the drift as
+$d(t) = \alpha t + \beta$ and correct each reading with \(r - d(t)\).
+
+\begin{equation}
+  \label{eq:drift}
+  \sigma^2 = \frac{1}{n - 1} \sum_{i=1}^{n} (x_i - \bar{x})^2 % sample variance
+\end{equation}
+
+\[ \int_0^1 f(x)\,dx \approx \frac{1}{n} \sum_{i=1}^{n} f(x_i) \]
+
+\begin{tabular}{l r}
+  Sample & Mass \\
+  A      & 1.204 \\
+\end{tabular}
+
+\begin{lstlisting}[language=Python]
+share = 100 * used / total  # 100% of $total
+\end{lstlisting}
+
+Use \verb|%| for a comment, and see \emph{Section~\ref{eq:drift}}.
+

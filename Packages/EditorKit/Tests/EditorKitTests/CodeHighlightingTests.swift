@@ -34,7 +34,7 @@ struct CodeHighlightingTests {
         Sample(.swift, "// app\nlet name = \"brud\"\n", "// app", .marker),
     ]
 
-    @Test(arguments: EditorLanguage.allCases.filter { $0 != .plainText && $0 != .markdown })
+    @Test(arguments: EditorLanguage.allCases.filter { ![.plainText, .markdown, .latex].contains($0) })
     func everyGrammarLoads(language: EditorLanguage) throws {
         let tree = try CodeSyntaxTree(language: language)
         tree.load("x")
@@ -70,6 +70,7 @@ struct CodeHighlightingTests {
         ("tool.py", .python), ("README", .plainText), ("photo.png", .plainText),
         ("api.ts", .typescript), ("View.tsx", .tsx), ("build.sh", .shell), (".zshrc", .shell),
         ("App.swift", .swift), ("schema.sql", .plainText),
+        ("paper.tex", .latex), ("paper.ltx", .latex), ("house.STY", .latex), ("thesis.cls", .latex),
     ])
     func languageComesFromTheFileName(name: String, expected: EditorLanguage) {
         #expect(EditorLanguage(fileName: name) == expected)
@@ -88,7 +89,12 @@ struct CodeHighlightingTests {
         #expect(!styles.contains("\(plain.location)+\(plain.length):marker"))
     }
 
-    @Test(arguments: [("py", EditorLanguage.python), ("bash", .shell), ("ts", .typescript), ("swift", .swift)])
+    @Test(arguments: [
+        ("py", EditorLanguage.python), ("bash", .shell), ("ts", .typescript), ("swift", .swift), ("latex", .latex), (
+            "tex",
+            .latex
+        ),
+    ])
     func fenceNamesMapToLanguages(name: String, expected: EditorLanguage) {
         #expect(EditorLanguage(fenceName: name) == expected)
         #expect(EditorLanguage(fenceName: "brainfuck") == nil)

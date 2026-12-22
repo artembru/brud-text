@@ -60,7 +60,7 @@ public protocol EditorEngine: AnyObject {
 | `isEditable` | False for read-only views such as the Finder preview. |
 | `indentUnit` | What Shift Right inserts: a tab or spaces. |
 | `lineEnding` | The break Return inserts (`"\n"`, `"\r\n"` or `"\r"`), set from the file so new lines match it. |
-| `language` | `EditorLanguage.plainText` or `.markdown`. Markdown is highlighted with tree-sitter (decision 0005); files over 5,000,000 UTF-16 units are not. |
+| `language` | An `EditorLanguage`. All but `.plainText` are highlighted: LaTeX by a native scanner (decision 0008), the rest with tree-sitter (decisions 0005 and 0007); files over 5,000,000 UTF-16 units are not. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |
 | `focus()` | Makes the editor its window's first responder. |
 | `scrollToTop()` | Shows the start of the document. |

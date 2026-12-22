@@ -10,6 +10,13 @@ protocol HighlightingTree: AnyObject {
     func highlightCaptures(in range: NSRange, text: String) -> [SyntaxCapture]
 }
 
+/// What colours the code inside a Markdown fence.
+@MainActor
+protocol SnippetHighlighting {
+    /// The captures of `included` (a fence's content), in document offsets.
+    func captures(ofSnippet included: NSRange, text: String) -> [SyntaxCapture]
+}
+
 extension MarkdownSyntaxTree: HighlightingTree {
     func highlightCaptures(in range: NSRange, text: String) -> [SyntaxCapture] {
         captures(.highlights, in: range, text: text)
@@ -18,7 +25,7 @@ extension MarkdownSyntaxTree: HighlightingTree {
 
 /// An incrementally updated tree for a language with one grammar.
 @MainActor
-final class CodeSyntaxTree: HighlightingTree {
+final class CodeSyntaxTree: HighlightingTree, SnippetHighlighting {
     private let parser = Parser()
     private var tree: MutableTree?
     private let highlights: Query

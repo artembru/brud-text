@@ -6,6 +6,12 @@ All notable changes are recorded here, in the format of
 
 ## [Unreleased]
 
+### Added
+
+- LaTeX: colours for commands, math, comments and verbatim text in `.tex`,
+  `.ltx`, `.sty` and `.cls` files and in Markdown code blocks, and Toggle
+  Comment with `%`. The Finder preview shows these files too.
+
 ### Fixed
 
 - Finder suggests Brud Text for LaTeX files under Open With. Another app that

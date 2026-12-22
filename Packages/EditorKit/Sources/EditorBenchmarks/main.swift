@@ -50,7 +50,7 @@ let results: [Result] = MainActor.assumeIsolated {
 
     let tenThousandLines = EditorBench()
     _ = tenThousandLines.open(loadFixture("large-10k-lines.md", in: fixtures))
-    tenThousandLines.highlightAsMarkdown()
+    tenThousandLines.highlight(as: .markdown)
     results.append(Result(
         name: "Page down, highlighted 10k lines, p95",
         milliseconds: percentile95(tenThousandLines.pageDown(pages: 200)),
@@ -63,7 +63,7 @@ let results: [Result] = MainActor.assumeIsolated {
     ))
     let rich = EditorBench()
     _ = rich.open(loadFixture("large-10k-lines.md", in: fixtures))
-    rich.highlightAsMarkdown()
+    rich.highlight(as: .markdown)
     rich.switchToRichMode()
     results.append(Result(
         name: "Page down, rich mode 10k lines, p95",
@@ -73,6 +73,19 @@ let results: [Result] = MainActor.assumeIsolated {
     results.append(Result(
         name: "Keystroke, rich mode 10k lines, p95",
         milliseconds: percentile95(rich.type(keystrokes: 100)),
+        budget: Budget.frame
+    ))
+    let latex = EditorBench()
+    _ = latex.open(loadFixture("large-10k-lines.tex", in: fixtures))
+    latex.highlight(as: .latex)
+    results.append(Result(
+        name: "Page down, LaTeX 10k lines, p95",
+        milliseconds: percentile95(latex.pageDown(pages: 200)),
+        budget: Budget.frame
+    ))
+    results.append(Result(
+        name: "Keystroke, LaTeX 10k lines, p95",
+        milliseconds: percentile95(latex.type(keystrokes: 100)),
         budget: Budget.frame
     ))
     return results
