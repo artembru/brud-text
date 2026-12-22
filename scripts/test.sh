@@ -12,5 +12,5 @@ export BRUD_VERSION BRUD_BUILD_NUMBER
 BRUD_VERSION=$(scripts/version.sh)
 BRUD_BUILD_NUMBER=$(git rev-list --count HEAD 2>/dev/null || echo 1)
 xcodegen generate --quiet
-xcodebuild -project BrudText.xcodeproj -scheme BrudText -derivedDataPath build \
+xcodebuild -project BrudText.xcodeproj -scheme BrudText -derivedDataPath build/dev.noindex \
     -destination 'platform=macOS' test -quiet

@@ -14,6 +14,8 @@ BRUD_VERSION=$(scripts/version.sh)
 BRUD_BUILD_NUMBER=$(git rev-list --count HEAD 2>/dev/null || echo 1)
 
 xcodegen generate --quiet
+# Spotlight skips ".noindex" folders, so Brud Text Dev never shows up beside
+# the installed app.
 xcodebuild -project BrudText.xcodeproj -scheme BrudText -configuration Debug \
-    -derivedDataPath build -destination 'platform=macOS' build -quiet
-echo "Built: build/Build/Products/Debug/Brud Text Dev.app (version $BRUD_VERSION, build $BRUD_BUILD_NUMBER)"
+    -derivedDataPath build/dev.noindex -destination 'platform=macOS' build -quiet
+echo "Built: build/dev.noindex/Build/Products/Debug/Brud Text Dev.app (version $BRUD_VERSION, build $BRUD_BUILD_NUMBER)"

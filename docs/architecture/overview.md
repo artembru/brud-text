@@ -97,7 +97,9 @@ compete for the same files.
 
 A Debug build is a separate app, Brud Text Dev, with its own bundle identifier
 (`BRUD_APP_NAME` and `BRUD_BUNDLE_ID` in `project.yml`). So it has its own
-settings, session folder and running copy, and it claims no file types.
+settings, session folder and running copy, and it claims no file types. It is
+built in `build/dev.noindex`, which Spotlight skips, so only the installed app
+shows up in searches.
 `AppIdentity` leaves out the update check and Make Default
 for Text and Code Files.
 
