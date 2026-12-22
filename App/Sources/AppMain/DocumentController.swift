@@ -11,7 +11,10 @@ final class DocumentController: NSDocumentController {
         didReviewAllSelector: Selector?,
         contextInfo: UnsafeMutableRawPointer?
     ) {
-        SessionController.shared.prepareToTerminate()
+        if !SessionController.shared.prepareToTerminate(), hasEditedDocuments {
+            // The documents are still edited, so AppKit's review asks about each.
+            SessionAlert.show(.notSaved)
+        }
         super.reviewUnsavedDocuments(
             withAlertTitle: title,
             cancellable: cancellable,

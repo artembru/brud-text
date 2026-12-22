@@ -26,9 +26,11 @@ final class SessionController {
         }
     }
 
-    func saveNow() {
+    /// Returns false when the session, and so unsaved text, could not be saved.
+    @discardableResult
+    func saveNow() -> Bool {
         // A copy handing over to the running one never writes the shared session.
-        guard !isTerminating, !SingleInstance.isHandingOver else { return }
+        guard !isTerminating, !SingleInstance.isHandingOver else { return true }
         // An empty new note nobody typed in is not worth bringing back.
         let documents = documentsInTabOrder().filter { $0.fileURL != nil || $0.isDocumentEdited }
         let session = Session(
@@ -41,20 +43,25 @@ final class SessionController {
         )
         do {
             try store.save(session, unsavedTexts: unsaved)
+            return true
         } catch {
             NSLog("Brud Text: could not save the session: %@", "\(error)")
+            return false
         }
     }
 
     /// Saves the session and lets the app quit without asking about unsaved
     /// documents: their text is in the session and comes back at launch.
-    func prepareToTerminate() {
-        guard !isTerminating else { return }
-        saveNow()
+    /// Returns false, with the documents still edited, when saving failed.
+    @discardableResult
+    func prepareToTerminate() -> Bool {
+        guard !isTerminating else { return true }
+        guard saveNow() else { return false }
         isTerminating = true
         for document in NSDocumentController.shared.documents where document.isDocumentEdited {
             document.updateChangeCount(.changeCleared)
         }
+        return true
     }
 
     /// Reopens the saved session. Returns false when there was nothing to restore.

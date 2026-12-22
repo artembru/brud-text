@@ -11,6 +11,8 @@ All notable changes are recorded here, in the format of
 - A save that fails (a read-only folder, a full disk) leaves the document
   marked as unsaved, so closing still asks and the text is still kept for the
   next launch. Saving a copy no longer marks the original as saved.
+- Quitting when the open tabs can't be kept for the next launch now says so and
+  asks about each unsaved document, instead of quitting and losing the text.
 
 ## [0.1.1] - 2026-12-21
 

@@ -57,4 +57,39 @@ struct SessionRestoreTests {
         #expect(opened.isDocumentEdited)
         #expect(try String(contentsOf: file, encoding: .utf8) == "on disk\n")
     }
+
+    /// An edited note that only the session could keep.
+    private func editedNote(_ text: String) -> TextDocument {
+        let document = TextDocument()
+        NSDocumentController.shared.addDocument(document)
+        document.makeWindowControllers()
+        document.editor?.text = text
+        document.updateChangeCount(.changeDone)
+        return document
+    }
+
+    private func discard(_ document: TextDocument) {
+        document.updateChangeCount(.changeCleared)
+        document.close()
+    }
+
+    @Test func quittingKeepsDocumentsEditedWhenTheSessionCannotBeSaved() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let blocker = folder.appending(path: "blocker")
+        try Data().write(to: blocker) // a file where the session's parent folder should be
+        let store = SessionStore(folder: blocker.appending(path: "Session"))
+        let controller = SessionController(store: store)
+        let note = editedNote("only copy\n")
+        defer { discard(note) }
+
+        _ = controller.prepareToTerminate()
+        #expect(note.isDocumentEdited)
+
+        // The person cancelled quitting, the disk works again, and they retry.
+        try FileManager.default.removeItem(at: blocker)
+        _ = controller.prepareToTerminate()
+        #expect(!note.isDocumentEdited)
+        #expect(store.unsavedText(for: note.sessionID) == "only copy\n")
+    }
 }

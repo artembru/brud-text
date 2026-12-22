@@ -104,6 +104,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_: NSApplication) -> NSApplication.TerminateReply {
+        // If saving fails here, DocumentController's review has already asked
+        // about every edited document.
         SessionController.shared.prepareToTerminate()
         return .terminateNow
     }
