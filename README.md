@@ -70,17 +70,16 @@ the same line to replace it.
 
 Or download the `.dmg` from the
 [Releases page](https://github.com/artembru/brud-text/releases) and drag Brud
-Text to Applications. The app isn't notarized yet, so the first time macOS
-says it can't check it: open System Settings ▸ Privacy & Security and click
-Open Anyway.
+Text to Applications, then open it once: Finder previews start after the first
+open, also when you replace an older copy by hand. The app isn't notarized yet,
+so the first time macOS says it can't check it: open System Settings ▸ Privacy &
+Security and click Open Anyway.
 
 To make it the app for text and code files, choose Brud Text ▸ Make Default for
 Text and Code Files… and pick the groups you want. macOS asks you to confirm
 each type. HTML, SVG, CSV, `.ts` and scripts that run when opened stay with their
 own apps. Go, Rust and a few others have no file type in macOS; set those in
-Finder with Get Info ▸ Open with ▸ Change All, which is also how to undo any of
-this. The Finder preview (Space on a Markdown or code file) works
-once the app has been opened.
+Finder with Get Info ▸ Open with ▸ Change All, which also undoes any of this.
 
 ## Build from source
 
@@ -97,7 +96,7 @@ brew install xcodegen swiftlint swiftformat
 | `scripts/test.sh` | Runs the unit tests of every package and the app tests |
 | `scripts/make-dmg.sh` | Packs the app into a disk image with a drag-to-Applications window (part of `scripts/release.sh`) |
 | `scripts/check-launch.sh` | Checks that a built app opens (part of `scripts/release.sh`) |
-| `scripts/check-preview.sh` | Checks that its Finder preview shows code in colour (part of `scripts/release.sh`) |
+| `scripts/check-preview.sh` | Checks that the first open turns on its Finder preview, which shows YAML and code in colour (part of `scripts/release.sh`) |
 | `scripts/lint.sh` | Runs SwiftLint and the SwiftFormat check |
 | `scripts/make-fixtures.sh` | Generates the large benchmark files |
 | `scripts/benchmark.sh` | Measures the editor against the performance budgets |

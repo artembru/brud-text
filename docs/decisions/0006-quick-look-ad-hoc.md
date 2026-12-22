@@ -54,6 +54,15 @@ file on this Mac, with Obsidian installed as the default Markdown app.
 - `scripts/check-preview.sh` runs a packed app's preview in Quick Look under
   another identity, because the installed copy wins for the usual types.
 
+## First open (2026-12-22)
+
+macOS turns the preview on when the app is first opened, not when it is copied.
+Replacing the app by hand turns the old preview off until then: Finder shows
+code without colours, and YAML and CSS as a bare file card. The app can't run
+before it is opened, so the installer window, the README and the release notes
+say to open it once. `scripts/install.sh`, which Update Now runs too, opens the
+app itself. `check-preview.sh` relies on the first open alone to turn it on.
+
 ## Still to check
 
 - A second Mac that installs the build the way friends will (the developer's

@@ -1,5 +1,5 @@
 // Draws the background of the installer window: an arrow from the app to
-// Applications and one line of text. It is light because Finder writes icon
+// Applications and two lines of text. It is light because Finder writes icon
 // labels in black over a picture, in dark mode too.
 // Usage: swift scripts/installer/draw-background.swift <output.png> <scale>
 // (run from the repository root; the positions match write-layout.swift)
@@ -10,7 +10,8 @@ let iconCentres = [NSPoint(x: 170, y: 160), NSPoint(x: 470, y: 160)] // from the
 let ink = NSColor(srgbRed: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255, alpha: 1) // brand ink
 let paperTop = NSColor(srgbRed: 0xFA / 255, green: 0xFA / 255, blue: 0xFB / 255, alpha: 1)
 let paperBottom = NSColor(srgbRed: 0xE8 / 255, green: 0xE8 / 255, blue: 0xEB / 255, alpha: 1)
-let message = "Drag Brud Text to Applications"
+/// The Finder preview starts only once the app has been opened.
+let message = "Drag Brud Text to Applications,\nthen open it once"
 let fontFile = URL(fileURLWithPath: "docs/brand/fonts/Quicksand-Regular.ttf")
 
 func fail(_ message: String) -> Never {
@@ -50,8 +51,13 @@ arrow.lineJoinStyle = .round
 ink.setStroke()
 arrow.stroke()
 
-let line = NSAttributedString(string: message, attributes: [.font: font, .foregroundColor: ink])
-line.draw(at: NSPoint(x: (size.width - line.size().width) / 2, y: flipped(308) - line.size().height / 2))
+let centred = NSMutableParagraphStyle()
+centred.alignment = .center
+let text = NSAttributedString(
+    string: message, attributes: [.font: font, .foregroundColor: ink, .paragraphStyle: centred]
+)
+let textHeight = text.size().height
+text.draw(in: NSRect(x: 0, y: flipped(312) - textHeight / 2, width: size.width, height: textHeight))
 
 guard let png = bitmap.representation(using: .png, properties: [:]) else { fail("Cannot encode PNG") }
 do { try png.write(to: URL(fileURLWithPath: CommandLine.arguments[1])) } catch { fail("\(error)") }

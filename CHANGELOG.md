@@ -27,7 +27,8 @@ All notable changes are recorded here, in the format of
   once, and also covers `.command` and `.geojson` files.
 - Builds made from source are a separate app, Brud Text Dev, with their own tabs
   and settings, so they no longer show up as a second Brud Text.
-- The disk image opens with a clear drag-to-Applications window.
+- The disk image opens with a clear drag-to-Applications window, which also says
+  to open the app once: that is what turns on the Finder preview.
 
 ### Fixed
 
