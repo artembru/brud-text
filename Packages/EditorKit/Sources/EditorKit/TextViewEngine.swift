@@ -164,13 +164,18 @@ public final class TextViewEngine: NSObject, EditorEngine {
         scrollView.verticalRulerView = ruler
         scrollView.hasVerticalRuler = true
         scrollView.rulersVisible = true
+        // Scrolling moves the bounds; a taller window changes only the frame,
+        // and also shows lines that have no colours yet.
         scrollView.contentView.postsBoundsChangedNotifications = true
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(visibleTextChanged),
-            name: NSView.boundsDidChangeNotification,
-            object: scrollView.contentView
-        )
+        scrollView.contentView.postsFrameChangedNotifications = true
+        for change in [NSView.boundsDidChangeNotification, NSView.frameDidChangeNotification] {
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(visibleTextChanged),
+                name: change,
+                object: scrollView.contentView
+            )
+        }
     }
 
     @objc private func visibleTextChanged(_: Notification) {
@@ -262,7 +267,10 @@ public final class TextViewEngine: NSObject, EditorEngine {
         guard let layoutManager = textView.layoutManager, let textContainer = textView.textContainer else {
             return nil
         }
-        let glyphs = layoutManager.glyphRange(forBoundingRect: textView.visibleRect, in: textContainer)
+        // Layout has its own origin, inside the text view's margins.
+        let origin = textView.textContainerOrigin
+        let visible = textView.visibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
+        let glyphs = layoutManager.glyphRange(forBoundingRect: visible, in: textContainer)
         let characters = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
         return (textView.string as NSString).lineRange(for: characters)
     }
