@@ -47,6 +47,13 @@ drawn in place, still editable). The file on disk is always plain Markdown.
 - **Plain files.** Your text is never converted, wrapped or locked in.
 - **Minimal.** No plugin system, no accounts, no network calls except the update check.
 
+## How this was built
+
+I defined the product, set the constraints and coding standards, chose between
+the technical options, tested the builds and approved each release. Most of the
+code was written by Claude, an AI coding agent, under that direction. The commit
+history credits it.
+
 ## Install
 
 Needs macOS 15 or later. Paste this into Terminal:
