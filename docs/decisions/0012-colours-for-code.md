@@ -21,8 +21,9 @@ were dimmed in Swift but not in shell scripts.
   each at 4.5:1 or more on the editor background.
 - `GrammarAdditions` in EditorKit adds a few query rules per language after the
   grammar's own, so all languages agree. The grammars' files are not edited.
-- One stored setting, Syntax Colors, is in the View menu (⌃⌘C) and in Settings.
-  Off shows the greys. It applies at once to every open document.
+- One stored setting, Syntax Colors, is in the title bar of code files (where
+  Markdown has Live Preview), in the View menu (⌃⌘C) and in Settings. Off shows
+  the greys. It applies at once to every open document.
 - `SyntaxRoleTests` checks a sample of every language and fails for a language
   added without one.
 

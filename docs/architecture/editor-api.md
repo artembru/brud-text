@@ -23,6 +23,7 @@ public protocol EditorEngine: AnyObject {
     var onSelectionChange: (() -> Void)? { get set }
     var typingOptions: TypingOptions { get set }
     var language: EditorLanguage { get set }
+    var isHighlighting: Bool { get }
     var documentFolder: URL? { get set }
     var showsLineNumbers: Bool { get set }
     var wrapsLines: Bool { get set }
@@ -53,7 +54,7 @@ public protocol EditorEngine: AnyObject {
 | `selectedRange` | The selection as a UTF-16 range into `text`. Setting it scrolls the range into view. |
 | `onTextChange` | Called after every edit the user makes. |
 | `mode` | `EditorMode.source` or `.rich`. Rich is available only for highlighted Markdown; setting it otherwise keeps source. Switching keeps the caret and the first visible line and never changes the text. |
-| `onModeChange` | Called after the mode or its availability changes, so controls such as the title-bar toggle stay in step. |
+| `onModeChange` | Called after the mode, its availability or `isHighlighting` changes, so controls such as the title-bar switch stay in step. |
 | `isRichModeAvailable` | True for Markdown under the highlighting size limit. |
 | `documentFolder` | The open file's folder; rich mode resolves relative image paths against it. |
 | `showsLineNumbers` | Line numbers in source mode; kept while rich mode hides them. |
@@ -63,6 +64,7 @@ public protocol EditorEngine: AnyObject {
 | `indentUnit` | What Shift Right inserts: a tab or spaces. |
 | `lineEnding` | The break Return inserts (`"\n"`, `"\r\n"` or `"\r"`), set from the file so new lines match it. |
 | `language` | An `EditorLanguage`. All but `.plainText` are highlighted: LaTeX by a native scanner (decision 0008), the rest with tree-sitter (decisions 0005 and 0007); files over 5,000,000 UTF-16 units are not. |
+| `isHighlighting` | True while the text is highlighted; false for plain text and files over the size limit. |
 | `apply(_:)` | Applies a `ThemeKit.Theme` (font and colours). |
 | `focus()` | Makes the editor its window's first responder. |
 | `scrollToTop()` | Shows the start of the document. |

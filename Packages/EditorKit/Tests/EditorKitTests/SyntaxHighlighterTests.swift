@@ -122,4 +122,15 @@ struct SyntaxHighlighterTests {
         engine.language = .markdown
         #expect(!engine.isHighlighting)
     }
+
+    /// The title-bar switch relies on hearing about it.
+    @Test func growingPastTheLimitEndsHighlightingAndReportsIt() {
+        let engine = TextViewEngine(theme: .standard())
+        engine.text = "# Title\n"
+        engine.language = .markdown
+        var highlightingWhenReported: [Bool] = []
+        engine.onModeChange = { [weak engine] in highlightingWhenReported.append(engine?.isHighlighting ?? true) }
+        engine.text = String(repeating: "x", count: EditorLayout.highlightingLimit + 1)
+        #expect(highlightingWhenReported.last == false)
+    }
 }

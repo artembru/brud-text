@@ -31,7 +31,7 @@ drawn in place, still editable). The file on disk is always plain Markdown.
   views are editable.
 - **Syntax highlighting** for Markdown, Swift, Python, JavaScript, TypeScript,
   HTML, CSS, JSON, YAML, TOML, LaTeX and shell scripts, and for code blocks
-  inside Markdown. View ▸ Syntax Colors (⌃⌘C) switches the colours on or off.
+  inside Markdown. A switch in the title bar (⌃⌘C) turns the colours on or off.
 - **Fast editing.** A `/` menu for inserting blocks, drag handles for moving
   them, multiple cursors, and line and formatting commands.
 - **Files.** Tabs, a folder sidebar and Quick Open. Open tabs and unsaved text

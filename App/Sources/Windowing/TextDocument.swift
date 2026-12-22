@@ -62,6 +62,7 @@ final class TextDocument: NSDocument {
         engine.onTextChange = { [weak self] in self?.textEdited() }
         let windowController = EditorWindowController(engine: engine, statusBar: statusBar.view)
         windowController.pane.showsStatusBar = settings.settings.showsStatusBar
+        windowController.usesSyntaxColors = settings.settings.usesSyntaxColors
         addWindowController(windowController)
         statusBar.update()
     }
@@ -85,6 +86,7 @@ final class TextDocument: NSDocument {
         )
         for case let controller as EditorWindowController in windowControllers {
             controller.pane.showsStatusBar = settings.showsStatusBar
+            controller.usesSyntaxColors = settings.usesSyntaxColors
         }
     }
 

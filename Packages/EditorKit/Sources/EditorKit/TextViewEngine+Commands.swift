@@ -86,8 +86,6 @@ public extension TextViewEngine {
 
 /// Hooks for tests, which run without a visible window.
 extension TextViewEngine {
-    var isHighlighting: Bool { highlighter != nil }
-
     /// Tests run without a visible window, so they can style everything.
     func highlightVisibleTextForTesting(wholeDocument: Bool) {
         let all = NSRange(location: 0, length: (textView.string as NSString).length)

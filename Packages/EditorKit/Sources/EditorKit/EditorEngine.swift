@@ -21,12 +21,14 @@ public protocol EditorEngine: AnyObject {
     var typingOptions: TypingOptions { get set }
     /// The language to highlight. Plain text has no highlighting.
     var language: EditorLanguage { get set }
+    /// False for plain text and for files too large to highlight.
+    var isHighlighting: Bool { get }
     /// Source or rich drawing. Rich is available only for highlighted
     /// Markdown; asking for it otherwise keeps source mode.
     var mode: EditorMode { get set }
     var isRichModeAvailable: Bool { get }
-    /// Called after the mode or its availability changes (the menu, the
-    /// title-bar toggle, a language change after Save As).
+    /// Called after the mode, its availability or highlighting changes (the
+    /// menu, the title-bar switch, a language change after Save As).
     var onModeChange: (() -> Void)? { get set }
     /// The folder of the open file; rich mode resolves relative image paths
     /// against it. nil for a document never saved.

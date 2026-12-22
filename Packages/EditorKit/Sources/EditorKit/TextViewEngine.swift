@@ -198,6 +198,7 @@ public final class TextViewEngine: NSObject, EditorEngine {
         guard highlighter != nil else { return }
         if (textView.string as NSString).length > EditorLayout.highlightingLimit {
             resetHighlighter()
+            onModeChange?()
             return
         }
         let edit = TextEdit(start: start, oldEnd: oldEnd, newEnd: position(at: range.upperBound))

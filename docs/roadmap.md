@@ -113,7 +113,7 @@ Design checklist for the gate (from the gap analysis):
 - [x] P23. A draft that can't be read at launch is kept and reported, never deleted
 - [x] P24. After an install from the disk image, offer once to move it to the Trash (decision 0010)
 - [x] P25. Make Default for Text and Code Files…, by group, in place of the Markdown-only command (decision 0011)
-- [x] P26. Colours for code in every highlighted language, with View ▸ Syntax Colors to switch them off (decision 0012)
+- [x] P26. Colours for code in every highlighted language, with a Syntax Colors switch in the title bar and the View menu (decision 0012)
 - [x] P27. The session, automatic save and the unsaved dot follow every keystroke, not only the first of a run
 
 ### Release

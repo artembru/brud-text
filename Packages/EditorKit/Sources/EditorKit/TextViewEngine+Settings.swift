@@ -2,6 +2,8 @@ import AppKit
 
 /// The engine's display settings (Settings window, Finder preview).
 public extension TextViewEngine {
+    var isHighlighting: Bool { highlighter != nil }
+
     var showsMinimap: Bool {
         get { container.showsMinimap }
         set { container.showsMinimap = newValue }

@@ -6,9 +6,14 @@ import ThemeKit
 final class EditorWindowController: NSWindowController {
     private let engine: EditorEngine
     private var tabStrip: TabStripView?
-    private let modeToggle = ModeToggleView()
+    private let titleBarSwitch = TitleBarSwitch()
 
     let pane: EditorPaneView
+
+    /// The Syntax Colors setting, shown by the title-bar switch for code.
+    var usesSyntaxColors = true {
+        didSet { updateTitleBarSwitch() }
+    }
 
     init(engine: EditorEngine, statusBar: NSView) {
         self.engine = engine
@@ -58,29 +63,38 @@ final class EditorWindowController: NSWindowController {
         let strip = TabStripView(window: window)
         strip.translatesAutoresizingMaskIntoConstraints = false
         titlebar.addSubview(strip)
-        modeToggle.translatesAutoresizingMaskIntoConstraints = false
-        titlebar.addSubview(modeToggle)
+        titleBarSwitch.translatesAutoresizingMaskIntoConstraints = false
+        titlebar.addSubview(titleBarSwitch)
         NSLayoutConstraint.activate([
-            modeToggle.trailingAnchor.constraint(equalTo: titlebar.trailingAnchor, constant: -8),
-            modeToggle.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
+            titleBarSwitch.trailingAnchor.constraint(equalTo: titlebar.trailingAnchor, constant: -8),
+            titleBarSwitch.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
             // Without a height the view is zero tall: its buttons still draw,
             // but clicks fall through to the window frame.
-            modeToggle.heightAnchor.constraint(equalToConstant: ModeToggleLayout.target),
+            titleBarSwitch.heightAnchor.constraint(equalToConstant: TitleBarSwitchLayout.target),
             strip.leadingAnchor.constraint(equalTo: titlebar.leadingAnchor, constant: TabBarLayout.leadingInset),
-            strip.trailingAnchor.constraint(equalTo: modeToggle.leadingAnchor, constant: -8),
+            strip.trailingAnchor.constraint(equalTo: titleBarSwitch.leadingAnchor, constant: -8),
             // Level with the window buttons, at the row's own height.
             strip.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
             strip.heightAnchor.constraint(equalToConstant: TabBarLayout.height),
         ])
         tabStrip = strip
         strip.observeTabGroup()
-        modeToggle.onSelect = { [weak self] mode in self?.engine.mode = mode }
-        engine.onModeChange = { [weak self] in self?.updateModeToggle() }
-        updateModeToggle()
+        titleBarSwitch.onToggle = { [weak self] purpose, isOn in
+            switch purpose {
+            case .livePreview: self?.engine.mode = isOn ? .rich : .source
+            case .syntaxColors: SettingsController.shared.settings.usesSyntaxColors = isOn
+            }
+        }
+        engine.onModeChange = { [weak self] in self?.updateTitleBarSwitch() }
+        updateTitleBarSwitch()
     }
 
-    private func updateModeToggle() {
-        modeToggle.update(mode: engine.mode, isAvailable: engine.isRichModeAvailable)
+    private func updateTitleBarSwitch() {
+        if engine.isRichModeAvailable {
+            titleBarSwitch.update(purpose: .livePreview, isOn: engine.mode == .rich)
+        } else {
+            titleBarSwitch.update(purpose: engine.isHighlighting ? .syntaxColors : nil, isOn: usesSyntaxColors)
+        }
     }
 
     /// Posted on the next pass of the run loop: a new window joins its tab
