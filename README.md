@@ -53,8 +53,7 @@ drawn in place, still editable). The file on disk is always plain Markdown.
 
 I defined the product, set the constraints and coding standards, chose between
 the technical options, tested the builds and approved each release. Most of the
-code was written by Claude, an AI coding agent, under that direction. The commit
-history credits it.
+code was written by Claude, an AI coding agent, under that direction.
 
 ## Install
 
