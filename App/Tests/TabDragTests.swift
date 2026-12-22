@@ -79,14 +79,14 @@ struct TabMoverTests {
         let (third, thirdWindow) = try note("third", besides: firstWindow)
         defer { close([first, draft, third]) }
         #expect(firstWindow.tabGroup?.windows.count == 3)
-        let textView = try #require(textView(in: window))
+        let draftView = try #require(textView(in: window))
         draft.setEditorModeForTesting(.rich)
-        textView.insertText("typed ", replacementRange: NSRange(location: 9, length: 0))
+        draftView.insertText("typed ", replacementRange: NSRange(location: 9, length: 0))
         draft.editor?.selectedRange = NSRange(location: 1200, length: 7)
         window.setFrame(frame, display: true)
         let text = draft.currentText
         let id = draft.sessionID
-        let scroll = textView.visibleRect.origin
+        let scroll = draftView.visibleRect.origin
 
         TabMover.detach(window, to: NSRect(x: 100, y: 90, width: 700, height: 500))
 
@@ -102,14 +102,14 @@ struct TabMoverTests {
         #expect(draft.sessionID == id)
         #expect(draft.editorModeForTesting == .rich)
         #expect(draft.editor?.selectedRange == NSRange(location: 1200, length: 7))
-        #expect(textView.visibleRect.origin == scroll)
+        #expect(draftView.visibleRect.origin == scroll)
 
         let folder = FileManager.default.temporaryDirectory.appending(path: "brud-detach-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let controller = SessionController(store: SessionStore(folder: folder))
         #expect(controller.saveNow())
-        #expect(textView.undoManager?.canUndo == true)
-        textView.undoManager?.undo()
+        #expect(draftView.undoManager?.canUndo == true)
+        draftView.undoManager?.undo()
         #expect(!draft.currentText.contains("typed "))
         close([first, draft, third])
 
