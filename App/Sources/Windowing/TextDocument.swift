@@ -15,6 +15,8 @@ final class TextDocument: NSDocument {
     /// What the file on disk holds, as last read or written; nil for a
     /// note never saved.
     private var onDisk: DecodedText?
+    /// What the save in progress is writing; becomes `onDisk` if it succeeds.
+    private var beingWritten: DecodedText?
     private var engine: EditorEngine?
     /// Set while an automatic save is waiting, so typing schedules only one.
     var automaticSaveScheduled = false
@@ -214,7 +216,7 @@ final class TextDocument: NSDocument {
             .text
     }
 
-    /// Records what the file holds now (after reading or writing it).
+    /// Records what the file holds now, after reading it.
     func recordOnDisk(_ text: String) {
         onDisk = DecodedText(text: text, encoding: loaded.encoding, lineEnding: loaded.lineEnding)
     }
@@ -223,10 +225,27 @@ final class TextDocument: NSDocument {
         do {
             let text = engine?.text ?? loaded.text
             let data = try TextFileCodec.encode(text, as: loaded.encoding)
-            recordOnDisk(text) // only once the text could be written
+            beingWritten = DecodedText(text: text, encoding: loaded.encoding, lineEnding: loaded.lineEnding)
             return data
         } catch {
             throw DocumentError.notRepresentable(encodingName: loaded.encoding.displayName)
+        }
+    }
+
+    /// The saved state changes only after the file is written: a failed save
+    /// must leave the document edited, or closing would drop the text.
+    override nonisolated func writeSafely(
+        to url: URL,
+        ofType typeName: String,
+        for saveOperation: NSDocument.SaveOperationType
+    ) throws {
+        try super.writeSafely(to: url, ofType: typeName, for: saveOperation)
+        // AppKit writes on the main thread unless canAsynchronouslyWrite is
+        // overridden, which this class does not do.
+        MainActor.assumeIsolated {
+            // Save To writes a copy; the document's own file stays as it was.
+            if saveOperation != .saveToOperation, let beingWritten { onDisk = beingWritten }
+            beingWritten = nil
         }
     }
 
