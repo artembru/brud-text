@@ -107,4 +107,19 @@ struct EngineSettingsTests {
         engine.mode = .source
         #expect(!engine.showsLineNumbers)
     }
+
+    /// Turning wrapping off and on again must not leave the text running
+    /// under the minimap or past the window's edge.
+    @Test func wrappedTextStaysInsideTheView() throws {
+        let engine = TextViewEngine(theme: .standard())
+        engine.view.frame = NSRect(x: 0, y: 0, width: 500, height: 300)
+        engine.view.layoutSubtreeIfNeeded()
+        let textContainer = try #require(engine.textView.textContainer)
+        let room = textContainer.size.width
+        #expect(room < 500)
+        for wraps in [true, false, true] {
+            engine.wrapsLines = wraps
+            if wraps { #expect(textContainer.size.width == room) }
+        }
+    }
 }

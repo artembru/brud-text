@@ -28,7 +28,7 @@ final class EditorTextView: RichTextView {
     var invisiblesColor: NSColor = .tertiaryLabelColor
 
     var wrapsLines = true {
-        didSet { applyWrapping() }
+        didSet { if wrapsLines != oldValue { applyWrapping() } }
     }
 
     /// Called when the view gets wider or narrower, so rich mode can re-centre its column.
@@ -304,16 +304,22 @@ final class EditorTextView: RichTextView {
             return super.validateMenuItem(menuItem)
         }
     }
+}
 
-    private func applyWrapping() {
+private extension EditorTextView {
+    func applyWrapping() {
         guard let textContainer, let scrollView = enclosingScrollView else { return }
         let unlimited = CGFloat.greatestFiniteMagnitude
         scrollView.hasHorizontalScroller = !wrapsLines
         isHorizontallyResizable = !wrapsLines
         textContainer.widthTracksTextView = wrapsLines
         if wrapsLines {
-            textContainer.containerSize = NSSize(width: scrollView.contentSize.width, height: unlimited)
-            setFrameSize(NSSize(width: scrollView.contentSize.width, height: frame.height))
+            // The line numbers cover the clip view's left inset, which the
+            // scroll view's own content size leaves out.
+            let clip = scrollView.contentView
+            let width = clip.bounds.width - clip.contentInsets.left - clip.contentInsets.right
+            textContainer.containerSize = NSSize(width: width - textContainerInset.width * 2, height: unlimited)
+            setFrameSize(NSSize(width: width, height: frame.height))
         } else {
             textContainer.containerSize = NSSize(width: unlimited, height: unlimited)
         }
