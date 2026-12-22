@@ -182,27 +182,27 @@ private struct ChunkJob {
             let lineStart = offset(ofLine: line)
             let length = min(offset(ofLine: line + 1) - lineStart, MinimapMetrics.maxColumns)
             let lineRange = NSRange(location: lineStart, length: length)
-            let raw = source.text.substring(with: lineRange)
             let rendered = NSMutableAttributedString(
-                string: raw.replacingOccurrences(of: "\t", with: "    "),
+                string: source.text.substring(with: lineRange),
                 attributes: [.font: font, .foregroundColor: source.textColor.cgColor]
             )
             while cursor < sorted.count, NSMaxRange(sorted[cursor].range) <= lineStart { cursor += 1 }
-            // Tabs widen the string, so colours apply only to tab-free lines.
-            if rendered.length == length {
-                var index = cursor
-                while index < sorted.count, sorted[index].range.location < NSMaxRange(lineRange) {
-                    let overlap = NSIntersectionRange(sorted[index].range, lineRange)
-                    if overlap.length > 0 {
-                        rendered.addAttribute(
-                            .foregroundColor,
-                            value: sorted[index].color.cgColor,
-                            range: NSRange(location: overlap.location - lineStart, length: overlap.length)
-                        )
-                    }
-                    index += 1
+            var index = cursor
+            while index < sorted.count, sorted[index].range.location < NSMaxRange(lineRange) {
+                let overlap = NSIntersectionRange(sorted[index].range, lineRange)
+                if overlap.length > 0 {
+                    rendered.addAttribute(
+                        .foregroundColor,
+                        value: sorted[index].color.cgColor,
+                        range: NSRange(location: overlap.location - lineStart, length: overlap.length)
+                    )
                 }
+                index += 1
             }
+            // Last, because it moves the characters the colours are placed by.
+            rendered.mutableString.replaceOccurrences(
+                of: "\t", with: "    ", range: NSRange(location: 0, length: rendered.length)
+            )
             lines.append(rendered)
         }
         return lines

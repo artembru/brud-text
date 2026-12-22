@@ -106,7 +106,7 @@ struct SyntaxRoleTests {
         ]),
     ]
 
-    private static func text(of file: String) throws -> String {
+    static func text(of file: String) throws -> String {
         let root = (0 ..< 5).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
         return try String(contentsOf: root.appending(path: "Fixtures/code/\(file)"), encoding: .utf8)
     }
