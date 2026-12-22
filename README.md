@@ -6,20 +6,44 @@
 
 A light, native macOS editor for notes, prompts and Markdown.
 
-Brud Text opens instantly, stays out of the way and does one unusual thing:
+Brud Text opens quickly, stays out of the way and does one unusual thing:
 every Markdown file can be switched between a **source mode** (raw text with
 syntax colours) and **Live Preview** (headings, lists, checkboxes and images
 drawn in place, still editable). The file on disk is always plain Markdown.
 
-> **Status: early development.** A plain-text editor window opens, edits and
-> saves files. Highlighting, Live Preview and the rest follow the
-> [roadmap](docs/roadmap.md).
+<img src="docs/images/live-preview.png" width="700" alt="Live Preview of a Markdown note in a light window: headings, a task list with two of four boxes ticked, and a table">
+
+<img src="docs/images/source-code.png" width="700" alt="A Python file in a dark window, with syntax highlighting, line numbers and the minimap">
+
+<img src="docs/images/folder-sidebar.png" width="700" alt="The same Markdown note as raw text, with the folder sidebar and three open tabs">
+
+> **Status: early release.** Everything listed below is built and in the
+> [latest release](https://github.com/artembru/brud-text/releases/latest).
+> The [roadmap](docs/roadmap.md) shows what is still open, and the
+> [changelog](CHANGELOG.md) what each version added.
+
+## Features
+
+- **Live Preview.** One switch shows the same Markdown file as raw text or
+  formatted, with headings, clickable checkboxes, local images and tables. Both
+  views are editable.
+- **Syntax highlighting** for Markdown, Swift, Python, JavaScript, TypeScript,
+  HTML, CSS, JSON, YAML, TOML and shell scripts, and for code blocks inside
+  Markdown.
+- **Fast editing.** A `/` menu for inserting blocks, drag handles for moving
+  them, multiple cursors, and line and formatting commands.
+- **Files.** Tabs, a folder sidebar and Quick Open. Open tabs and unsaved text
+  come back at the next launch.
+- **Finder preview.** Press Space on a Markdown or code file to see it formatted.
+- **Export** to PDF, Word, RTF and HTML.
 
 ## Principles
 
 - **Native.** Swift and AppKit. No web view, no JavaScript, no bundled runtime.
 - **Light.** Small download, fast launch, low memory. The budgets are in
-  [docs/architecture/overview.md](docs/architecture/overview.md) and are enforced in CI.
+  [docs/architecture/overview.md](docs/architecture/overview.md). CI reports the
+  editor's speed on every push, and the limits are checked on a reference Mac
+  before each release.
 - **Plain files.** Your text is never converted, wrapped or locked in.
 - **Minimal.** No plugin system, no accounts, no network calls except the update check.
 
