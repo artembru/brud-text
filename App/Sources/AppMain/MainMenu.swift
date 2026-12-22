@@ -17,20 +17,24 @@ enum MainMenu {
         return menu
     }
 
-    private static func appMenu() -> NSMenu {
-        let appName = String(localized: "Brud Text")
+    static func appMenu(isDevelopment: Bool = AppIdentity.isDevelopment) -> NSMenu {
+        let appName = AppIdentity.name
         let menu = NSMenu(title: appName)
         menu.addItem(item(
             String(localized: "About \(appName)"),
             #selector(NSApplication.orderFrontStandardAboutPanel(_:))
         ))
-        menu.addItem(item(String(localized: "Check for Updates…"), #selector(AppDelegate.checkForUpdates(_:))))
+        if !isDevelopment {
+            menu.addItem(item(String(localized: "Check for Updates…"), #selector(AppDelegate.checkForUpdates(_:))))
+        }
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Settings…"), #selector(AppDelegate.showSettings(_:)), ","))
-        menu.addItem(item(
-            String(localized: "Make Default for Markdown Files"),
-            #selector(AppDelegate.makeDefaultForMarkdown(_:))
-        ))
+        if !isDevelopment {
+            menu.addItem(item(
+                String(localized: "Make Default for Markdown Files"),
+                #selector(AppDelegate.makeDefaultForMarkdown(_:))
+            ))
+        }
         menu.addItem(.separator())
         let services = NSMenuItem(title: String(localized: "Services"), action: nil, keyEquivalent: "")
         services.submenu = NSMenu()

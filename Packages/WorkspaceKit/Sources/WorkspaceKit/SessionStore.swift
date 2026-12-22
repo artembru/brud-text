@@ -17,10 +17,13 @@ public struct SessionStore: Sendable {
         self.folder = folder
     }
 
-    /// ~/Library/Application Support/Brud Text/Session, or a temporary folder
+    /// ~/Library/Application Support/<app name>/Session, or a temporary folder
     /// when the app runs as a test host, so tests never restore or overwrite
     /// the person's real tabs and unsaved text.
-    public static func standard(environment: [String: String] = ProcessInfo.processInfo.environment) -> SessionStore {
+    public static func standard(
+        appName: String,
+        environment: [String: String] = ProcessInfo.processInfo.environment
+    ) -> SessionStore {
         if environment["XCTestConfigurationFilePath"] != nil || environment["XCTestSessionIdentifier"] != nil {
             return SessionStore(
                 folder: FileManager.default.temporaryDirectory
@@ -29,7 +32,7 @@ public struct SessionStore: Sendable {
         }
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return SessionStore(folder: support.appending(path: "Brud Text/Session"))
+        return SessionStore(folder: support.appending(path: "\(appName)/Session"))
     }
 
     private var sessionFile: URL { folder.appending(path: "session.json") }

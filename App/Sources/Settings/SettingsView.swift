@@ -121,12 +121,14 @@ struct SettingsView: View {
                 String(localized: "Open Markdown files in Live Preview"),
                 isOn: $controller.settings.markdownOpensInRichMode
             )
-            Toggle(
-                String(localized: "Check for updates when Brud Text opens"),
-                isOn: $controller.settings.checksForUpdates
-            )
-            Button(String(localized: "Make Brud Text the Default for Markdown Files")) {
-                DefaultAppCommand.makeDefaultForMarkdown()
+            if !AppIdentity.isDevelopment {
+                Toggle(
+                    String(localized: "Check for updates when Brud Text opens"),
+                    isOn: $controller.settings.checksForUpdates
+                )
+                Button(String(localized: "Make Brud Text the Default for Markdown Files")) {
+                    DefaultAppCommand.makeDefaultForMarkdown()
+                }
             }
             Button(String(localized: "Finder Preview Settings…")) {
                 // Login Items & Extensions, where Quick Look extensions are switched on or off.

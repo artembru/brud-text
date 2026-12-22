@@ -93,6 +93,11 @@ brew install xcodegen swiftlint swiftformat
 | `scripts/benchmark.sh` | Measures the editor against the performance budgets |
 | `scripts/version.sh` | Prints the version, or bumps it and tags the release (see CONTRIBUTING) |
 
+These builds are a separate app, **Brud Text Dev**. It keeps its own tabs and
+settings, never checks for updates, and isn't offered for files in Finder, so it
+can sit beside the released app. It leaves out the Finder preview; to try that,
+make a Release build with `scripts/release.sh`.
+
 The Xcode project is generated, not committed: run `scripts/bootstrap.sh`
 after pulling changes to `project.yml`, then open `BrudText.xcodeproj` if you
 prefer Xcode.

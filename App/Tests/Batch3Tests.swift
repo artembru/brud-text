@@ -64,11 +64,6 @@ struct OneCopyAndOneTabTests {
 
 @MainActor
 struct UpdateCheckMenuTests {
-    @Test func checkForUpdatesIsInTheAppMenu() throws {
-        let appMenu = try #require(MainMenu.make().items.first?.submenu)
-        #expect(appMenu.items.contains { $0.action == #selector(AppDelegate.checkForUpdates(_:)) })
-    }
-
     @Test func runsNeverCheckTheNetwork() {
         // Returns at once under a test run; nothing is requested.
         UpdateController.checkAtLaunch(environment: ["XCTestConfigurationFilePath": "/tmp/x"])

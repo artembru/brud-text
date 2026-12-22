@@ -12,7 +12,8 @@ export BRUD_VERSION BRUD_BUILD_NUMBER
 BRUD_VERSION=$(scripts/version.sh)
 BRUD_BUILD_NUMBER=$(git rev-list --count HEAD)
 out=build/release
-derived=build/release-derived
+# Spotlight skips ".noindex" folders, so it finds only the installed copy.
+derived=build/release-derived.noindex
 app="$derived/Build/Products/Release/Brud Text.app"
 
 rm -rf "$out" "$derived"

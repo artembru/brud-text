@@ -90,6 +90,16 @@ The packages and grammars are linked once, into `Core/`'s
 app's `Frameworks` folder through its runpath, so it carries no copy of its
 own.
 
+Development (Debug) builds leave the preview out, because two copies would
+compete for the same files.
+
+## Development builds
+
+A Debug build is a separate app, Brud Text Dev, with its own bundle identifier
+(`BRUD_APP_NAME` and `BRUD_BUNDLE_ID` in `project.yml`). So it has its own
+settings, session folder and running copy, and it claims no file types.
+`AppIdentity` leaves out the update check and Make Default for Markdown Files.
+
 ## Engine boundary
 
 `EditorKit` exposes an `EditorEngine` protocol (see `editor-api.md`). The first

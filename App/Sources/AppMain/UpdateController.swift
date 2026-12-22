@@ -16,8 +16,10 @@ enum UpdateController {
 
     /// At launch, if the person hasn't turned the check off.
     static func checkAtLaunch(environment: [String: String] = ProcessInfo.processInfo.environment) {
-        // Unit test runs launch the app too; they never reach the network.
+        // Unit test runs launch the app too; they never reach the network. A
+        // development build would offer to replace the released app.
         guard environment["XCTestConfigurationFilePath"] == nil,
+              !AppIdentity.isDevelopment,
               SettingsController.shared.settings.checksForUpdates
         else { return }
         check(userAsked: false)

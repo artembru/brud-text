@@ -12,6 +12,11 @@ All notable changes are recorded here, in the format of
   `.ltx`, `.sty` and `.cls` files and in Markdown code blocks, and Toggle
   Comment with `%`. The Finder preview shows these files too.
 
+### Changed
+
+- Builds made from source are a separate app, Brud Text Dev, with their own tabs
+  and settings, so they no longer show up as a second Brud Text.
+
 ### Fixed
 
 - Finder suggests Brud Text for LaTeX files under Open With. Another app that

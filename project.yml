@@ -13,8 +13,19 @@ settings:
     CURRENT_PROJECT_VERSION: ${BRUD_BUILD_NUMBER}
     SWIFT_EMIT_LOC_STRINGS: YES
   configs:
+    # Development builds are a separate app, so that they never share tabs,
+    # settings or file associations with the installed one.
+    Debug:
+      BRUD_APP_NAME: Brud Text Dev
+      BRUD_BUNDLE_ID: com.brudastov.brudtext.dev
+      BRUD_MARKDOWN_RANK: None
+      BRUD_TEXT_RANK: None
     # Release binaries ship without symbols (they stay in the dSYM).
     Release:
+      BRUD_APP_NAME: Brud Text
+      BRUD_BUNDLE_ID: com.brudastov.brudtext
+      BRUD_MARKDOWN_RANK: Default
+      BRUD_TEXT_RANK: Alternate
       DEPLOYMENT_POSTPROCESSING: YES
       STRIP_INSTALLED_PRODUCT: YES
       STRIP_STYLE: all
@@ -52,8 +63,8 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Brud Text
-        CFBundleName: Brud Text
+        CFBundleDisplayName: $(BRUD_APP_NAME)
+        CFBundleName: $(BRUD_APP_NAME)
         NSPrincipalClass: NSApplication
         CFBundleIconFile: AppIcon
         CFBundleIconName: AppIcon
@@ -65,13 +76,13 @@ targets:
         CFBundleDocumentTypes:
           - CFBundleTypeName: Markdown Document
             CFBundleTypeRole: Editor
-            LSHandlerRank: Default
+            LSHandlerRank: $(BRUD_MARKDOWN_RANK)
             LSItemContentTypes:
               - net.daringfireball.markdown
             NSDocumentClass: BrudTextDocument
           - CFBundleTypeName: Text Document
             CFBundleTypeRole: Editor
-            LSHandlerRank: Alternate
+            LSHandlerRank: $(BRUD_TEXT_RANK)
             LSItemContentTypes:
               - public.plain-text
               - public.text
@@ -133,13 +144,18 @@ targets:
                 - cls
     settings:
       base:
-        PRODUCT_NAME: Brud Text
-        PRODUCT_BUNDLE_IDENTIFIER: com.brudastov.brudtext
+        PRODUCT_NAME: $(BRUD_APP_NAME)
+        PRODUCT_MODULE_NAME: Brud_Text
+        PRODUCT_BUNDLE_IDENTIFIER: $(BRUD_BUNDLE_ID)
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        # Two copies of the Finder preview would compete for the same files.
+        Debug:
+          EXCLUDED_SOURCE_FILE_NAMES: BrudTextQuickLook.appex
   # Finder preview (Space on a Markdown file). Extensions must be sandboxed;
   # the app itself is not. Decision 0006 confirmed an ad-hoc signed build loads.
   BrudTextQuickLook:
@@ -159,7 +175,7 @@ targets:
     info:
       path: QuickLook/Info.plist
       properties:
-        CFBundleDisplayName: Brud Text Preview
+        CFBundleDisplayName: $(BRUD_APP_NAME) Preview
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -189,7 +205,7 @@ targets:
             QLSupportsSearchableItems: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.brudastov.brudtext.quicklook
+        PRODUCT_BUNDLE_IDENTIFIER: $(BRUD_BUNDLE_ID).quicklook
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_ENTITLEMENTS: QuickLook/QuickLook.entitlements
@@ -232,7 +248,7 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Brud Text.app/Contents/MacOS/Brud Text
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/$(BRUD_APP_NAME).app/Contents/MacOS/$(BRUD_APP_NAME)
         BUNDLE_LOADER: $(TEST_HOST)
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual

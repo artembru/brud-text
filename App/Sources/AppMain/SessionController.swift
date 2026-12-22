@@ -16,7 +16,7 @@ final class SessionController {
     private let report: @MainActor (SessionProblem) -> Void
 
     init(
-        store: SessionStore = .standard(),
+        store: SessionStore = .standard(appName: AppIdentity.name),
         report: @escaping @MainActor (SessionProblem) -> Void = SessionAlert.show
     ) {
         self.store = store

@@ -13,12 +13,16 @@ struct SessionStoreTests {
         SessionDocument(id: id, filePath: path, hasUnsavedText: unsaved, selectionLocation: 3, selectionLength: 1)
     }
 
+    @Test func eachAppKeepsItsOwnSession() {
+        let released = SessionStore.standard(appName: "Brud Text", environment: [:])
+        let development = SessionStore.standard(appName: "Brud Text Dev", environment: [:])
+        #expect(released.folder.path.hasSuffix("Application Support/Brud Text/Session"))
+        #expect(development.folder.path.hasSuffix("Application Support/Brud Text Dev/Session"))
+    }
+
     @Test func hostsNeverUseTheRealSession() {
-        let real = SessionStore.standard(environment: [:])
         let underTest = SessionStore
-            .standard(environment: ["XCTestConfigurationFilePath": "/tmp/x.xctestconfiguration"])
-        #expect(real.folder.path.hasSuffix("Brud Text/Session"))
-        #expect(underTest.folder.path != real.folder.path)
+            .standard(appName: "Brud Text", environment: ["XCTestConfigurationFilePath": "/tmp/x.xctestconfiguration"])
         #expect(underTest.folder.path.hasPrefix(FileManager.default.temporaryDirectory.path))
     }
 
