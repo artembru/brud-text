@@ -148,6 +148,7 @@ struct SettingsView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            Toggle(String(localized: "Syntax Colors"), isOn: $controller.settings.usesSyntaxColors)
         }
     }
 }

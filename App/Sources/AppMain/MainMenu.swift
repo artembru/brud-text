@@ -183,6 +183,7 @@ enum MainMenu {
         menu.addItem(SettingToggle.minimap.menuItem(key: "m", modifiers: [.command, .option]))
         menu.addItem(SettingToggle.statusBar.menuItem())
         menu.addItem(SettingToggle.invisibles.menuItem(key: "i", modifiers: [.command, .shift]))
+        menu.addItem(SettingToggle.syntaxColors.menuItem(key: "c", modifiers: [.command, .control]))
         menu.addItem(.separator())
         for zoom in zoomItems() {
             menu.addItem(zoom)

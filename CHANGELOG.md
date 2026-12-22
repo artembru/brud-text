@@ -16,8 +16,13 @@ All notable changes are recorded here, in the format of
 - Brud Text ▸ Make Default for Text and Code Files… replaces the Markdown-only
   command. You pick groups of formats, and macOS asks you to confirm each type.
 
+- Colours for code in every highlighted language, in code blocks inside Markdown
+  and in the Finder preview. View ▸ Syntax Colors (⌃⌘C), also in Settings,
+  switches back to greys.
+
 ### Changed
 
+- Typing is faster in long code files.
 - Builds made from source are a separate app, Brud Text Dev, with their own tabs
   and settings, so they no longer show up as a second Brud Text.
 - The disk image opens with a clear drag-to-Applications window.
@@ -29,7 +34,11 @@ All notable changes are recorded here, in the format of
   can't offer the update themselves, so run the install line again.
 - Finder suggests Brud Text for LaTeX files under Open With. Another app that
   already opens them stays the default.
-
+- Text typed after the first character of a run is kept if the app crashes, and
+  Save Automatically saves it. Before, both could stop at that first character.
+- The unsaved dot goes away when typing is deleted again, and comes back when the
+  text differs from the file.
+- A line cut off by the top edge of the window has its colours after a jump.
 - A save that fails (a read-only folder, a full disk) leaves the document
   marked as unsaved, so closing still asks and the text is still kept for the
   next launch. Saving a copy no longer marks the original as saved.

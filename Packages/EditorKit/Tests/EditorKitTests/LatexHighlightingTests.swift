@@ -125,7 +125,8 @@ struct LatexHighlightingTests {
         engine.language = .markdown
         for comment in ["% note", "% more"] {
             let range = (text as NSString).range(of: comment)
-            #expect(engine.styledCapturesForTesting().contains("\(range.location)+\(range.length):marker"))
+            #expect(engine.styledCapturesForTesting()
+                .contains("\(range.location)+\(range.length):\(SyntaxStyle.syntax(.comment))"))
         }
     }
 }

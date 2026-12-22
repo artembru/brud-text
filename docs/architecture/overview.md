@@ -23,7 +23,7 @@ Dependencies point downward only. `ThemeKit` depends on nothing in the project.
 
 The text storage always holds the raw file content.
 
-- **Source mode** draws it in a monospace font with syntax colours.
+- **Source mode** draws it in a monospace font with syntax colours for code (decision 0012).
 - **Rich mode** draws the same characters differently:
   1. The syntax tree marks each range as marker, heading, list item, quote,
      code, link or image.
@@ -128,7 +128,7 @@ not been measured. The 0.1.2 disk image is 2.8 MB.
 | Cold launch to an editable window | Under 0.35 s (a bare AppKit window takes 0.26 s on the reference Mac) |
 | Memory with one empty document | Under 80 MB |
 | Opening a 10 MB text file | Under 1 s to first editable screen |
-| Typing and scrolling | No dropped frames in a 10,000-line Markdown file |
+| Typing and scrolling | No dropped frames in a 10,000-line Markdown, LaTeX, JavaScript or Python file |
 | Idle CPU | 0% with no document changes |
 | Third-party dependencies | Parser and highlighting; nothing else without a decision record |
 

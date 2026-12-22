@@ -14,7 +14,7 @@ Keep the app minimal, monochrome and consistent, in light and dark.
 ## Scope
 
 - Design tokens from `docs/brand/README.md` as the single source of colours and fonts.
-- Light and dark themes for the interface, source mode and rich mode. Syntax colours are greys plus weight and italics.
+- Light and dark themes for the interface, source mode and rich mode. Code has syntax colours (decision 0012); everything else is grey.
 - Settings window (SwiftUI): font, size, line width, theme, default mode.
 - App icon: the B mark with the word "text" under it.
 - Window chrome: one toolbar row, sidebar hidden until a folder is open, no status clutter.

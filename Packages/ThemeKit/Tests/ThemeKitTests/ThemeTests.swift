@@ -27,6 +27,23 @@ struct ThemeTests {
         #expect(contrast(resolved(.ink, in: appearance), resolved(.selection, in: appearance)) >= 7)
     }
 
+    @Test(arguments: SyntaxRole.allCases, [NSAppearance.Name.aqua, .darkAqua])
+    func codeColoursAreReadable(role: SyntaxRole, appearanceName: NSAppearance.Name) throws {
+        let appearance = try #require(NSAppearance(named: appearanceName))
+        let color = try #require(Theme.standard().color(for: role))
+        // WCAG AA for text.
+        #expect(contrast(resolved(color, in: appearance), resolved(.background, in: appearance)) >= 4.5)
+    }
+
+    /// Off means greys only: every colour's red, green and blue are close.
+    @Test(arguments: SyntaxRole.allCases)
+    func syntaxColorsOffIsGrey(role: SyntaxRole) throws {
+        guard let color = Theme.standard(usesSyntaxColors: false).color(for: role) else { return }
+        let grey = try resolved(color, in: #require(NSAppearance(named: .darkAqua)))
+        let parts = [grey.redComponent, grey.greenComponent, grey.blueComponent]
+        #expect((parts.max() ?? 1) - (parts.min() ?? 0) < 0.03)
+    }
+
     @Test func tokensChangeWithAppearance() throws {
         let light = try #require(NSAppearance(named: .aqua))
         let dark = try #require(NSAppearance(named: .darkAqua))
@@ -36,9 +53,13 @@ struct ThemeTests {
     }
 
     private func resolved(_ token: ColorToken, in appearance: NSAppearance) -> NSColor {
+        resolved(token.color, in: appearance)
+    }
+
+    private func resolved(_ dynamic: NSColor, in appearance: NSAppearance) -> NSColor {
         var color = NSColor.clear
         appearance.performAsCurrentDrawingAppearance {
-            color = token.color.usingColorSpace(.sRGB) ?? .clear
+            color = dynamic.usingColorSpace(.sRGB) ?? .clear
         }
         return color
     }

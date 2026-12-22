@@ -202,7 +202,7 @@ struct LatexLineScanner {
     }
 }
 
-/// What a capture is, as the name `SyntaxStyle` knows it by.
+/// What a capture is, as the name `SyntaxRole` knows it by.
 private enum Token: String {
     case comment
     case command = "tag"

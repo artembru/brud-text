@@ -8,7 +8,7 @@ extension TextViewEngine {
         minimap.colors = { [weak self] range in
             guard let self, let highlighter else { return [] }
             return highlighter.styledCaptures(in: range, text: textView.string)
-                .map { (range: $0.range, color: $0.style.color(in: theme)) }
+                .compactMap { capture in capture.style.color(in: theme).map { (range: capture.range, color: $0) } }
         }
     }
 }

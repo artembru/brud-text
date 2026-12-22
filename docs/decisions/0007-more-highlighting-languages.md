@@ -60,7 +60,7 @@ The download stays under the 15 MB budget. SQL is the single largest cost
 (about 3 MB of the image); it is the first candidate to drop if the budget
 gets tight. Highlighting in the grey-only theme: comments, punctuation and
 markers recede (ink3); strings, numbers and literals take ink2; keywords and
-names keep the text colour.
+names keep the text colour. (Replaced by colours: decision 0012.)
 
 ## Update, 2026-12-21: SQL dropped
 

@@ -16,6 +16,7 @@ enum SettingToggle: Int, CaseIterable {
     case statusBar
     case invisibles
     case savesAutomatically
+    case syntaxColors
 
     var keyPath: WritableKeyPath<AppSettings, Bool> {
         switch self {
@@ -29,6 +30,7 @@ enum SettingToggle: Int, CaseIterable {
         case .statusBar: \.showsStatusBar
         case .invisibles: \.showsInvisibles
         case .savesAutomatically: \.savesAutomatically
+        case .syntaxColors: \.usesSyntaxColors
         }
     }
 
@@ -44,6 +46,7 @@ enum SettingToggle: Int, CaseIterable {
         case .statusBar: String(localized: "Show Status Bar")
         case .invisibles: String(localized: "Show Invisible Characters")
         case .savesAutomatically: String(localized: "Save Automatically")
+        case .syntaxColors: String(localized: "Syntax Colors")
         }
     }
 

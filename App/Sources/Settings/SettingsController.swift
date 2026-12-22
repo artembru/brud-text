@@ -41,7 +41,8 @@ final class SettingsController {
                 richLineSpacingRatio: CGFloat(max(0, settings.richLineHeight - 1.2)),
                 // About two characters to the em.
                 richMaxLineWidthEms: CGFloat(settings.pageWidth) / 2
-            )
+            ),
+            usesSyntaxColors: settings.usesSyntaxColors
         )
     }
 

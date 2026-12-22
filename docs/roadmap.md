@@ -113,6 +113,8 @@ Design checklist for the gate (from the gap analysis):
 - [x] P23. A draft that can't be read at launch is kept and reported, never deleted
 - [x] P24. After an install from the disk image, offer once to move it to the Trash (decision 0010)
 - [x] P25. Make Default for Text and Code Files…, by group, in place of the Markdown-only command (decision 0011)
+- [x] P26. Colours for code in every highlighted language, with View ▸ Syntax Colors to switch them off (decision 0012)
+- [x] P27. The session, automatic save and the unsaved dot follow every keystroke, not only the first of a run
 
 ### Release
 
@@ -126,5 +128,6 @@ Design checklist for the gate (from the gap analysis):
 
 One release each, in this order unless priorities change:
 
+- [ ] C9. Parse in the background, so typing in a 10,000-line Swift file stays under 16 ms (about 20 ms on the reference Mac)
 - [ ] D9. Grid table editing
 - [ ] Regular-expression search (C5 scope note; waiting for the owner's decision)

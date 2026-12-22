@@ -41,6 +41,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var pageWidth = 70
     /// Dots for spaces, arrows for tabs, marks at line ends (source mode).
     public var showsInvisibles = false
+    /// Colours for code; off shows it in greys.
+    public var usesSyntaxColors = true
     /// Saves an edited file a moment after typing stops. New notes stay in
     /// the session until they are saved with a name.
     public var savesAutomatically = false
@@ -107,6 +109,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         showsStatusBar = try flag(.showsStatusBar, defaults.showsStatusBar)
         zoom = try container.decodeIfPresent(Double.self, forKey: .zoom) ?? defaults.zoom
         showsInvisibles = try flag(.showsInvisibles, defaults.showsInvisibles)
+        usesSyntaxColors = try flag(.usesSyntaxColors, defaults.usesSyntaxColors)
         savesAutomatically = try flag(.savesAutomatically, defaults.savesAutomatically)
         checksForUpdates = try flag(.checksForUpdates, defaults.checksForUpdates)
         skippedUpdateVersion = try container.decodeIfPresent(String.self, forKey: .skippedUpdateVersion) ?? ""

@@ -73,6 +73,7 @@ enum CodeGrammar {
             try highlights.append(Data(contentsOf: file))
             highlights.append(Data("\n".utf8))
         }
+        highlights.append(Data(GrammarAdditions.highlights(for: language).utf8))
         guard !highlights.isEmpty else { throw LoadError.noHighlights(language) }
         return try Configuration(language: grammar, highlights: Query(language: grammar, data: highlights))
     }

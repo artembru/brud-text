@@ -77,7 +77,8 @@ public extension TextViewEngine {
         )
         let all = NSRange(location: 0, length: document.length)
         for capture in highlighter?.styledCaptures(in: all, text: text) ?? [] {
-            document.addAttribute(.foregroundColor, value: capture.style.color(in: theme), range: capture.range)
+            guard let color = capture.style.color(in: theme) else { continue }
+            document.addAttribute(.foregroundColor, value: color, range: capture.range)
         }
         return RichExport.printable(document)
     }

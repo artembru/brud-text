@@ -21,17 +21,17 @@ struct CodeHighlightingTests {
     }
 
     private nonisolated static let samples: [Sample] = [
-        Sample(.json, #"{"name": "Brud", "count": 3}"#, "\"Brud\"", .code),
-        Sample(.html, "<p class=\"x\">hi</p><!-- note -->", "<!-- note -->", .marker),
-        Sample(.toml, "# settings\nname = \"brud\"\n", "# settings", .marker),
-        Sample(.css, "/* theme */ body { color: red; }", "/* theme */", .marker),
-        Sample(.yaml, "# config\nname: brud\n", "# config", .marker),
-        Sample(.javascript, "// greet\nconst a = 'hi';\n", "// greet", .marker),
-        Sample(.python, "# greet\nname = 'brud'\n", "# greet", .marker),
-        Sample(.typescript, "// typed\nconst n: number = 1;\n", "// typed", .marker),
-        Sample(.tsx, "// view\nconst v = <div />;\n", "// view", .marker),
-        Sample(.shell, "# run\necho \"hi\"\n", "# run", .marker),
-        Sample(.swift, "// app\nlet name = \"brud\"\n", "// app", .marker),
+        Sample(.json, #"{"name": "Brud", "count": 3}"#, "\"Brud\"", .syntax(.string)),
+        Sample(.html, "<p class=\"x\">hi</p><!-- note -->", "<!-- note -->", .syntax(.comment)),
+        Sample(.toml, "# settings\nname = \"brud\"\n", "# settings", .syntax(.comment)),
+        Sample(.css, "/* theme */ body { color: red; }", "/* theme */", .syntax(.comment)),
+        Sample(.yaml, "# config\nname: brud\n", "# config", .syntax(.comment)),
+        Sample(.javascript, "// greet\nconst a = 'hi';\n", "// greet", .syntax(.comment)),
+        Sample(.python, "# greet\nname = 'brud'\n", "# greet", .syntax(.comment)),
+        Sample(.typescript, "// typed\nconst n: number = 1;\n", "// typed", .syntax(.comment)),
+        Sample(.tsx, "// view\nconst v = <div />;\n", "// view", .syntax(.comment)),
+        Sample(.shell, "# run\necho \"hi\"\n", "# run", .syntax(.comment)),
+        Sample(.swift, "// app\nlet name = \"brud\"\n", "// app", .syntax(.comment)),
     ]
 
     @Test(arguments: EditorLanguage.allCases.filter { ![.plainText, .markdown, .latex].contains($0) })
@@ -85,8 +85,8 @@ struct CodeHighlightingTests {
         let comment = (text as NSString).range(of: "# note")
         let plain = (text as NSString).range(of: "# plain fence")
         let styles = engine.styledCapturesForTesting()
-        #expect(styles.contains("\(comment.location)+\(comment.length):marker"), "\(styles)")
-        #expect(!styles.contains("\(plain.location)+\(plain.length):marker"))
+        #expect(styles.contains("\(comment.location)+\(comment.length):\(SyntaxStyle.syntax(.comment))"), "\(styles)")
+        #expect(!styles.contains("\(plain.location)+\(plain.length):\(SyntaxStyle.syntax(.comment))"))
     }
 
     @Test(arguments: [
@@ -112,7 +112,8 @@ struct CodeGrammarCacheTests {
         await CodeGrammar.prepare(.yaml).value
         #expect(CodeGrammar.isReady(.yaml))
         let note = (text as NSString).range(of: "# note")
-        #expect(engine.styledCapturesForTesting().contains("\(note.location)+\(note.length):marker"))
+        #expect(engine.styledCapturesForTesting()
+            .contains("\(note.location)+\(note.length):\(SyntaxStyle.syntax(.comment))"))
     }
 
     @Test func aLanguageCompilesOnce() throws {

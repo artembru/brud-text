@@ -7,6 +7,8 @@ import ThemeKit
 /// or the file.
 @MainActor
 final class SyntaxHighlighter {
+    typealias StyledRange = (range: NSRange, style: SyntaxStyle)
+
     private let tree: HighlightingTree
     /// The Markdown tree, which rich mode also uses; nil for other languages.
     let markdownTree: MarkdownSyntaxTree?
@@ -56,26 +58,41 @@ final class SyntaxHighlighter {
 
     /// The styled captures overlapping `range`, widest first; code fences
     /// in Markdown add their own language's captures.
-    func styledCaptures(in range: NSRange, text: String) -> [(range: NSRange, style: SyntaxStyle)] {
-        (tree.highlightCaptures(in: range, text: text) + fenceCaptures(in: range, text: text))
-            .compactMap { capture in
-                SyntaxStyle(captureName: capture.name)
-                    .map { (NSRange(location: capture.location, length: capture.length), $0) }
-            }
-            .sorted { $0.range.length > $1.range.length }
+    func styledCaptures(in range: NSRange, text: String) -> [StyledRange] {
+        let captures = tree.highlightCaptures(in: range, text: text)
+        guard markdownTree != nil else { return Self.resolved(captures, style: SyntaxStyle.init(codeCapture:)) }
+        return Self.resolved(captures, style: SyntaxStyle.init(markdownCapture:))
+            + fenceCaptures(in: range, text: text)
     }
 
-    /// Captures from the code inside Markdown fences that name a language.
-    private func fenceCaptures(in range: NSRange, text: String) -> [SyntaxCapture] {
+    /// One style for each range, widest first. A grammar can name the same
+    /// characters several times; its captures come least specific first, so
+    /// the last one with a style wins.
+    private static func resolved(
+        _ captures: [SyntaxCapture],
+        style: (String) -> SyntaxStyle?
+    ) -> [StyledRange] {
+        var styles: [NSRange: SyntaxStyle] = [:]
+        for capture in captures {
+            guard let style = style(capture.name) else { continue }
+            styles[NSRange(location: capture.location, length: capture.length)] = style
+        }
+        return styles.map { (range: $0.key, style: $0.value) }
+            .sorted { ($1.range.length, $0.range.location) < ($0.range.length, $1.range.location) }
+    }
+
+    /// Captures from the code inside Markdown fences that name a language,
+    /// over a base that gives the code between them the text colour.
+    private func fenceCaptures(in range: NSRange, text: String) -> [StyledRange] {
         guard let markdownTree else { return [] }
-        return markdownTree.codeFences(in: range, text: text).flatMap { fence -> [SyntaxCapture] in
+        return markdownTree.codeFences(in: range, text: text).flatMap { fence -> [StyledRange] in
             guard let language = EditorLanguage(fenceName: fence.language), language != .markdown,
                   let parser = fenceParser(for: language)
             else { return [] }
-            return parser.captures(
-                ofSnippet: NSRange(location: fence.contentLocation, length: fence.contentLength),
-                text: text
-            )
+            let content = NSRange(location: fence.contentLocation, length: fence.contentLength)
+            let captures = parser.captures(ofSnippet: content, text: text)
+            return [(range: content, style: .syntax(.variable))]
+                + Self.resolved(captures, style: SyntaxStyle.init(codeCapture:))
         }
     }
 
@@ -106,34 +123,22 @@ final class SyntaxHighlighter {
     /// Rich mode styles Markdown itself; this colours only the code inside
     /// fences, as temporary attributes over the rich styling.
     func highlightCodeFences(_ range: NSRange, in text: String) {
-        guard let layoutManager, range.length > 0 else { return }
-        layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: range)
-        for capture in fenceCaptures(in: range, text: text) {
-            guard let style = SyntaxStyle(captureName: capture.name) else { continue }
-            let clipped = NSIntersectionRange(NSRange(location: capture.location, length: capture.length), range)
-            guard clipped.length > 0 else { continue }
-            layoutManager.addTemporaryAttribute(
-                .foregroundColor,
-                value: style.color(in: theme),
-                forCharacterRange: clipped
-            )
-        }
+        colour(range) { fenceCaptures(in: range, text: text) }
     }
 
     /// Recolours `range`, normally the visible text.
     func highlight(_ range: NSRange, in text: String) {
+        colour(range) { styledCaptures(in: range, text: text) }
+    }
+
+    /// Wider captures come first, so a delimiter inside a code block wins.
+    private func colour(_ range: NSRange, with captures: () -> [StyledRange]) {
         guard let layoutManager, range.length > 0 else { return }
-        let captures = styledCaptures(in: range, text: text)
         layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: range)
-        // Wider captures first, so a delimiter inside a code block wins.
-        for capture in captures {
+        for capture in captures() {
             let clipped = NSIntersectionRange(capture.range, range)
-            guard clipped.length > 0 else { continue }
-            layoutManager.addTemporaryAttribute(
-                .foregroundColor,
-                value: capture.style.color(in: theme),
-                forCharacterRange: clipped
-            )
+            guard clipped.length > 0, let color = capture.style.color(in: theme) else { continue }
+            layoutManager.addTemporaryAttribute(.foregroundColor, value: color, forCharacterRange: clipped)
         }
     }
 }

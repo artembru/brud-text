@@ -175,7 +175,7 @@ private struct ChunkJob {
 
     private func attributedLines() -> [NSAttributedString] {
         let font = NSFont.monospacedSystemFont(ofSize: MinimapMetrics.fontSize, weight: .semibold)
-        let sorted = colors.sorted { $0.range.location < $1.range.location }
+        let sorted = colors.sorted { ($0.range.location, $1.range.length) < ($1.range.location, $0.range.length) }
         var lines: [NSAttributedString] = []
         var cursor = 0
         for line in firstLine ..< max(firstLine, lastLine) {

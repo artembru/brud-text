@@ -15,6 +15,8 @@ public struct Theme {
     public var syntaxMarkerColor: NSColor
     /// Code spans and code blocks in source mode.
     public var syntaxCodeColor: NSColor
+    /// Colours for code; false shows it in greys (View ▸ Syntax Colors).
+    public var usesSyntaxColors = true
     /// Rich mode: body text, code, and the background behind code.
     public var richBodyFont: NSFont
     public var richCodeFont: NSFont
@@ -82,7 +84,8 @@ public struct Theme {
     public static func standard(
         editorFontSize: CGFloat = ThemeDefaults.editorFontSize,
         richFontSize: CGFloat = ThemeDefaults.richBodyFontSize,
-        fonts: FontChoice = FontChoice()
+        fonts: FontChoice = FontChoice(),
+        usesSyntaxColors: Bool = true
     ) -> Theme {
         let editorFont = fonts.font(family: fonts.sourceFamily, size: editorFontSize)
             ?? .monospacedSystemFont(ofSize: editorFontSize, weight: .regular)
@@ -103,6 +106,7 @@ public struct Theme {
                 ?? .monospacedSystemFont(ofSize: codeSize, weight: .regular),
             richCodeBackground: ColorToken.selection.color
         )
+        theme.usesSyntaxColors = usesSyntaxColors
         theme.richLineSpacingRatio = fonts.richLineSpacingRatio
         theme.richMaxLineWidthEms = fonts.richMaxLineWidthEms
         return theme

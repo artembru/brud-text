@@ -40,7 +40,9 @@ line numbers.
 | `selection` | `#e8e8e8` | `#38373c` |
 
 Rules: monochrome, no accent colour, no gradients, no shadows. Emphasis comes
-from darkness, weight and italics. The app interface uses the system font and
+from darkness, weight and italics. Code is the one exception: it has syntax
+colours (`SyntaxRole` in ThemeKit, decision 0012), at least 4.5:1 on the editor
+background, which View ▸ Syntax Colors turns off. The app interface uses the system font and
 bundles no fonts; Quicksand is used only in the icon and wordmark.
 
 ## App icon
