@@ -33,7 +33,7 @@ public struct SessionStore: Sendable {
     }
 
     private var sessionFile: URL { folder.appending(path: "session.json") }
-    private var buffersFolder: URL { folder.appending(path: "buffers") }
+    public var buffersFolder: URL { folder.appending(path: "buffers") }
 
     private func bufferFile(for id: UUID) -> URL {
         buffersFolder.appending(path: "\(id.uuidString).txt")
@@ -57,14 +57,30 @@ public struct SessionStore: Sendable {
     /// and returns that folder. For a session that can't be read: the next
     /// save would overwrite it and remove its buffers.
     public func moveAside(date: Date = .now) throws -> URL {
-        let time = date.formatted(
+        let backup = folder.deletingLastPathComponent()
+            .appending(path: "\(folder.lastPathComponent) (unreadable, \(Self.timestamp(date)))")
+        try FileManager.default.moveItem(at: folder, to: backup)
+        return backup
+    }
+
+    /// Where drafts that can't be read are kept, beside the session folder.
+    public var unreadableDraftsFolder: URL {
+        folder.deletingLastPathComponent().appending(path: "Unreadable drafts")
+    }
+
+    /// Moves one tab's unsaved text to `unreadableDraftsFolder`. For a draft
+    /// that can't be read; `title` names the file it was for.
+    public func moveDraftAside(for id: UUID, title: String, date: Date = .now) throws {
+        try FileManager.default.createDirectory(at: unreadableDraftsFolder, withIntermediateDirectories: true)
+        let name = "\(title.prefix(DraftNaming.titleLength)) (\(Self.timestamp(date)), \(id.uuidString.prefix(8))).txt"
+        try FileManager.default.moveItem(at: bufferFile(for: id), to: unreadableDraftsFolder.appending(path: name))
+    }
+
+    private static func timestamp(_ date: Date) -> String {
+        date.formatted(
             Date.ISO8601FormatStyle(timeSeparator: .omitted, timeZone: .current)
                 .year().month().day().dateTimeSeparator(.space).time(includingFractionalSeconds: false)
         )
-        let backup = folder.deletingLastPathComponent()
-            .appending(path: "\(folder.lastPathComponent) (unreadable, \(time))")
-        try FileManager.default.moveItem(at: folder, to: backup)
-        return backup
     }
 
     /// The saved session, or nil when there is none.
@@ -93,9 +109,25 @@ public struct SessionStore: Sendable {
         }
     }
 
-    /// The unsaved text stored for a tab, if any.
-    public func unsavedText(for id: UUID) -> String? {
-        (try? Data(contentsOf: bufferFile(for: id))).flatMap { String(data: $0, encoding: .utf8) }
+    /// The unsaved text stored for a tab, or nil when there is none. Throws
+    /// when it exists but can't be read, so it is never taken for no text.
+    public func unsavedText(for id: UUID) throws(SessionStoreError) -> String? {
+        try text(of: bufferFile(for: id))
+    }
+
+    private func text(of buffer: URL) throws(SessionStoreError) -> String? {
+        let data: Data
+        do {
+            data = try Data(contentsOf: buffer)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch {
+            throw .unreadable(error.localizedDescription)
+        }
+        guard let text = String(data: data, encoding: .utf8) else {
+            throw .unreadable("\(buffer.lastPathComponent) is not UTF-8")
+        }
+        return text
     }
 
     private func removeBuffers(except kept: Set<UUID>) throws {
@@ -105,7 +137,14 @@ public struct SessionStore: Sendable {
             if let id = UUID(uuidString: file.deletingPathExtension().lastPathComponent), kept.contains(id) {
                 continue
             }
+            // One that can't be read may be the only copy of someone's text.
+            guard (try? text(of: file)) != nil else { continue }
             try FileManager.default.removeItem(at: file)
         }
     }
+}
+
+private enum DraftNaming {
+    /// Keeps the whole name inside the file system's 255-byte limit.
+    static let titleLength = 40
 }

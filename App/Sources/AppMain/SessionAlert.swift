@@ -9,6 +9,8 @@ enum SessionProblem {
     case movedAside(backup: URL)
     /// It couldn't be read or moved either; its files are still in `folder`.
     case leftInPlace(folder: URL)
+    /// Some unsaved text couldn't be read; its files are kept in `folder`.
+    case draftsKept(count: Int, folder: URL)
 }
 
 @MainActor
@@ -32,6 +34,7 @@ enum SessionAlert {
         switch problem {
         case .notSaved: String(localized: "Brud Text can’t keep your unsaved text for next time")
         case .movedAside, .leftInPlace: String(localized: "Your last tabs couldn’t be restored")
+        case .draftsKept: String(localized: "Some unsaved text couldn’t be restored")
         }
     }
 
@@ -49,6 +52,11 @@ enum SessionAlert {
             The saved session couldn’t be read or moved, so its files were left untouched in \
             “\(folder.path)”. Until they can be moved, open tabs and unsaved text won’t be kept when you quit.
             """)
+        case let .draftsKept(count, folder):
+            String(localized: """
+            Unsaved changes in \(count) of your tabs couldn’t be read. Nothing was deleted: the files are in \
+            “\(folder.path)”.
+            """)
         }
     }
 
@@ -56,7 +64,7 @@ enum SessionAlert {
         switch problem {
         case .notSaved: nil
         case let .movedAside(backup): backup
-        case let .leftInPlace(folder): folder
+        case let .leftInPlace(folder), let .draftsKept(_, folder): folder
         }
     }
 }

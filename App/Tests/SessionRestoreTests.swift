@@ -90,7 +90,7 @@ struct SessionRestoreTests {
         try FileManager.default.removeItem(at: blocker)
         _ = controller.prepareToTerminate()
         #expect(!note.isDocumentEdited)
-        #expect(store.unsavedText(for: note.sessionID) == "only copy\n")
+        #expect(try store.unsavedText(for: note.sessionID) == "only copy\n")
     }
 
     /// Every file below `folder`, by content.
@@ -122,7 +122,7 @@ struct SessionRestoreTests {
 
         #expect(contents(of: folder).contains(sessionFile))
         #expect(contents(of: folder).contains("old draft"))
-        #expect(store.unsavedText(for: note.sessionID) == "new draft")
+        #expect(try store.unsavedText(for: note.sessionID) == "new draft")
     }
 
     @Test func anUnreadableSessionThatCannotBeMovedIsNotOverwritten() throws {
@@ -156,6 +156,102 @@ struct SessionRestoreTests {
         try setMovable(true)
         #expect(controller.saveNow())
         #expect(contents(of: folder).contains("old draft"))
-        #expect(store.unsavedText(for: note.sessionID) == "new draft")
+        #expect(try store.unsavedText(for: note.sessionID) == "new draft")
+    }
+
+    private enum Damage: CaseIterable {
+        case notUTF8, noPermission
+
+        static let bytes = Data([0x64, 0x72, 0x61, 0x66, 0x74, 0xFF, 0xFE])
+
+        func apply(to file: URL) throws {
+            switch self {
+            case .notUTF8: try Self.bytes.write(to: file)
+            case .noPermission:
+                try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
+            }
+        }
+    }
+
+    /// The raw bytes of every file below `folder`, made readable first.
+    private func rawContents(of folder: URL) -> [Data] {
+        let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL } ?? []
+        return files.compactMap { file in
+            guard (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { return nil }
+            try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+            return try? Data(contentsOf: file)
+        }
+    }
+
+    @Test(arguments: Damage.allCases, [true, false])
+    private func aDraftThatCannotBeReadIsNeverDeleted(damage: Damage, hasFile: Bool) throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "note.md")
+        try Data("on disk\n".utf8).write(to: file)
+        let store = SessionStore(folder: folder.appending(path: "Session"))
+        let tabID = UUID()
+        try store.save(
+            Session(documents: [SessionDocument(
+                id: tabID,
+                filePath: hasFile ? file.path : nil,
+                hasUnsavedText: true,
+                selectionLocation: 0,
+                selectionLength: 0
+            )]),
+            unsavedTexts: [tabID: "the only copy"]
+        )
+        let draft = store.folder.appending(path: "buffers/\(tabID.uuidString).txt")
+        try damage.apply(to: draft)
+        let expected = damage == .notUTF8 ? Damage.bytes : Data("the only copy".utf8)
+        defer { documents(for: file).forEach(discard) }
+
+        var reported: URL?
+        let controller = SessionController(store: store) { problem in
+            if case let .draftsKept(1, url) = problem { reported = url }
+        }
+        #expect(controller.restore() == hasFile)
+        #expect(reported == store.unreadableDraftsFolder)
+        // The tab goes on being used: its new draft must not replace the old one.
+        for document in documents(for: file) {
+            document.editor?.text = "typed since"
+            document.updateChangeCount(.changeDone)
+        }
+        controller.saveNow()
+
+        #expect(rawContents(of: store.unreadableDraftsFolder) == [expected])
+    }
+
+    @Test func anUnreadableDraftThatCannotBeMovedStaysInTheSession() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "note.md")
+        try Data("on disk\n".utf8).write(to: file)
+        let store = SessionStore(folder: folder.appending(path: "Session"))
+        let tabID = UUID()
+        let tab = SessionDocument(
+            id: tabID, filePath: file.path, hasUnsavedText: true, selectionLocation: 0, selectionLength: 0
+        )
+        try store.save(Session(documents: [tab]), unsavedTexts: [tabID: "draft"])
+        let draft = store.buffersFolder.appending(path: "\(tabID.uuidString).txt")
+        try Damage.notUTF8.apply(to: draft)
+        try Data().write(to: store.unreadableDraftsFolder) // a file where the folder should go
+        defer { documents(for: file).forEach(discard) }
+
+        var reported: URL?
+        let controller = SessionController(store: store) { problem in
+            if case let .draftsKept(1, url) = problem { reported = url }
+        }
+        #expect(controller.restore())
+        #expect(reported == store.buffersFolder)
+        for document in documents(for: file) {
+            document.editor?.text = "typed since"
+            document.updateChangeCount(.changeDone)
+        }
+        #expect(controller.saveNow())
+        #expect(controller.saveNow())
+
+        #expect(try Data(contentsOf: draft) == Damage.bytes)
     }
 }

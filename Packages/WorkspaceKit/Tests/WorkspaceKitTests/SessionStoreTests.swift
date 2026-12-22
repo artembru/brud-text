@@ -37,8 +37,8 @@ struct SessionStoreTests {
         try store.save(session, unsavedTexts: [untitled: "draft 🙂\r\nsecond line"])
 
         #expect(try store.load() == session)
-        #expect(store.unsavedText(for: untitled) == "draft 🙂\r\nsecond line")
-        #expect(store.unsavedText(for: saved) == nil)
+        #expect(try store.unsavedText(for: untitled) == "draft 🙂\r\nsecond line")
+        #expect(try store.unsavedText(for: saved) == nil)
     }
 
     @Test func buffersOfClosedOrSavedTabsAreRemoved() throws {
@@ -51,8 +51,8 @@ struct SessionStoreTests {
 
         try store.save(Session(documents: [document(first, path: nil, unsaved: true)]), unsavedTexts: [first: "one"])
 
-        #expect(store.unsavedText(for: first) == "one")
-        #expect(store.unsavedText(for: second) == nil)
+        #expect(try store.unsavedText(for: first) == "one")
+        #expect(try store.unsavedText(for: second) == nil)
     }
 
     @Test func formatOneSessionStillLoads() throws {
@@ -102,5 +102,17 @@ struct SessionStoreTests {
         try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
 
         #expect(throws: SessionStoreError.self) { try store.load() }
+    }
+
+    @Test func aDraftThatCannotBeReadIsReportedAndOutlivesItsTab() throws {
+        defer { try? FileManager.default.removeItem(at: store.folder) }
+        let id = UUID()
+        try store.save(Session(documents: [document(id, path: nil, unsaved: true)]), unsavedTexts: [id: "draft"])
+        let draft = store.folder.appending(path: "buffers/\(id.uuidString).txt")
+        try Data([0xFF, 0xFE]).write(to: draft)
+
+        #expect(throws: SessionStoreError.self) { try store.unsavedText(for: id) }
+        try store.save(Session(documents: []), unsavedTexts: [:])
+        #expect(try Data(contentsOf: draft) == Data([0xFF, 0xFE]))
     }
 }

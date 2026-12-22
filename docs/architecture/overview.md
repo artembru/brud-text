@@ -54,7 +54,9 @@ off for document windows so tabs never open twice.
 Unsaved text is never dropped silently. If the session can't be saved when
 quitting, documents stay edited and AppKit's review asks about each. A session
 that can't be read is moved to `Session (unreadable, <date>)` beside the
-session folder; until that move succeeds, nothing is saved over it.
+session folder; until that move succeeds, nothing is saved over it. A single
+draft that can't be read is moved to `Unreadable drafts` beside the session
+folder, and a draft the store can't read is never deleted.
 
 ## Tabs
 

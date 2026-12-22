@@ -16,6 +16,9 @@ All notable changes are recorded here, in the format of
 - A saved session that can't be read (damaged, or from a newer version) is moved
   to a dated folder beside the session folder instead of being overwritten, and
   Brud Text says where it is.
+- Unsaved text that can't be read at launch is kept in an "Unreadable drafts"
+  folder, and Brud Text says so. Its tab used to reopen without it, and the next
+  save deleted it.
 
 ## [0.1.1] - 2026-12-21
 

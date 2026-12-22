@@ -106,7 +106,8 @@ final class SessionController {
             WorkspaceController.shared.open(folder: URL(fileURLWithPath: folderPath))
         }
         var restoredAny = false
-        for saved in session?.documents ?? [] {
+        for listed in session?.documents ?? [] {
+            var saved = listed
             if let path = saved.filePath,
                (NSDocumentController.shared as? DocumentController)?.opening
                    .contains(DocumentController.key(URL(fileURLWithPath: path))) == true
@@ -115,10 +116,10 @@ final class SessionController {
                 tabsAwaitingOpen[DocumentController.key(URL(fileURLWithPath: path))] = saved
                 restoredAny = true
             } else if let open = alreadyOpen(saved) {
-                let unsavedText = saved.hasUnsavedText ? store.unsavedText(for: saved.id) : nil
+                let unsavedText = takeDraft(of: &saved)
                 open.adoptSessionTab(sessionID: saved.id, unsavedText: unsavedText)
                 restoredAny = true
-            } else if let document = reopen(saved) {
+            } else if let document = reopen(&saved) {
                 NSDocumentController.shared.addDocument(document)
                 document.makeWindowControllers()
                 document.showWindows()
@@ -126,7 +127,43 @@ final class SessionController {
                 restoredAny = true
             }
         }
+        reportUnreadableDrafts()
         return restoredAny
+    }
+
+    /// The folder of each draft that couldn't be read, until the person is told.
+    private var unreadableDraftFolders: [URL] = []
+
+    /// The unsaved text of a saved tab. A draft that can't be read is moved
+    /// out of the session, and the tab gets a new identity, so that saving
+    /// can neither delete the draft nor write over it.
+    private func takeDraft(of saved: inout SessionDocument) -> String? {
+        guard saved.hasUnsavedText else { return nil }
+        do {
+            return try store.unsavedText(for: saved.id)
+        } catch {
+            NSLog("Brud Text: could not read the unsaved text of tab %@: %@", saved.id.uuidString, "\(error)")
+        }
+        let title = saved.filePath.map { URL(fileURLWithPath: $0).lastPathComponent } ?? String(localized: "Untitled")
+        do {
+            try store.moveDraftAside(for: saved.id, title: title)
+            unreadableDraftFolders.append(store.unreadableDraftsFolder)
+        } catch {
+            // The store never deletes a draft it can't read, so it stays there.
+            NSLog("Brud Text: could not move the draft of tab %@: %@", saved.id.uuidString, "\(error)")
+            unreadableDraftFolders.append(store.buffersFolder)
+        }
+        saved.id = UUID()
+        return nil
+    }
+
+    /// Says once where unreadable drafts are, however many there were.
+    private func reportUnreadableDrafts() {
+        let countByFolder = Dictionary(unreadableDraftFolders.map { ($0, 1) }, uniquingKeysWith: +)
+        unreadableDraftFolders = []
+        for (folder, count) in countByFolder {
+            report(.draftsKept(count: count, folder: folder))
+        }
     }
 
     /// Saved tabs whose file was still opening during restore.
@@ -134,10 +171,11 @@ final class SessionController {
 
     /// A file the launch opened has been read: it takes its saved tab.
     func finishedOpening(_ document: TextDocument) {
-        guard let url = document.fileURL, let saved = tabsAwaitingOpen.removeValue(forKey: DocumentController.key(url))
+        guard let url = document.fileURL, var saved = tabsAwaitingOpen.removeValue(forKey: DocumentController.key(url))
         else { return }
-        let unsavedText = saved.hasUnsavedText ? store.unsavedText(for: saved.id) : nil
+        let unsavedText = takeDraft(of: &saved)
         document.adoptSessionTab(sessionID: saved.id, unsavedText: unsavedText)
+        reportUnreadableDrafts()
     }
 
     /// The document this launch already opened for the saved tab's file, if
@@ -150,8 +188,8 @@ final class SessionController {
 
     /// The saved file with any unsaved text on top; a missing file with
     /// unsaved text comes back as a new document holding that text.
-    private func reopen(_ saved: SessionDocument) -> TextDocument? {
-        let unsavedText = saved.hasUnsavedText ? store.unsavedText(for: saved.id) : nil
+    private func reopen(_ saved: inout SessionDocument) -> TextDocument? {
+        let unsavedText = takeDraft(of: &saved)
         var document: TextDocument?
         if let path = saved.filePath, FileManager.default.fileExists(atPath: path) {
             document = try? TextDocument(contentsOf: URL(fileURLWithPath: path), ofType: DocumentType.plainText)
