@@ -2,4 +2,4 @@
 --indent 4
 --maxwidth 120
 --wraparguments before-first
---exclude build,Packages/*/.build,DerivedData,docs
+--exclude build,Packages/*/.build,DerivedData,docs,Fixtures

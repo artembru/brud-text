@@ -15,7 +15,7 @@ drawn in place, still editable). The file on disk is always plain Markdown.
 
 <img src="docs/images/live-preview.png" width="700" alt="Live Preview of a Markdown note in a light window: headings, a task list with two of four boxes ticked, and a table">
 
-<img src="docs/images/source-code.png" width="700" alt="A Python file in a dark window, with syntax highlighting, line numbers and the minimap">
+<img src="docs/images/source-code.png" width="700" alt="A Python file in a dark window, with colours for code, line numbers and the minimap">
 
 <img src="docs/images/folder-sidebar.png" width="700" alt="The same Markdown note as raw text, with the folder sidebar and three open tabs">
 

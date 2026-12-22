@@ -7,7 +7,7 @@ struct Book: Codable, Identifiable {
     var pages: Int
     var rating: Double?
 
-    /// About 1.5 minutes per page.
+    // About 1.5 minutes per page.
     var readingHours: Double {
         Double(pages) * 1.5 / 60
     }
