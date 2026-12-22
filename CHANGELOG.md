@@ -15,7 +15,6 @@ All notable changes are recorded here, in the format of
   Trash.
 - Brud Text ▸ Make Default for Text and Code Files… replaces the Markdown-only
   command. You pick groups of formats, and macOS asks you to confirm each type.
-
 - Colours for code in every highlighted language, in code blocks inside Markdown
   and in the Finder preview. The Syntax Colors switch in the title bar of a code
   file, also in the View menu (⌃⌘C) and in Settings, switches back to greys.
