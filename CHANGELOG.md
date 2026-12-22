@@ -19,6 +19,9 @@ All notable changes are recorded here, in the format of
 
 ### Fixed
 
+- The downloaded app opens. macOS refused to start 0.1.0 and 0.1.1, because
+  their signature didn't allow the app to load its own framework. Those versions
+  can't offer the update themselves, so run the install line again.
 - Finder suggests Brud Text for LaTeX files under Open With. Another app that
   already opens them stays the default.
 

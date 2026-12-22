@@ -4,6 +4,8 @@
 
 # Brud Text
 
+[![CI](https://github.com/artembru/brud-text/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/artembru/brud-text/actions/workflows/ci.yml)
+
 A light, native macOS editor for notes, prompts and Markdown.
 
 Brud Text opens quickly, stays out of the way and does one unusual thing:
@@ -63,7 +65,8 @@ curl -fsSL https://raw.githubusercontent.com/artembru/brud-text/main/scripts/ins
 ```
 
 It downloads the latest release into Applications and opens it. Run it again
-to update.
+to update. Versions 0.1.0 and 0.1.1 did not open; if you have one of them, run
+the same line to replace it.
 
 Or download the `.dmg` from the
 [Releases page](https://github.com/artembru/brud-text/releases) and drag Brud
@@ -88,6 +91,7 @@ brew install xcodegen swiftlint swiftformat
 | `scripts/bootstrap.sh` | Generates the Xcode project from `project.yml` and builds the app |
 | `scripts/run.sh` | Builds and opens the app |
 | `scripts/test.sh` | Runs the unit tests of every package and the app tests |
+| `scripts/check-launch.sh` | Checks that a built app opens (part of `scripts/release.sh`) |
 | `scripts/lint.sh` | Runs SwiftLint and the SwiftFormat check |
 | `scripts/make-fixtures.sh` | Generates the large benchmark files |
 | `scripts/benchmark.sh` | Measures the editor against the performance budgets |

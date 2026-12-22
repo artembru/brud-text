@@ -4,5 +4,9 @@
 <dict>
     <key>com.apple.security.app-sandbox</key>
     <true/>
+    <!-- An ad-hoc signature has no team, so without this macOS refuses to
+         load BrudCore.framework. Remove it with Developer ID signing. -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
 </dict>
 </plist>

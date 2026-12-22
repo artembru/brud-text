@@ -22,6 +22,20 @@ jobs:
       - name: Debug build
         run: scripts/bootstrap.sh
 
+  release-build:
+    # The tests run a Debug build, which is signed differently. This packs a
+    # Release build and checks that it opens (decision 0009).
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build number is the commit count
+      - name: Install tools
+        run: brew install xcodegen
+      - name: Build, pack and open a release
+        run: scripts/release.sh
+
   benchmark:
     runs-on: macos-15
     timeout-minutes: 15

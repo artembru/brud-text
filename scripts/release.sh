@@ -37,5 +37,17 @@ hdiutil create -quiet -volname "Brud Text $BRUD_VERSION" -srcfolder "$staging" -
     "$out/Brud-Text-$BRUD_VERSION.dmg"
 rm -rf "$staging"
 
+# Open what people will download, as they will get it.
+unpacked=$(mktemp -d)
+ditto -x -k "$out/Brud-Text.zip" "$unpacked/zip"
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$unpacked/dmg" "$out/Brud-Text-$BRUD_VERSION.dmg"
+trap 'hdiutil detach -quiet "$unpacked/dmg" || true; rm -rf "$unpacked/zip"' EXIT
+scripts/check-launch.sh "$unpacked/zip/Brud Text.app"
+scripts/check-launch.sh "$unpacked/dmg/Brud Text.app"
+
+# A loose app here would show up in Finder as a second Brud Text. Its symbols
+# (dSYM) stay, for reading crash reports.
+rm -rf "$app"
+
 echo "Brud Text $BRUD_VERSION (build $BRUD_BUILD_NUMBER):"
 ls -lh "$out"
