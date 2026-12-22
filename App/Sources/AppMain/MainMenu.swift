@@ -31,8 +31,8 @@ enum MainMenu {
         menu.addItem(item(String(localized: "Settings…"), #selector(AppDelegate.showSettings(_:)), ","))
         if !isDevelopment {
             menu.addItem(item(
-                String(localized: "Make Default for Markdown Files"),
-                #selector(AppDelegate.makeDefaultForMarkdown(_:))
+                String(localized: "Make Default for Text and Code Files…"),
+                #selector(AppDelegate.makeDefaultForTextAndCode(_:))
             ))
         }
         menu.addItem(.separator())

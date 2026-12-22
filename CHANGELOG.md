@@ -13,6 +13,8 @@ All notable changes are recorded here, in the format of
   Comment with `%`. The Finder preview shows these files too.
 - After an install from the disk image, Brud Text offers once to move it to the
   Trash.
+- Brud Text ▸ Make Default for Text and Code Files… replaces the Markdown-only
+  command. You pick groups of formats, and macOS asks you to confirm each type.
 
 ### Changed
 

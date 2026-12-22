@@ -100,8 +100,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         WorkspaceController.shared.showQuickOpen()
     }
 
-    @objc func makeDefaultForMarkdown(_: Any?) {
-        DefaultAppCommand.makeDefaultForMarkdown()
+    @objc func makeDefaultForTextAndCode(_: Any?) {
+        DefaultAppCommand.showWindow()
     }
 
     func applicationShouldTerminate(_: NSApplication) -> NSApplication.TerminateReply {
@@ -117,12 +117,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension AppDelegate: NSMenuItemValidation {
-    /// Shows a check mark once Brud Text already opens Markdown files.
+    /// Shows check marks for settings, and turns off what has no effect now.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
-        case #selector(makeDefaultForMarkdown(_:)):
-            menuItem.state = DefaultAppCommand.isDefaultForMarkdown ? .on : .off
-            return true
         case #selector(toggleSetting(_:)):
             guard let toggle = SettingToggle(rawValue: menuItem.tag) else { return false }
             menuItem.state = SettingsController.shared.settings[keyPath: toggle.keyPath] ? .on : .off

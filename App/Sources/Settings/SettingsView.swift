@@ -126,8 +126,8 @@ struct SettingsView: View {
                     String(localized: "Check for updates when Brud Text opens"),
                     isOn: $controller.settings.checksForUpdates
                 )
-                Button(String(localized: "Make Brud Text the Default for Markdown Files")) {
-                    DefaultAppCommand.makeDefaultForMarkdown()
+                Button(String(localized: "Make Default for Text and Code Files…")) {
+                    DefaultAppCommand.showWindow()
                 }
             }
             Button(String(localized: "Finder Preview Settings…")) {

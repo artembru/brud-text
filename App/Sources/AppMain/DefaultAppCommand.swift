@@ -1,31 +1,49 @@
 import AppKit
 import UniformTypeIdentifiers
+import WorkspaceKit
 
-/// Asks macOS to open Markdown files with Brud Text. macOS shows its own
-/// confirmation, so the person decides; the app never changes it silently.
+/// Brud Text ▸ Make Default for Text and Code Files…. macOS shows its own
+/// confirmation for each type, so the person decides; the app never changes a
+/// default by itself.
 @MainActor
 enum DefaultAppCommand {
-    static let markdownType = UTType(importedAs: "net.daringfireball.markdown", conformingTo: .plainText)
+    private static var window: DefaultAppWindowController?
 
-    static var isDefaultForMarkdown: Bool {
-        NSWorkspace.shared.urlForApplication(toOpen: markdownType)?.standardizedFileURL
-            == Bundle.main.bundleURL.standardizedFileURL
+    static func showWindow() {
+        // A run goes on after its window is closed; show that one again.
+        if window?.isRunning != true, window?.window?.isVisible != true {
+            window = DefaultAppWindowController(changes: makeChanges())
+        }
+        window?.showWindow(nil)
     }
 
-    static func makeDefaultForMarkdown() {
-        NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpen: markdownType) { error in
-            guard let error else { return }
-            Task { @MainActor in showFailure(error) }
+    private static func makeChanges() -> DefaultAppChanges {
+        DefaultAppChanges(
+            system: WorkspaceDefaultApps(),
+            bundleID: Bundle.main.bundleIdentifier ?? AppIdentity.releasedBundleID
+        )
+    }
+}
+
+private struct WorkspaceDefaultApps: DefaultAppSystem {
+    func type(ofExtension fileExtension: String) -> FileType? {
+        UTType(filenameExtension: fileExtension).map { type in
+            FileType(
+                identifier: type.identifier,
+                supertypes: Set(type.supertypes.map(\.identifier)),
+                isDynamic: type.isDynamic
+            )
         }
     }
 
-    private static func showFailure(_ error: Error) {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Brud Text couldn’t become the default app for Markdown files.")
-        alert.informativeText = String(
-            localized: "In Finder: Get Info on a Markdown file, choose Brud Text under Open With, then Change All."
-        )
-        alert.runModal()
-        NSLog("Brud Text: setting the default Markdown app failed: %@", "\(error)")
+    func defaultApp(for typeIdentifier: String) -> String? {
+        UTType(typeIdentifier)
+            .flatMap { NSWorkspace.shared.urlForApplication(toOpen: $0) }
+            .flatMap { Bundle(url: $0)?.bundleIdentifier }
+    }
+
+    func requestDefault(for typeIdentifier: String) async throws {
+        guard let type = UTType(typeIdentifier) else { throw CocoaError(.featureUnsupported) }
+        try await NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpen: type)
     }
 }

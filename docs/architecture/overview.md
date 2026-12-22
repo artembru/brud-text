@@ -98,7 +98,8 @@ compete for the same files.
 A Debug build is a separate app, Brud Text Dev, with its own bundle identifier
 (`BRUD_APP_NAME` and `BRUD_BUNDLE_ID` in `project.yml`). So it has its own
 settings, session folder and running copy, and it claims no file types.
-`AppIdentity` leaves out the update check and Make Default for Markdown Files.
+`AppIdentity` leaves out the update check and Make Default
+for Text and Code Files.
 
 ## Engine boundary
 

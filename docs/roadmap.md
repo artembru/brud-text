@@ -112,6 +112,7 @@ Design checklist for the gate (from the gap analysis):
 - [x] P22. LaTeX: suggested by Finder for `.tex`, `.ltx`, `.sty` and `.cls`, highlighting (decision 0008), `%` comments and the Finder preview
 - [x] P23. A draft that can't be read at launch is kept and reported, never deleted
 - [x] P24. After an install from the disk image, offer once to move it to the Trash (decision 0010)
+- [x] P25. Make Default for Text and Code Files…, by group, in place of the Markdown-only command (decision 0011)
 
 ### Release
 

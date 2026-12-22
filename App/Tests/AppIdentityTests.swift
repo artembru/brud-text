@@ -7,7 +7,7 @@ import Testing
 struct AppIdentityTests {
     private let releasedOnly = [
         #selector(AppDelegate.checkForUpdates(_:)),
-        #selector(AppDelegate.makeDefaultForMarkdown(_:)),
+        #selector(AppDelegate.makeDefaultForTextAndCode(_:)),
     ]
 
     @Test func onlyTheReleasedIdentifierIsTheReleasedApp() {

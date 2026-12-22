@@ -74,8 +74,12 @@ Text to Applications. The app isn't notarized yet, so the first time macOS
 says it can't check it: open System Settings ▸ Privacy & Security and click
 Open Anyway.
 
-To make it the app for Markdown files, choose Brud Text ▸ Make Default for
-Markdown Files. The Finder preview (Space on a Markdown or code file) works
+To make it the app for text and code files, choose Brud Text ▸ Make Default for
+Text and Code Files… and pick the groups you want. macOS asks you to confirm
+each type. HTML, SVG, CSV, `.ts` and scripts that run when opened stay with their
+own apps. Go, Rust and a few others have no file type in macOS; set those in
+Finder with Get Info ▸ Open with ▸ Change All, which is also how to undo any of
+this. The Finder preview (Space on a Markdown or code file) works
 once the app has been opened.
 
 ## Build from source
