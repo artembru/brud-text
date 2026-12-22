@@ -16,9 +16,11 @@ for the mounted image it came from and asks once per build, in a sheet.
 
 - The image is found with `hdiutil info -plist`, the system's own list of mounted
   images and their files. Nothing is searched for by name.
-- It must be a regular `.dmg`, hold an app with the same bundle identifier,
-  version, build and code hash, be the only match, and not have been written
-  since it was mounted. Any doubt means no question.
+- It must be a `.dmg`, hold an app with the same bundle identifier, version,
+  build and code hash, and be the only match. Any doubt means no question.
+- The file itself is first looked at after Move to Trash: in Downloads, merely
+  reading its dates makes macOS ask for access. It must be a regular file not
+  written since it was mounted, or it is left alone.
 - The volume is ejected normally, never by force; then the file is moved to the
   Trash, never deleted. A refusal leaves the file and is reported.
 - `scripts/install.sh` starts the app with an argument that counts as already

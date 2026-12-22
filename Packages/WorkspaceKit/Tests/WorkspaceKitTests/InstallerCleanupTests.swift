@@ -9,11 +9,17 @@ private final class FakeSystem: DiskImageSystem, @unchecked Sendable {
     var written: [String: Date] = [:]
     var refusesEject = false
     var refusesTrash = false
+    var refusesAccess = false
+    private(set) var filesLookedAt = 0
     private(set) var actions: [String] = []
 
     func attachedImages() -> [AttachedImage] { images }
     func build(ofAppAt url: URL) -> AppBuild? { builds[url.path] }
-    func lastWritten(regularFileAt url: URL) -> Date? { written[url.path] }
+    func lastWritten(regularFileAt url: URL) throws -> Date? {
+        filesLookedAt += 1
+        if refusesAccess { throw CocoaError(.fileReadNoPermission) }
+        return written[url.path]
+    }
 
     func eject(_ volume: URL) async throws {
         actions.append("eject \(volume.path)")
@@ -102,14 +108,24 @@ struct InstallerCleanupTests {
         #expect(try cleanup().findImage() == nil)
     }
 
-    @Test func aLinkOrAMissingFileFindsNothing() throws {
-        system.written = [:]
-        #expect(try cleanup().findImage() == nil)
+    /// Looking would make macOS ask for access to Downloads at launch.
+    @Test func findingTheImageDoesNotTouchItsFile() throws {
+        #expect(try cleanup().findImage() != nil)
+        #expect(system.filesLookedAt == 0)
     }
 
-    @Test func aFileReplacedAfterMountingFindsNothing() throws {
-        system.written[Self.dmg] = Self.attached.addingTimeInterval(1)
-        #expect(try cleanup().findImage() == nil)
+    @Test func aLinkOrAMissingFileIsLeftAlone() async throws {
+        let image = try #require(try cleanup().findImage())
+        system.written = [:]
+        await #expect(throws: InstallerCleanupError.changed) { try await cleanup().moveToTrash(image) }
+        #expect(system.actions.isEmpty)
+    }
+
+    @Test func refusedAccessLeavesTheImageMounted() async throws {
+        let image = try #require(try cleanup().findImage())
+        system.refusesAccess = true
+        await #expect(throws: InstallerCleanupError.notMoved) { try await cleanup().moveToTrash(image) }
+        #expect(system.actions.isEmpty)
     }
 
     @Test func anUnknownAttachTimeFindsNothing() throws {
@@ -137,7 +153,7 @@ struct InstallerCleanupTests {
         await #expect(throws: InstallerCleanupError.notMoved) { try await cleanup().moveToTrash(image) }
     }
 
-    @Test func anImageThatChangedWhileAskingIsLeftAlone() async throws {
+    @Test func aFileReplacedAfterMountingIsLeftAlone() async throws {
         let image = try #require(try cleanup().findImage())
         system.written[Self.dmg] = Self.attached.addingTimeInterval(1)
         await #expect(throws: InstallerCleanupError.changed) { try await cleanup().moveToTrash(image) }
@@ -174,9 +190,9 @@ struct DiskImageListTests {
         let link = folder.appending(path: "b.dmg")
         try Data("x".utf8).write(to: file)
         try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file)
-        #expect(MacDiskImageSystem().lastWritten(regularFileAt: file) != nil)
-        #expect(MacDiskImageSystem().lastWritten(regularFileAt: link) == nil)
-        #expect(MacDiskImageSystem().lastWritten(regularFileAt: folder) == nil)
+        #expect(try MacDiskImageSystem().lastWritten(regularFileAt: file) != nil)
+        #expect(try MacDiskImageSystem().lastWritten(regularFileAt: link) == nil)
+        #expect(try MacDiskImageSystem().lastWritten(regularFileAt: folder) == nil)
     }
 
     @Test func aSignedAppIsIdentified() throws {

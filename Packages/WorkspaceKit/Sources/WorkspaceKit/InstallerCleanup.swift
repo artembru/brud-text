@@ -4,6 +4,7 @@ import Foundation
 public struct InstallerImage: Equatable, Sendable {
     public let file: URL
     public let volume: URL
+    let attached: Date
 }
 
 public enum InstallerCleanupError: Error, Equatable {
@@ -11,7 +12,7 @@ public enum InstallerCleanupError: Error, Equatable {
     case changed
     /// macOS refused to eject the volume; the file was not touched.
     case notEjected
-    /// The volume was ejected, but the file could not be moved.
+    /// macOS didn't let the app reach or move the file.
     case notMoved
 }
 
@@ -38,7 +39,9 @@ public struct InstallerCleanup: Sendable {
     }
 
     /// The mounted image holding this very build, or nil when there is none,
-    /// more than one, or any doubt.
+    /// more than one, or any doubt. The file itself is not looked at yet: in
+    /// Downloads, that alone makes macOS ask for access before anyone has
+    /// agreed to anything.
     public func findImage() throws -> InstallerImage? {
         guard isInstalled, let running = system.build(ofAppAt: app) else { return nil }
         // Volumes of other kinds are never looked into: macOS may ask the
@@ -49,19 +52,24 @@ public struct InstallerCleanup: Sendable {
             .filter { _, volume in
                 system.build(ofAppAt: volume.url.appending(path: app.lastPathComponent)) == running
             }
-        guard matches.count == 1, let (image, volume) = matches.first,
-              let lastWritten = system.lastWritten(regularFileAt: image.file),
-              let attached = volume.attached,
-              // A later file at the same path is another download, not this image.
-              lastWritten <= attached
+        guard matches.count == 1, let (image, volume) = matches.first, let attached = volume.attached
         else { return nil }
-        return InstallerImage(file: image.file, volume: volume.url)
+        return InstallerImage(file: image.file, volume: volume.url, attached: attached)
     }
 
     /// Ejects the image, never by force, then moves its file to the Trash.
     public func moveToTrash(_ image: InstallerImage) async throws(InstallerCleanupError) {
         // It may have been ejected or replaced while the question was open.
         guard (try? findImage()) == image else { throw .changed }
+        let lastWritten: Date?
+        do {
+            lastWritten = try system.lastWritten(regularFileAt: image.file)
+        } catch {
+            NSLog("Brud Text: could not look at the installer: %@", "\(error)")
+            throw .notMoved
+        }
+        // A later file at the same path is another download, not this image.
+        guard let lastWritten, lastWritten <= image.attached else { throw .changed }
         do {
             try await system.eject(image.volume)
         } catch {

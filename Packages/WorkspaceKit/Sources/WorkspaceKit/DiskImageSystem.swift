@@ -27,8 +27,9 @@ protocol DiskImageSystem: Sendable {
     func attachedImages() throws -> [AttachedImage]
     func build(ofAppAt url: URL) -> AppBuild?
     /// When the file was created or last changed, whichever is later; nil for
-    /// anything but a regular file (a link, a folder, a missing file).
-    func lastWritten(regularFileAt url: URL) -> Date?
+    /// anything but a regular file (a link, a folder, a missing file). Throws
+    /// when macOS refuses access.
+    func lastWritten(regularFileAt url: URL) throws -> Date?
     func eject(_ volume: URL) async throws
     func moveToTrash(_ file: URL) throws
 }
@@ -82,9 +83,14 @@ struct MacDiskImageSystem: DiskImageSystem {
         return AppBuild(bundleID: bundleID, version: version, build: build, codeHash: codeHash)
     }
 
-    func lastWritten(regularFileAt url: URL) -> Date? {
-        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
-              attributes[.type] as? FileAttributeType == .typeRegular,
+    func lastWritten(regularFileAt url: URL) throws -> Date? {
+        let attributes: [FileAttributeKey: Any]
+        do {
+            attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        }
+        guard attributes[.type] as? FileAttributeType == .typeRegular,
               let created = attributes[.creationDate] as? Date,
               let modified = attributes[.modificationDate] as? Date
         else { return nil }
