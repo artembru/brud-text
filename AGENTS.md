@@ -78,9 +78,9 @@ a source mode and a rich mode over the same plain text. Read
 
 ### How the general standards map to this project
 
-- **Database.** There is no database. The equivalent rules apply to persisted
-  state (session file, settings): one access layer in `WorkspaceKit`, a version
-  number in every stored format, and a tested migration for every format change.
+- **Persisted state** (session file, settings): one access layer in
+  `WorkspaceKit`, a version number in every stored format, and a tested migration
+  for every format change.
 - **Secrets.** Signing and notarization credentials exist only as environment
   variables and repository secrets. Keys are listed in `.env.example`.
 - **Destructive changes.** Anything that can lose a user's text (save, autosave,
@@ -99,11 +99,11 @@ How to build and change code in Artem's projects. A project's own AGENTS.md wins
 
 ### Before writing code
 - **Read first:** the project's README, AGENTS.md and the code around the change. Follow the patterns already there (structure, naming, libraries) instead of adding a second way of doing the same thing.
-- **Plan anything bigger than a small fix:** say in a few lines what you'll change, which files, and any database change, then wait for a yes.
+- **Plan anything bigger than a small fix:** say in a few lines what you'll change, which files, then wait for a yes.
 - **No new dependency** without saying why and what it replaces. Prefer what the project or the platform already has.
 
 ### Project structure
-- **One clear place for each thing:** UI, business logic, data access, config and scripts each live in their own folder. Don't mix database queries into UI components.
+- **One clear place for each thing:** UI, business logic, data access, config and scripts each live in their own folder.
 - **Small files and functions** with one job each. Split a file once it grows past ~300 lines or does two things.
 - **No dead code:** delete unused files, functions, flags and commented-out blocks rather than leaving them "just in case" (git keeps history).
 - **No copy-paste:** the second time logic repeats, make it a shared function.
@@ -111,16 +111,8 @@ How to build and change code in Artem's projects. A project's own AGENTS.md wins
 
 ### Naming and readability
 - Names say what something is or does (`unpaidInvoices`, `sendReminderEmail`), not `data`, `tmp`, `handle2`.
-- Same concept, same name everywhere: in the database, the API and the UI.
+- Same concept, same name everywhere: in the code, the docs and the UI.
 - Comments explain **why**, not what. Keep them true when the code changes.
-
-### Database
-- **Every schema change is a migration** checked into the repo (never edit the live database by hand). Migrations are additive and reversible where possible.
-- **Design:** one table per concept, a primary key on every table, foreign keys for relations, no duplicated data (store it once and join). Use proper types (dates as dates, money as integer cents or decimal) and `NOT NULL` with defaults where a value is required.
-- **Names:** snake_case, plural table names (`invoices`), `created_at` / `updated_at` on every table.
-- **Indexes** on columns used for lookups and joins.
-- **Access:** all queries go through one data layer; parameterised queries only, never string-built SQL.
-- **Before a destructive change** (drop, rename, delete data): say exactly what is affected and get a yes. Back up production data first.
 
 ### Secrets and accounts
 - Secrets only in `.env` (gitignored), with every key listed in `.env.example` without values. Never in code, logs, commits or chat.

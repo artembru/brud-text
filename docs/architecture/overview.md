@@ -36,10 +36,10 @@ The text storage always holds the raw file content.
 Typing, undo and saving act on the raw text in both modes, so switching modes
 can never change the file.
 
-Rich mode is staged. The first release covers headings, emphasis, lists, task
-lists, quotes, code blocks, links and images. Tables render as aligned
-monospace text first. Grid table editing, a slash menu, block drag handles and
-multi-cursor editing follow in later releases.
+Rich mode covers headings, emphasis, lists, task lists, quotes, code blocks,
+links, images and tables, which are drawn as aligned monospace text. A slash
+menu inserts blocks, drag handles move them, and multiple cursors work in both
+modes. Planned: editing tables as a grid.
 
 ## Session and recovery
 
@@ -102,22 +102,22 @@ settings, session folder and running copy, and it claims no file types.
 
 ## Engine boundary
 
-`EditorKit` exposes an `EditorEngine` protocol (see `editor-api.md`). The first
-implementation uses the system `NSTextView`; the TextKit version is chosen by
-the Phase 0 spike and recorded in `docs/decisions/`. No type from the text
-system leaves `EditorKit` and `MarkdownKit`, so the engine can change later
-without touching the rest of the app.
+`EditorKit` exposes an `EditorEngine` protocol (see `editor-api.md`). Its one
+implementation uses the system `NSTextView` on TextKit 1 (decision 0004). No type
+from the text system leaves `EditorKit` and `MarkdownKit`, so the engine can
+change later without touching the rest of the app.
 
 ## Performance budgets
 
 `scripts/benchmark.sh` measures the editor-side budgets and fails when one is
 exceeded. CI runs it on every push and reports the numbers without failing (shared
-runners are 5 to 10 times slower); the budgets are enforced on the reference
-Mac before each release. First measurements on an Apple M2
-(2026-12-21): opening the 10 MB file takes 70 ms to the first screen, and
-p95 keystroke and page-down times stay under 5 ms in both large fixtures.
-Download size, launch time, memory and idle CPU need the built app and are
-not measured yet.
+runners are 5 to 10 times slower); the budgets are enforced on the reference Mac,
+an Apple M2, before each release.
+
+Size, launch time, memory and idle CPU were measured by hand on 2026-12-21
+(`docs/perf-audit.md`): about 0.34 s to an empty window on a warm launch, 29 MB
+with one empty document, and 0% CPU when idle. A launch right after a restart has
+not been measured. The 0.1.2 disk image is 2.8 MB.
 
 | Measure | Budget |
 | --- | --- |
@@ -127,12 +127,15 @@ not measured yet.
 | Opening a 10 MB text file | Under 1 s to first editable screen |
 | Typing and scrolling | No dropped frames in a 10,000-line Markdown file |
 | Idle CPU | 0% with no document changes |
-| Third-party dependencies | Parser, highlighting, updater; nothing else without a decision record |
+| Third-party dependencies | Parser and highlighting; nothing else without a decision record |
 
 ## Distribution
 
-- Universal build for Apple silicon and Intel.
-- Signed with Developer ID, notarized and stapled.
-- Published as a DMG on GitHub Releases, with a Homebrew cask in the shared
-  `homebrew-brud` tap and in-app updates through Sparkle.
-- Minimum macOS: 15 (to be confirmed in Phase 0).
+- Universal build for Apple silicon and Intel, for macOS 15 or later.
+- Published on GitHub Releases as a DMG, and as a zip for the install script.
+- Signed ad hoc and not notarized, so macOS asks before the first open of a copy
+  downloaded in a browser (decision 0009 covers what else that means).
+- The app checks GitHub for a newer release and can run the install script.
+
+Planned, and waiting for an Apple developer account: Developer ID signing and
+notarization, a Homebrew cask, and in-app updates through Sparkle.
