@@ -1,0 +1,20 @@
+name: Benchmark
+
+# Apart from CI, so a run that finds no free Mac doesn't mark CI as failed.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Benchmark against the performance budgets
+        # Report only: shared runners are 5 to 10 times slower than the
+        # reference Mac, where scripts/benchmark.sh enforces the budgets
+        # before each release.
+        continue-on-error: true
+        run: scripts/benchmark.sh
