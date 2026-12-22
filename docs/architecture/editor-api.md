@@ -111,6 +111,11 @@ drawing the gutter never counts lines from the top of the file.
 | Find and replace commands beyond the system find bar | C5 |
 | Save and restore cursor and scroll state | E3 |
 
+## Parsing
+
+`MarkdownKit` adds `Parser.parse(tree:text:)`, which both packages use in place
+of the library's string reader: it is much faster on text from a text view.
+
 ## Rules
 
 - No text-system type appears in a public signature.

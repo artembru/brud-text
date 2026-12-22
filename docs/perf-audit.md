@@ -162,3 +162,15 @@ Not done:
   30 MB more with 8 tabs. Left in the backlog.
 - 11 and 12: parsing large Markdown off the main thread, and launch and
   memory benchmarks in CI.
+
+## Code files, 2026-12-22
+
+`scripts/benchmark.sh` now covers JavaScript and Python too. Handing the text
+to the parser without a slow string copy brought typing under the budget, with
+syntax colours on. Keystroke p95 in a 10,000-line file, budget 16 ms:
+
+| Language | Before | After |
+| --- | --- | --- |
+| JavaScript | 16.5 ms | 10.9 ms |
+| Python | 18.4 ms | 14.0 ms |
+| Swift | 23.4 to 25.1 ms | 19.9 ms, **over**: the grammar's own parsing (roadmap C9) |
